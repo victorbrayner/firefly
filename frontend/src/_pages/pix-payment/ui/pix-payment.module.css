@@ -1,0 +1,13 @@
+.how {
+  display: grid;
+  gap: var(--s3);
+  margin: var(--s5) 0;
+  padding-left: var(--s5);
+  list-style: decimal;
+}
+
+.how li::marker {
+  color: var(--soft);
+}
+
+/* leitores de QR code precisam de preto no branco, nos dois temas */

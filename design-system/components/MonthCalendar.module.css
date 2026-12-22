@@ -1,0 +1,123 @@
+.day {
+  font-family: var(--display);
+}
+
+.marks i {
+  transition: transform 0.2s var(--ease);
+}
+
+.day:hover .marks i {
+  transform: translateY(-2px) scale(1.25);
+}
+
+.calHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--s4);
+}
+
+.calGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--s1);
+  text-align: center;
+}
+
+.dow {
+  font-size: 15px;
+  color: var(--soft);
+}
+
+.day {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  height: 52px;
+  padding: 0;
+  background: var(--raised);
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.day:not(.off):hover {
+  border-color: var(--fg);
+}
+
+.day.off {
+  background: none;
+  color: var(--control);
+  font-weight: 400;
+}
+
+.day[aria-pressed='true'] {
+  color: var(--bg);
+}
+
+.marks {
+  display: flex;
+  gap: var(--s1);
+  height: 8px;
+}
+
+.marks i,
+.legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+}
+
+.marks i.premium,
+.legend i.premium {
+  background: var(--mark);
+  border-color: var(--mark);
+}
+
+.day[aria-pressed='true'] i.premium {
+  background: var(--bg);
+  border-color: var(--bg);
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s5);
+  margin-top: var(--s4);
+  font-size: 16px;
+  color: var(--soft);
+}
+
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.marks i.own,
+.legend i.own {
+  width: 16px;
+  height: 4px;
+  align-self: center;
+  border: 0;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+/* a marca de seleção é uma camada própria, que desliza entre os dias */
+.day[aria-pressed='true'] {
+  position: relative;
+  z-index: 1;
+}
+
+.day[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: var(--fg);
+  border-radius: inherit;
+}

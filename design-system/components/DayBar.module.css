@@ -1,0 +1,29 @@
+.bar {
+  position: relative;
+  height: 24px;
+  background: var(--surface);
+  border-radius: var(--r-sm);
+}
+
+.bar i {
+  position: absolute;
+  inset: 0 auto;
+  border: 2px solid var(--soft);
+  border-radius: var(--r-sm);
+  transition:
+    left 0.3s var(--ease),
+    width 0.3s var(--ease);
+}
+
+.bar i.premium {
+  background: var(--mark);
+  border-color: var(--mark);
+}
+
+.barScale {
+  display: flex;
+  justify-content: space-between;
+  margin: var(--s1) 0 var(--s3);
+  font-size: 14px;
+  color: var(--soft);
+}

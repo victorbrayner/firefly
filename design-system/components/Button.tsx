@@ -1,40 +1,62 @@
-'use client';
+import type { ComponentPropsWithoutRef, ElementType } from 'react';
+import { cx } from '../lib';
+import css from './Button.module.css';
 
-import React from 'react';
-import { tokens } from '../tokens';
-
-type ButtonProps = {
-  children: React.ReactNode;
-  variant?: 'primary' | 'secondary';
-  type?: 'button' | 'submit' | 'reset';
-  disabled?: boolean;
-  onClick?: () => void;
+type Own<T extends ElementType> = {
+  // Elemento a usar, por exemplo o Link do Next.
+  as?: T;
+  variant?: 'primary' | 'secondary' | 'danger';
+  size?: 'default' | 'small';
+  wide?: boolean;
 };
+export type ButtonProps<T extends ElementType = 'button'> = Own<T> &
+  Omit<ComponentPropsWithoutRef<T>, keyof Own<T>>;
 
-export function Button({
-  children,
-  variant = 'primary',
-  type = 'button',
-  disabled = false,
-  onClick,
-}: ButtonProps) {
-  const isPrimary = variant === 'primary';
+export function Button<T extends ElementType = 'button'>({
+  as,
+  variant = 'secondary',
+  size = 'default',
+  wide,
+  className,
+  ...rest
+}: ButtonProps<T>) {
+  const Component: ElementType = as ?? 'button';
   return (
-    <button
-      type={type}
-      disabled={disabled}
-      onClick={onClick}
-      style={{
-        padding: `${tokens.spacing[2]}px ${tokens.spacing[4]}px`,
-        borderRadius: tokens.radius.md,
-        border: isPrimary ? 'none' : `1px solid ${tokens.color.accent}`,
-        backgroundColor: isPrimary ? tokens.color.accent : 'transparent',
-        color: tokens.color.fg,
-        cursor: disabled ? 'not-allowed' : 'pointer',
-        opacity: disabled ? 0.6 : 1,
-      }}
-    >
-      {children}
-    </button>
+    <Component
+      {...(as ? {} : { type: 'button' })}
+      {...rest}
+      data-ui="btn"
+      data-sweep=""
+      className={cx(
+        css.btn,
+        variant !== 'secondary' && css[variant],
+        size === 'small' && css.small,
+        wide && css.wide,
+        className
+      )}
+    />
   );
+}
+
+type TextButtonProps<T extends ElementType> = { as?: T } & Omit<ComponentPropsWithoutRef<T>, 'as'>;
+
+/* Ação com aparência de link. */
+export function TextButton<T extends ElementType = 'button'>({
+  as,
+  className,
+  ...rest
+}: TextButtonProps<T>) {
+  const Component: ElementType = as ?? 'button';
+  return (
+    <Component
+      {...(as ? {} : { type: 'button' })}
+      {...rest}
+      data-ui="link"
+      className={cx(css.link, className)}
+    />
+  );
+}
+
+export function IconButton(props: ComponentPropsWithoutRef<'button'> & { 'aria-label': string }) {
+  return <button type="button" {...props} className={css.icon} />;
 }

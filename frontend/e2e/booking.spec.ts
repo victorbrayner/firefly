@@ -1,0 +1,93 @@
+import { expect, test, type Page } from '@playwright/test';
+
+// Percorre as telas com os dados de demonstração, que vivem na memória da página.
+test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name });
+
+async function chooseFirstSlot(page: Page) {
+  await button(page, /^\d\d:\d\d/)
+    .first()
+    .click();
+}
+async function fillPerson(page: Page) {
+  await page.getByLabel('Nome').fill('Maria Teste');
+  await page.getByLabel('E-mail', { exact: true }).fill('maria@example.com');
+}
+
+test('books a free session, starting from the home page', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Agendar mentoria grátis' }).click();
+  await page.getByRole('button', { name: 'Grátis', exact: true }).click();
+  await chooseFirstSlot(page);
+  await button(page, 'Continuar').click();
+
+  await button(page, 'Confirmar mentoria').click();
+  await expect(page.getByText('Escreva o seu nome.')).toBeVisible();
+  await expect(page.getByLabel('Nome')).toBeFocused();
+
+  await fillPerson(page);
+  await page.getByRole('radio', { name: 'Júnior' }).check();
+  await page.getByRole('radio', { name: 'Sim' }).check();
+  await page.getByLabel('Como você ficou sabendo destes encontros?').selectOption('LinkedIn');
+  await button(page, 'Confirmar mentoria').click();
+
+  await expect(page.getByRole('heading', { name: 'Está marcado' })).toBeVisible();
+  await expect(page.getByText('maria@example.com')).toBeVisible();
+
+  await page.getByRole('link', { name: 'Mudar ou cancelar' }).click();
+  await button(page, 'Cancelar encontro').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar encontro' }).click();
+  await expect(page.getByRole('link', { name: 'Agendar outro horário' })).toBeVisible();
+});
+
+test('books a lesson with Pix', async ({ page }) => {
+  await page.goto('/agendar/aula');
+  await button(page, /^2h/).click();
+  await chooseFirstSlot(page);
+  await button(page, 'Continuar').click();
+  await fillPerson(page);
+  await page.getByLabel('O que você quer aprender nesta aula?').fill('React');
+  await button(page, 'Ir para o Pix').click();
+  await expect(page.getByRole('heading', { name: 'Pague com Pix para confirmar' })).toBeVisible();
+  await button(page, /Simular pagamento/).click();
+  await expect(page.getByRole('heading', { name: 'Está marcado' })).toBeVisible();
+});
+
+test.describe('leaving with a time chosen', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Agendar aula' }).click();
+    await chooseFirstSlot(page);
+  });
+
+  test('asks before following a link, and stays when told to', async ({ page }) => {
+    await page.getByRole('link', { name: /Firefly/ }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(page).toHaveURL(/\/agendar\/aula$/);
+    await expect(button(page, 'Continuar')).toBeVisible();
+  });
+
+  test('asks on the back button, and leaves when told to', async ({ page }) => {
+    await page.goBack();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible();
+    await expect(page).toHaveURL(/\/agendar\/aula$/);
+    await dialog.getByRole('button').last().click();
+    await expect(page.getByRole('heading', { name: /Uma pequena luz/ })).toBeVisible();
+    await expect(page).toHaveURL(/:\d+\/$/);
+  });
+});
+
+test('has no sideways scroll on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  for (const path of ['/', '/agendar/mentoria', '/mentor', '/mentor/horarios', '/mentor/alunos']) {
+    await page.goto(path);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+    expect(extra, path).toBeLessThanOrEqual(0);
+  }
+});

@@ -21,7 +21,7 @@ Além disso:
   - backend: `process.env` só em `src/config/` e `src/main.ts`; client gerado
     do Prisma só em `src/prisma/`; `class-validator`/`class-transformer`
     proibidos;
-  - frontend: prop `style` proibida; `fetch` só em `src/lib/api.ts`; nada de
+  - frontend: prop `style` proibida; `fetch` só em `src/shared/api/request.ts`; nada de
     importar código do backend ou `@prisma/*`.
 - **Lint, testes e formatação em todos os pacotes**, incluindo `contracts` e
   `design-system`.

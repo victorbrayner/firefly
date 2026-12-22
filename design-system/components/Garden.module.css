@@ -1,0 +1,59 @@
+.grass {
+  position: absolute;
+  z-index: -1;
+  left: calc(50% - 50vw);
+  bottom: -1px;
+  width: 100vw;
+  pointer-events: none;
+}
+
+.far path {
+  fill: var(--leaf);
+}
+
+.near path {
+  fill: var(--dusk);
+}
+
+.ground path {
+  fill: var(--ground);
+}
+
+.flies {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 50vw); /* largura toda da janela, como a grama */
+  width: 100vw;
+  pointer-events: none;
+}
+
+.flies i {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--light);
+  outline: 6px solid var(--halo);
+  animation:
+    drift 13s ease-in-out infinite alternate,
+    blink 5s ease-in-out infinite;
+}
+@media (max-width: 560px) {
+  .flies i:nth-child(n + 7) {
+    display: none;
+  }
+}
+@keyframes drift {
+  50% {
+    translate: 24px 14px;
+  }
+
+  to {
+    translate: -12px 26px;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}

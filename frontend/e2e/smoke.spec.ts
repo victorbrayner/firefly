@@ -13,7 +13,7 @@ test('a note created through the API is listed on the page', async ({ page, requ
   const created = await request.post(`${apiUrl}/notes`, { data: { title } });
   expect(created.status()).toBe(201);
 
-  await page.goto('/');
+  await page.goto('/notas');
   await expect(page.getByRole('heading', { name: 'Notas' })).toBeVisible();
   await expect(page.getByRole('listitem').filter({ hasText: title })).toBeVisible();
 });
@@ -21,7 +21,7 @@ test('a note created through the API is listed on the page', async ({ page, requ
 test('a note created through the form appears in the list', async ({ page }) => {
   const title = `Nota via formulário ${Date.now()}`;
 
-  await page.goto('/');
+  await page.goto('/notas');
   await page.getByLabel('Título').fill(title);
   await page.getByRole('button', { name: 'Adicionar' }).click();
 

@@ -9,10 +9,12 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.0.0",
     "@types/jest": "^30.0.0",
+    "@types/node": "^24.19.4",
     "@types/react": "^19.2.8",
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
+    "identity-obj-proxy": "^3.0.0",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
     "prettier": "^3.3.3",
@@ -23,6 +25,7 @@
     "typescript-eslint": "^8.70.1"
   },
   "scripts": {
+    "tokens": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/tokens.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "jest",
@@ -30,13 +33,15 @@
     "format:check": "prettier --check ."
   },
   "peerDependencies": {
-    "react": "^19.2.8"
+    "react": "^19.2.8",
+    "react-dom": "^19.2.8"
   },
   "jest": {
     "preset": "ts-jest",
     "testEnvironment": "jsdom",
     "roots": [
-      "<rootDir>/components"
+      "<rootDir>/components",
+      "<rootDir>/test"
     ],
     "setupFilesAfterEnv": [
       "@testing-library/jest-dom"
@@ -46,10 +51,14 @@
         "ts-jest",
         {
           "tsconfig": {
-            "jsx": "react-jsx"
+            "jsx": "react-jsx",
+            "esModuleInterop": true
           }
         }
       ]
+    },
+    "moduleNameMapper": {
+      "\\.module\\.css$": "identity-obj-proxy"
     }
   }
 }

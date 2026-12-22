@@ -1,0 +1,13 @@
+.tag {
+  display: inline-block;
+  padding: 2px var(--s2);
+  border: 1px solid var(--control);
+  border-radius: var(--r-sm);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.tag.premium {
+  border-color: var(--mark);
+  color: var(--accent-ink);
+}

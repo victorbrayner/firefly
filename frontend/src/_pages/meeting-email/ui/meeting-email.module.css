@@ -1,0 +1,31 @@
+/* claro nos dois temas, como a maioria das caixas de entrada */
+.mail {
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+
+.mailHead {
+  padding: var(--s4) var(--card);
+  background: var(--raised);
+  font-size: 16px;
+}
+
+.mailBody {
+  display: grid;
+  gap: var(--s5);
+  justify-items: start;
+  padding: var(--card);
+}
+
+.mail [data-ui='facts'] {
+  width: 100%;
+}
+
+.title {
+  margin-bottom: var(--s6);
+}
+
+.title h1 {
+  font-size: 24px;
+}

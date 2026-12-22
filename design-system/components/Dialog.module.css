@@ -1,0 +1,31 @@
+.dialog {
+  margin: auto;
+  width: min(480px, calc(100% - 32px));
+  padding: var(--s5);
+  background: var(--raised);
+  color: var(--fg);
+  border: 1px solid var(--control);
+  border-radius: var(--r-lg);
+}
+
+.dialog[open] {
+  animation: rise 0.24s var(--ease);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 0.7);
+}
+
+.dialog [data-ui='row'] [data-ui='btn'] {
+  flex: 1 1 auto;
+}
+
+.dialog p {
+  margin: var(--s3) 0 var(--s5);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}

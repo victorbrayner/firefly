@@ -343,5 +343,5 @@ pronto para features reais.
 | Review nunca acontece na PR | PR em rascunho, ou aberta antes da correção do trigger | Marque como pronta para review ou reabra a PR |
 | Formatação diverge entre sessões de modelos diferentes | "Sotaque" de formatação de cada modelo | O pre-commit formata os arquivos staged; `pnpm format` resolve o resto; o CI garante o piso |
 | Hook de pre-commit não roda | `pnpm install` não foi executado no clone (é ele que instala o hook) | Rode `pnpm install` na raiz |
-| `pnpm lint` acusa `no-restricted-*` | Código cruzou uma fronteira do `AGENTS.md` | Siga a mensagem da regra (ex.: use o `EnvSchema`, o `PrismaService` ou o `src/lib/api.ts`) |
+| `pnpm lint` acusa `no-restricted-*` | Código cruzou uma fronteira do `AGENTS.md` | Siga a mensagem da regra (ex.: use o `EnvSchema`, o `PrismaService` ou o `request` de `@/shared/api`) |
 | Teste no CI não enxerga uma variável de ambiente | Turborepo em modo estrito filtra variáveis não declaradas | Adicione a variável em `globalPassThroughEnv` no `turbo.json` |

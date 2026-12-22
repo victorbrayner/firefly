@@ -1,0 +1,144 @@
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: var(--s7);
+  align-items: end;
+  padding: var(--s6) 0 0;
+}
+
+.hero h1 {
+  font-size: clamp(56px, 7vw, 80px);
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  font-weight: 700;
+}
+
+.lead {
+  margin: var(--s5) 0 var(--s6);
+  font-size: 20px;
+  color: var(--soft);
+  max-width: 46ch;
+}
+
+.heroText,
+.next {
+  position: relative;
+}
+
+.heroText {
+  align-self: center;
+  padding-bottom: calc(var(--s7) * 3); /* folga da grama alta */
+}
+
+.next {
+  padding: var(--card);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+
+.next li:last-child [data-ui='nextItem'] {
+  margin-bottom: 0;
+}
+
+.next [data-ui='flies'] {
+  display: none;
+}
+
+.dusk {
+  height: var(--meadow);
+}
+
+.next h2 {
+  margin-bottom: var(--s4);
+}
+
+.hero.arrive {
+  grid-template-columns: minmax(0, 1fr);
+  padding-top: 0;
+}
+
+.arrive h1 {
+  font-size: clamp(40px, 6vw, 56px);
+}
+
+.arrive [data-ui='sub'] {
+  margin-bottom: 0;
+}
+
+.arrive [data-ui='hint'] {
+  margin-top: var(--s2);
+  font-size: 15px;
+  font-weight: 300;
+}
+
+.arrive [data-ui='row'] {
+  justify-content: center;
+  margin-top: var(--s5);
+}
+@media (min-width: 861px) {
+  .hero.arrive {
+    gap: var(--s6);
+  }
+
+  .arrive .heroText {
+    padding-bottom: 0;
+  }
+}
+
+.done {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+}
+@media (max-width: 860px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero {
+    padding-top: var(--s6);
+  }
+
+  .hero {
+    row-gap: 0;
+  }
+
+  .hero [data-ui='grass'] {
+    grid-row: 1 / 2; /* a base da grama é o fim do texto, não o fim da seção */
+  }
+
+  .next {
+    margin-inline: calc(50% - 50vw);
+    padding: var(--meadow) calc(50vw - 50%) var(--s6);
+    border-radius: 0;
+  }
+
+  .next h2 {
+    font-size: 28px;
+  }
+
+  .next [data-ui='flies'] {
+    display: block;
+  }
+
+  .dusk [data-ui='flies'] {
+    display: none;
+  }
+
+  .arrive + .dusk {
+    display: none;
+  }
+
+  .dusk {
+    height: 72px; /* só a grama do chão */
+  }
+}
+@media (max-width: 560px) {
+  .hero h1 {
+    font-size: clamp(44px, 14.4vw, 60px);
+  }
+
+  .hero [data-ui='btn'] {
+    width: 100%;
+  }
+}

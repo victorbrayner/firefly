@@ -1,0 +1,166 @@
+.app {
+  overflow-x: clip;
+}
+
+.app {
+  overflow-x: clip;
+}
+
+.top,
+.wrap {
+  width: min(1120px, 100%);
+  margin: 0 auto;
+  padding: var(--s5) var(--gutter);
+}
+
+.wrap {
+  padding-bottom: var(--section);
+}
+
+.wrap.narrow {
+  max-width: 680px;
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.foot h2 {
+  font-size: clamp(28px, 3.4vw, 38px);
+}
+
+.wrap.home {
+  padding-bottom: 0;
+}
+
+.foot {
+  margin-top: calc(var(--section) + var(--s7) * 2); /* seção + altura da grama */
+  padding: var(--meadow) 0 var(--s7);
+}
+
+.foot [data-ui='grass'] {
+  z-index: -3;
+  bottom: calc(100% - 1px);
+}
+
+.foot [data-ui='near'] path {
+  fill: var(--bg);
+}
+
+.foot h2 + p {
+  margin: var(--s3) 0 var(--s5);
+  color: var(--soft);
+}
+
+.footEnd {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s3) var(--s6);
+  margin-top: var(--s7);
+  padding-top: var(--s5);
+  position: relative;
+  color: var(--soft);
+}
+
+.footEnd::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: calc(50% - 50vw); /* largura toda da janela, como a grama */
+  width: 100vw;
+  border-top: 1px solid var(--line);
+}
+
+.footEnd nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s5);
+}
+
+.app:has(.floor) {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.app:has(.floor) > .wrap {
+  flex: 1;
+  padding-bottom: calc(var(--section) + var(--s6)); /* seção + altura da grama */
+}
+
+.foot.floor {
+  margin: 0;
+  padding: var(--s5) 0;
+}
+
+.floor > div {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.floor .footEnd {
+  margin: 0;
+  padding: 0;
+}
+
+.floor .footEnd::before {
+  display: none;
+}
+
+.app:has([data-ui='pickbar']) .foot.floor {
+  padding-bottom: calc(var(--s7) * 2 + var(--s5));
+}
+
+.app > .wrap:has([data-ui='arrive']) {
+  flex: none;
+  padding-bottom: 0;
+}
+
+.foot.joined {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.foot.joined > div {
+  width: 100%;
+}
+
+.narrow > h1 {
+  margin-bottom: var(--s6);
+}
+
+.narrow > [data-ui='panel'] + [data-ui='row'],
+.narrow > [data-ui='panel'] + p {
+  margin-top: var(--s5);
+}
+
+.narrow > p + [data-ui='btn'] {
+  margin-top: var(--s4);
+}
+@media (max-width: 560px) {
+  .foot {
+    text-align: center;
+  }
+
+  .foot p {
+    margin-inline: auto;
+    text-wrap: balance;
+  }
+
+  .footEnd,
+  .footEnd nav {
+    justify-content: center;
+  }
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: var(--s5);
+}

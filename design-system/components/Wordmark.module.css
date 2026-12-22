@@ -1,0 +1,54 @@
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-weight: 600;
+  font-size: 20px;
+  text-decoration: none;
+}
+
+.wordmark {
+  isolation: isolate;
+  font: 700 30px/1 var(--display);
+  letter-spacing: -0.02em;
+}
+
+.wmI {
+  position: relative;
+}
+
+.wmI svg {
+  position: absolute;
+  left: 50%;
+  bottom: 0.75em;
+  z-index: -1; /* atrás do F */
+  width: 32px;
+  height: 24px;
+  margin-left: -16px;
+}
+
+.wmI ellipse {
+  fill: var(--wing);
+}
+
+.wmI circle {
+  fill: var(--light);
+}
+
+.brand:hover .wmI svg {
+  transform-origin: 50% 75%;
+  animation: flap 0.16s ease-in-out 5 alternate;
+}
+
+.wordmark:global(.sweep) {
+  padding: 16px 8px;
+}
+
+.wordmark:global(.sweep):not(:global(.twin)) {
+  margin: -16px -8px;
+}
+@keyframes flap {
+  to {
+    transform: scaleY(0.75);
+  }
+}

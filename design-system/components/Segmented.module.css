@@ -1,0 +1,60 @@
+.seg {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+  padding: var(--s1);
+  margin-bottom: var(--s5);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+
+.seg button {
+  min-height: 44px;
+  padding: var(--s2) var(--s4);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--r-md);
+  color: var(--soft);
+  transition: background 0.16s;
+}
+
+.seg button:hover {
+  color: var(--fg);
+}
+
+.seg button[aria-pressed='true'] {
+  color: var(--fg);
+}
+
+.seg.small {
+  margin: 0;
+  font-size: 16px;
+}
+@media (max-width: 560px) {
+  .seg:not(.small) {
+    display: flex;
+  }
+
+  .seg:not(.small) button {
+    flex: 1 1 auto;
+    padding-inline: var(--s2);
+    font-size: 16px;
+  }
+}
+
+/* a marca de seleção é uma camada própria, que desliza entre as opções */
+.seg button[aria-pressed='true'] {
+  position: relative;
+  z-index: 1;
+}
+
+.seg button[aria-pressed='true']::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  z-index: -1;
+  background: var(--raised);
+  border: 1px solid var(--fg);
+  border-radius: inherit;
+}

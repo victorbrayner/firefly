@@ -1,0 +1,31 @@
+.nums dd {
+  font-family: var(--display);
+}
+
+.nums {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4) var(--s7);
+  margin: var(--s5) 0;
+}
+
+.nums dd {
+  text-align: left;
+  font-size: 28px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.nums.big {
+  margin-bottom: var(--s7);
+}
+
+.nums.big dd {
+  font-size: 48px;
+  line-height: 1.2;
+}
+@media (max-width: 560px) {
+  .nums.big dd {
+    font-size: 36px;
+  }
+}

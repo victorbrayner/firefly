@@ -1,0 +1,13 @@
+.summary .price {
+  font-family: var(--display);
+}
+
+.summary .when {
+  margin: var(--s3) 0;
+}
+
+.summary .price {
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}

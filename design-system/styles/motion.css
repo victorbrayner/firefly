@@ -1,0 +1,171 @@
+.flyer {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 15;
+  color: var(--fg);
+  pointer-events: none;
+}
+
+.flyer svg {
+  position: absolute;
+  left: -16px;
+  top: -18px;
+  width: 32px;
+  height: 24px;
+}
+
+.flyer circle {
+  fill: var(--light);
+}
+
+.flyer ellipse {
+  fill: var(--wing);
+  transition: opacity 0.2s;
+}
+
+.flyer:not(.resting) svg {
+  transform-origin: 50% 75%;
+  animation: flap 0.09s ease-in-out infinite alternate;
+}
+
+.flyer.resting ellipse {
+  opacity: 0;
+}
+
+.spark {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--light);
+  outline: 5px solid var(--halo);
+}
+
+.spark {
+  position: fixed;
+  left: -6px;
+  top: -6px;
+  z-index: 15;
+  pointer-events: none;
+}
+
+.sky {
+  position: fixed;
+  z-index: -1;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sky .air {
+  display: block;
+  width: 100%;
+  will-change: transform;
+}
+
+.sky .disc {
+  position: absolute;
+  top: -160px;
+  left: -160px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff3cf 0 38px,
+    rgb(255 214 120 / 0.75) 40px,
+    rgb(255 190 60 / 0.3) 80px,
+    rgb(255 190 60 / 0) 160px
+  );
+}
+
+[data-fading] :is(.flip, .flip-line) {
+  --flip: 160ms ease-in-out var(--wait);
+}
+
+[data-fading] .flip {
+  transition:
+    --bg var(--flip),
+    --surface var(--flip),
+    --raised var(--flip),
+    --line var(--flip),
+    --control var(--flip),
+    --fg var(--flip),
+    --soft var(--flip),
+    --mark var(--flip),
+    --accent-ink var(--flip),
+    --halo var(--flip),
+    --wing var(--flip),
+    --leaf var(--flip),
+    --dusk var(--flip),
+    --ground var(--flip),
+    --light var(--flip),
+    --on-light var(--flip),
+    --action var(--flip),
+    --on-action var(--flip),
+    --action-hover var(--flip),
+    --bad var(--flip),
+    --good var(--flip) !important;
+}
+
+[data-fading] .flip:is([data-ground]) {
+  transition:
+    --raised var(--flip),
+    --line var(--flip),
+    --control var(--flip),
+    --fg var(--flip),
+    --soft var(--flip),
+    --mark var(--flip),
+    --accent-ink var(--flip),
+    --halo var(--flip),
+    --wing var(--flip),
+    --leaf var(--flip),
+    --dusk var(--flip),
+    --ground var(--flip),
+    --light var(--flip),
+    --on-light var(--flip),
+    --action var(--flip),
+    --on-action var(--flip),
+    --action-hover var(--flip),
+    --bad var(--flip),
+    --good var(--flip) !important;
+}
+
+.sweep {
+  --edge: calc(var(--day) * 140% - 40%);
+  --day-mask: linear-gradient(
+    var(--sun-from),
+    #000 var(--edge),
+    transparent calc(var(--edge) + 40%)
+  );
+  --night-mask: linear-gradient(
+    var(--sun-from),
+    transparent var(--edge),
+    #000 calc(var(--edge) + 40%)
+  );
+}
+
+[data-theme='light'] .sweep:not(.twin),
+[data-theme='dark'] .sweep.twin {
+  mask-image: var(--day-mask);
+}
+
+[data-theme='dark'] .sweep:not(.twin),
+[data-theme='light'] .sweep.twin {
+  mask-image: var(--night-mask);
+}
+
+.sweep.twin {
+  position: absolute;
+  margin: 0;
+  pointer-events: none;
+}
+
+[data-fading] .flip-line {
+  transition: border-color var(--flip) !important;
+}
+@keyframes flap {
+  to {
+    transform: scaleY(0.75);
+  }
+}

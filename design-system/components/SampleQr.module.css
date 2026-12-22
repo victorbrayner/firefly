@@ -1,0 +1,14 @@
+/* preto no branco nos dois temas: é o que os leitores esperam */
+.qr {
+  display: block;
+  width: 220px;
+  border-radius: var(--r-md);
+}
+
+.paper {
+  fill: white;
+}
+
+.ink {
+  fill: black;
+}

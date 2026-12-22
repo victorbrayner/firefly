@@ -1,0 +1,33 @@
+.timer strong {
+  font-family: var(--display);
+}
+
+.timer {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  margin-bottom: var(--s5);
+}
+
+.timer svg {
+  width: 48px;
+  flex: none;
+  transform: rotate(-90deg);
+}
+
+.timer circle {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 4;
+}
+
+.timer .run {
+  stroke: var(--mark);
+  stroke-dasharray: 100;
+  transition: stroke-dashoffset 1s linear;
+}
+
+.timer strong {
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}

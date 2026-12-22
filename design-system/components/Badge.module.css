@@ -1,0 +1,17 @@
+.badge {
+  display: inline-block;
+  min-width: 22px;
+  margin-left: var(--s2);
+  padding: 0 6px;
+  background: var(--light);
+  color: var(--on-light);
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+
+[data-theme='light'] .badge {
+  background: #b93a08; /* o laranja da luz, mais fechado para o número ler bem */
+}

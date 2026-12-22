@@ -1,0 +1,91 @@
+h1.small {
+  font-size: 24px;
+  margin-bottom: var(--s5);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: var(--s2) var(--s5);
+  background: transparent;
+  border: 1px solid var(--control);
+  border-radius: var(--r-md);
+  font-weight: 500;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background 0.16s,
+    border-color 0.16s,
+    transform 0.16s var(--ease);
+}
+
+.btn:hover {
+  background: var(--raised);
+  border-color: var(--fg);
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn.primary {
+  background: var(--action);
+  border-color: var(--action);
+  color: var(--on-action);
+  font-weight: 600;
+}
+
+.btn.primary:hover {
+  background: var(--action-hover);
+  border-color: var(--action-hover);
+}
+
+.btn.danger {
+  color: var(--bad);
+}
+
+.btn.danger:hover {
+  border-color: var(--bad);
+}
+
+.btn.small {
+  min-height: 44px;
+  padding: var(--s2) var(--s4);
+  font-size: 16px;
+}
+
+.btn.wide {
+  width: 100%;
+}
+
+.link {
+  min-height: 44px;
+  padding: var(--s2) 0;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+a.link {
+  display: inline-block;
+}
+
+.icon {
+  width: 48px;
+  height: 48px;
+  flex: none;
+  background: none;
+  border: 1px solid var(--control);
+  border-radius: var(--r-md);
+  font-size: 24px;
+  line-height: 1;
+}
+
+.icon:disabled {
+  border-color: var(--line);
+  color: var(--control);
+  cursor: default;
+}

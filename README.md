@@ -20,7 +20,8 @@ fluxo **issue-to-PR**.
 1. Clone este repositório e copie `.env.example` para `.env`
 2. Rode `docker compose up` — db (5432, exposto ao host para o tooling do
    Prisma), migrations, backend (8000) e frontend (3000) sobem nessa ordem,
-   com healthchecks. Abra http://localhost:3000 para ver o exemplo de notas.
+   com healthchecks. Abra http://localhost:3000 para ver o site (dados de demonstração) e http://localhost:3000/notas para o
+   exemplo de notas ligado ao banco.
 3. Instale o GitHub App do OpenCode no repositório, configure o Secret
    `OPENCODE_API_KEY` e as Variables `MODEL_*` (USAGE_GUIDE §3.4)
 4. Rode `bash scripts/protect-main.sh` (CI obrigatório + aprovação na `main`,
@@ -55,7 +56,7 @@ Comandos da raiz (rodam em todos os pacotes, na ordem certa, com cache):
 | `pnpm dev` | modo desenvolvimento com hot reload; mudanças no `contracts` recompilam sozinhas |
 | `pnpm build` | build de produção de todos os pacotes |
 | `pnpm typecheck` | `tsc --noEmit` em todos os pacotes |
-| `pnpm lint` | ESLint nos apps |
+| `pnpm lint` | ESLint nos apps e `steiger` (camadas do FSD) no frontend |
 | `pnpm test` | testes unitários (sem banco) |
 | `pnpm test:e2e` | testes e2e de API do backend, contra o Postgres real |
 | `pnpm --filter frontend test:ui` | Playwright contra a stack já rodando (`BASE_URL`/`API_URL`) |
@@ -123,10 +124,10 @@ Outros portões:
 
 ## Estrutura
 
-- `frontend/` — Next.js (server standalone em produção; toolchain via `frontend-dev`)
+- `frontend/` — Next.js em Feature-Sliced Design (ADR 0015): rotas em `app/`, camadas em `src/` (server standalone em produção; toolchain via `frontend-dev`)
 - `backend/` — NestJS (config em `src/config/`, Prisma em `src/prisma/` e `prisma/`; client gerado em `src/generated/`)
 - `contracts/` — schemas compartilhados (Zod), pacote do workspace compilado para `dist/` (build/watch via Turborepo)
-- `design-system/` — tokens e componentes visuais, pacote local consumido via `transpilePackages`
+- `design-system/` — cores, temas, animações e componentes visuais (`DESIGN.md`), pacote local consumido via `transpilePackages`
 - `e2e/` — imagem Docker do Playwright (os testes ficam em `frontend/e2e/`)
 - `AGENTS.md` — regras para agentes e mapa de skills por fase
 - `.github/workflows/` — workflows do OpenCode e CI
@@ -154,7 +155,7 @@ ADR em `docs/adr/`; `CONTEXT.md` atualizado quando o domínio muda.
 ## Skills instaladas
 
 As skills vivem em `.claude/skills/` e são carregadas pelo OpenCode e pelo Claude Code. O pacote
-completo (40 skills, fontes em `skills-lock.json`) é mantido no formato
+completo (41 skills, fontes em `skills-lock.json`) é mantido no formato
 original, sem edições locais (ADR 0006). Quais skills cada fase usa está no
 mapa do `AGENTS.md` e nos prompts dos workflows.
 
@@ -175,6 +176,7 @@ mapa do `AGENTS.md` e nos prompts dos workflows.
 - `nestjs-best-practices` — arquitetura, DI, segurança e performance NestJS
 - `prisma-database-setup` — configuração Prisma com PostgreSQL (oficial Prisma)
 - `prisma-client-api` — queries, CRUD e transações com Prisma Client (oficial Prisma)
+- `feature-sliced-design` — organização do frontend em camadas (oficial FSD)
 
 Para instalar/atualizar, use `npx skills@latest add <source>`. Como as skills vivem em
 `.claude/skills/` (ADR 0011), skills instaladas em `.agents/skills/` pelo CLI
@@ -227,8 +229,8 @@ humanos e agentes:
 | Contrato | `contracts/src/notes.ts` (`NoteSchema`, `CreateNoteSchema`) |
 | Banco | `backend/prisma/schema.prisma` + `backend/prisma/migrations/` |
 | API | `backend/src/notes/` (controller com `ZodValidationPipe`, service com Prisma) |
-| Cliente | `frontend/src/lib/api.ts` (valida toda resposta com o contrato) |
-| Interface | `frontend/src/app/page.tsx`, `actions.ts` (server action), `components/Note*.tsx` |
+| Cliente | `frontend/src/shared/api/request.ts` (valida toda resposta com o contrato) |
+| Interface | `frontend/src/_pages/notes/` (chamadas e server action em `api/`, telas em `ui/`), rota `/notas` |
 | Testes | unit em cada pacote, `backend/test/notes.e2e-spec.ts`, `frontend/e2e/smoke.spec.ts` |
 
 Quando o primeiro recurso real existir, apague o exemplo (model + migration

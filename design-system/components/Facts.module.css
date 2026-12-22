@@ -1,0 +1,24 @@
+.facts div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+
+.facts dt {
+  flex: none;
+}
+
+.facts {
+  display: grid;
+  gap: var(--s3);
+}
+
+.facts + [data-ui='btn'],
+.facts + [data-ui='field'] {
+  margin-top: var(--s5);
+}
+
+.struck {
+  color: var(--soft);
+  text-decoration: line-through;
+}

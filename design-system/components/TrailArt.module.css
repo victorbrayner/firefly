@@ -1,0 +1,39 @@
+.art {
+  display: block;
+  width: 100%;
+  max-width: 200px;
+  margin: 0 auto var(--s5);
+  overflow: visible;
+}
+
+.artTrail,
+.artLine {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.artTrail {
+  stroke-dasharray: 0.5 8;
+}
+
+.artLine {
+  stroke: var(--control);
+  stroke-width: 2;
+}
+
+.artLight {
+  fill: var(--light);
+}
+
+.artHalo {
+  fill: var(--halo);
+}
+@media (max-width: 560px) {
+  .art {
+    max-width: 136px;
+    margin-bottom: var(--s4);
+  }
+}

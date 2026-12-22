@@ -1,0 +1,52 @@
+.stop {
+  display: inline-block;
+  width: 0.17em;
+  height: 0.17em;
+  margin-left: 0.08em;
+  border-radius: 50%;
+  background: var(--light);
+  outline: 0.1em solid var(--halo);
+  animation: glimmer 2.8s ease-in-out infinite;
+}
+
+.pulse {
+  display: inline-block;
+  position: relative;
+  width: 10px;
+  height: 10px;
+  margin: 0 var(--s3) 0 var(--s1);
+  border-radius: 50%;
+  background: var(--mark);
+  vertical-align: 2px;
+}
+
+.pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--mark);
+  animation: ping 1.8s var(--ease) infinite;
+}
+@keyframes glimmer {
+  45%,
+  60% {
+    opacity: 0.3;
+  }
+}
+@keyframes ping {
+  from {
+    opacity: 0.7;
+  }
+
+  70%,
+  to {
+    transform: scale(3);
+    opacity: 0;
+  }
+}
+
+/* na primeira visita, o ponto só aparece quando o vaga-lume pousa (ver themeScript) */
+:global([data-awaiting='firefly']) .stop {
+  visibility: hidden;
+}

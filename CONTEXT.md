@@ -109,10 +109,10 @@ sem justificar em ADR.
 - **Custo fixo zero:** só planos grátis. A única tarifa aceita é a do Pix, cobrada
   por recebimento.
 - Entregas em etapas: (1) mentoria grátis completa; (2) Pix, com premium e aulas;
-  (3) alunos e relatórios. Referência visual em `prototype/`, com a escolha de
-  horário por mês (variação A).
+  (3) alunos e relatórios. As telas das três já existem no frontend com
+  dados de demonstração; cada tarefa as liga ao backend.
 - O aluno escolhe horários com no mínimo 24 horas de antecedência e até o fim do
-  último mês liberado. Substitui o limite de 30 dias que o protótipo ainda mostra.
+  último mês liberado. Substitui o limite de 30 dias que as telas ainda mostram.
 - Google para login do mentor, agenda e sala do Meet (ADR 0012). Só eventos
   "Ocupado" da agenda principal, inclusive de dia inteiro, tiram horários. O
   Firefly é a fonte de verdade: mudar o evento no Google não muda o encontro, só

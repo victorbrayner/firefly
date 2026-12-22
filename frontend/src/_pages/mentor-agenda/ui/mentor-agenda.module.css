@@ -1,0 +1,156 @@
+.block {
+  margin-top: var(--s7);
+}
+
+.block > h2 {
+  margin-bottom: var(--head);
+  font-size: clamp(28px, 3.4vw, 38px);
+}
+
+.time strong {
+  font-family: var(--display);
+}
+
+.upnext {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--s6);
+  margin-top: var(--s6);
+}
+
+.upnext[data-ui='panel'] {
+  border-color: var(--bg);
+}
+
+.upnextMain {
+  display: grid;
+  gap: var(--s4);
+  align-content: start;
+  justify-items: start;
+}
+
+.upnext h2 {
+  color: var(--soft);
+  font-family: inherit;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.upnextWhen strong {
+  display: block;
+  margin-bottom: var(--s1);
+  font: 600 32px/1.2 var(--display);
+}
+
+.upnextWhen span {
+  color: var(--soft);
+}
+
+.upnextWho {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s3);
+  align-items: center;
+}
+
+.upnextFacts {
+  display: grid;
+  gap: var(--s3);
+  align-content: start;
+  padding-left: var(--s6);
+  border-left: 1px solid var(--line);
+}
+
+.upnextFacts dt {
+  color: var(--soft);
+  font-size: 15px;
+}
+
+.upnextFacts dd {
+  margin: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.dayhead {
+  margin: var(--s6) 0 var(--s2);
+  color: var(--soft);
+  font-weight: 500;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 112px 1fr auto;
+  gap: var(--s4);
+  align-items: start;
+  padding: var(--s4) 0;
+  border-top: 1px solid var(--line);
+}
+
+.time strong {
+  display: block;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.time small {
+  color: var(--soft);
+}
+
+.who > strong {
+  display: block;
+  margin-bottom: var(--s2);
+  font-weight: 600;
+}
+
+.who details {
+  margin-top: var(--s2);
+}
+
+.who summary {
+  padding: var(--s2) 0;
+  font-size: 16px;
+  color: var(--soft);
+}
+
+.who [data-ui='facts'] {
+  padding: var(--s2) 0;
+  font-size: 16px;
+}
+
+.state.attended {
+  color: var(--good);
+}
+
+.state.noshow {
+  color: var(--bad);
+}
+@media (max-width: 560px) {
+  .upnext {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s5);
+  }
+
+  .upnextFacts {
+    padding: var(--s5) 0 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+
+  .who [data-ui='tag'] {
+    white-space: normal;
+  }
+
+  .item {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .item > [data-ui='row'] {
+    grid-column: 1 / -1;
+  }
+}
+
+.block > h2 + div > .dayhead {
+  margin-top: 0;
+}

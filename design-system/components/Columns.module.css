@@ -1,0 +1,18 @@
+.columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s5);
+}
+
+.columns h2 {
+  margin-bottom: var(--s4);
+}
+
+.columns [data-ui='field'] {
+  margin-bottom: 0;
+}
+@media (max-width: 860px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
