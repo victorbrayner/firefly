@@ -29,3 +29,11 @@ model GoogleAccount {
 
   @@map("google_accounts")
 }
+
+// Faixas de atendimento de cada dia da semana (0 é domingo), no formato do contrato.
+model AvailabilityDay {
+  weekday Int  @id @db.SmallInt
+  ranges  Json
+
+  @@map("availability_days")
+}

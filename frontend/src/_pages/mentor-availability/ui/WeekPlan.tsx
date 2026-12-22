@@ -1,40 +1,36 @@
 'use client';
 
 import { useLayoutEffect, useRef, useState } from 'react';
-import { DayBar, FieldError, Muted, Segmented, TextButton, unfold } from 'design-system';
-import {
-  nextRange,
-  rangeErrors,
-  scheduleActions,
-  type Range,
-  type RangeKind,
-  type ScheduleState,
-} from '@/entities/schedule';
+import type { TimeRange, Week } from 'contracts';
+import { DayBar, FieldError, Muted, TextButton, unfold } from 'design-system';
 import { calendar, useNarrow } from '@/shared/lib';
+import { saveDayAction } from '../api/save-day-action';
+import { nextRange, rangeErrors, validRanges } from '../model/ranges';
 import css from './mentor-availability.module.css';
 
 const { toClock, toMinutes } = calendar;
 const DAYS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 const TIMES = Array.from({ length: 31 }, (_, i) => toClock(7 * 60 + i * 30));
-const KINDS: { value: RangeKind; label: string }[] = [
-  { value: 'free', label: 'Grátis' },
-  { value: 'premium', label: 'Premium' },
-];
 
-export const WeekPlan = ({ week }: { week: ScheduleState['week'] }) => (
+type Change = (weekday: number, ranges: TimeRange[]) => void;
+
+export const WeekPlan = ({ week, onChange }: { week: Week; onChange: Change }) => (
   <div className={css.weekplan}>
     {ORDER.map((weekday) => (
-      <DayPlan key={weekday} weekday={weekday} ranges={week[weekday]} />
+      <DayPlan key={weekday} weekday={weekday} ranges={week[weekday]} onChange={onChange} />
     ))}
   </div>
 );
 
-function DayPlan({ weekday, ranges }: { weekday: number; ranges: Range[] }) {
+type DayProps = { weekday: number; ranges: TimeRange[]; onChange: Change };
+
+function DayPlan({ weekday, ranges, onChange }: DayProps) {
   const narrow = useNarrow();
   const [open, setOpen] = useState(false);
   const body = useRef<HTMLDivElement>(null);
   const add = useRef<HTMLSpanElement>(null);
+  const [saving, save] = useSaveDay(weekday);
   const errors = rangeErrors(ranges);
   const name = DAYS[weekday];
   const id = `plan-${weekday}`;
@@ -42,11 +38,14 @@ function DayPlan({ weekday, ranges }: { weekday: number; ranges: Range[] }) {
     if (narrow && open) unfold(body.current);
   }, [narrow, open]);
 
-  const save = (next: Range[]) => scheduleActions.setRanges(weekday, next);
-  const change = (i: number, patch: Partial<Range>) =>
-    save(ranges.map((range, j) => (j === i ? { ...range, ...patch } : range)));
+  const update = (next: TimeRange[]) => {
+    onChange(weekday, next);
+    save(next);
+  };
+  const change = (i: number, patch: Partial<TimeRange>) =>
+    update(ranges.map((range, j) => (j === i ? { ...range, ...patch } : range)));
   const remove = (i: number) => {
-    save(ranges.filter((_, j) => j !== i));
+    update(ranges.filter((_, j) => j !== i));
     add.current?.querySelector('button')?.focus();
   };
 
@@ -70,13 +69,11 @@ function DayPlan({ weekday, ranges }: { weekday: number; ranges: Range[] }) {
       </h3>
       <div className={css.planBody} id={id} ref={body} hidden={narrow && !open}>
         <DayBar
-          ranges={ranges
-            .filter((_, i) => !errors[i])
-            .map(({ start, end, kind }) => ({
-              start: toMinutes(start),
-              end: toMinutes(end),
-              premium: kind === 'premium',
-            }))}
+          ranges={validRanges(ranges).map(({ start, end }) => ({
+            start: toMinutes(start),
+            end: toMinutes(end),
+            premium: false,
+          }))}
         />
         {ranges.map((range, i) => (
           <div className={css.range} key={i}>
@@ -93,13 +90,6 @@ function DayPlan({ weekday, ranges }: { weekday: number; ranges: Range[] }) {
                 onChange={(end) => change(i, { end })}
               />
             </div>
-            <Segmented
-              small
-              label="Tipo da faixa"
-              options={KINDS}
-              value={range.kind}
-              onChange={(kind) => change(i, { kind })}
-            />
             <TextButton
               aria-label={`Remover faixa de ${range.start} às ${range.end}, ${name}`}
               onClick={() => remove(i)}
@@ -111,16 +101,47 @@ function DayPlan({ weekday, ranges }: { weekday: number; ranges: Range[] }) {
         ))}
         {!ranges.length && <Muted>Sem atendimento.</Muted>}
         <span ref={add}>
-          <TextButton onClick={() => save([...ranges, nextRange(ranges)])}>
+          <TextButton onClick={() => update([...ranges, nextRange(ranges)])}>
             Adicionar faixa
           </TextButton>
         </span>
+        <div role="status">
+          {errors.some(Boolean) ? (
+            <Muted>
+              Este dia só é salvo depois da correção. Até lá, vale o que já estava salvo.
+            </Muted>
+          ) : (
+            <Muted>{{ idle: '', saving: 'Salvando…', saved: 'Salvo.', failed: '' }[saving]}</Muted>
+          )}
+        </div>
+        {saving === 'failed' && (
+          <FieldError role="alert">
+            Não foi possível salvar.{' '}
+            <TextButton onClick={() => save(ranges)}>Tentar de novo</TextButton>
+          </FieldError>
+        )}
       </div>
     </section>
   );
 }
 
-function DaySummary({ ranges, invalid }: { ranges: Range[]; invalid: boolean }) {
+type Saving = 'idle' | 'saving' | 'saved' | 'failed';
+
+/* Salva o dia a cada mudança. Só a resposta da última mudança aparece na tela. */
+function useSaveDay(weekday: number) {
+  const [saving, setSaving] = useState<Saving>('idle');
+  const last = useRef(0);
+  const save = async (ranges: TimeRange[]) => {
+    const turn = ++last.current;
+    if (rangeErrors(ranges).some(Boolean)) return setSaving('idle');
+    setSaving('saving');
+    const ok = await saveDayAction(weekday, ranges).catch(() => false);
+    if (turn === last.current) setSaving(ok ? 'saved' : 'failed');
+  };
+  return [saving, save] as const;
+}
+
+function DaySummary({ ranges, invalid }: { ranges: TimeRange[]; invalid: boolean }) {
   if (invalid)
     return (
       <span className={css.planSum}>
@@ -130,9 +151,9 @@ function DaySummary({ ranges, invalid }: { ranges: Range[]; invalid: boolean }) 
   return (
     <span className={css.planSum}>
       {ranges.length ? (
-        ranges.map(({ start, end, kind }) => (
+        ranges.map(({ start, end }) => (
           <span key={start}>
-            {start} às {end}, {kind === 'free' ? 'grátis' : 'premium'}
+            {start} às {end}
           </span>
         ))
       ) : (

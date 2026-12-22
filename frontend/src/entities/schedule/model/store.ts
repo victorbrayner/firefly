@@ -6,7 +6,7 @@ import { demoState } from './demo';
 import type { Meeting, NewMeeting, Prices } from './meeting';
 import { RULES } from './rules';
 import { freeNoShows, normalizeEmail } from './student';
-import type { Range, Week } from './week';
+import type { Week } from './week';
 
 /* Estado da agenda, em memória, com dados de demonstração (ver demo.ts). As telas leem com
    useSchedule e mudam só por scheduleActions: é aqui que a API vai entrar. */
@@ -96,8 +96,6 @@ export const scheduleActions = {
       released: { ...released, [normalizeEmail(email)]: freeNoShows(meetings, email) },
     })),
 
-  setRanges: (weekday: number, ranges: Range[]) =>
-    update(({ week }) => ({ week: { ...week, [weekday]: ranges } })),
   block: (block: Block) => update(({ blocks }) => ({ blocks: addBlock(blocks, block) })),
   unblock: (block: Block) =>
     update(({ blocks }) => ({ blocks: blocks.filter((other) => other !== block) })),

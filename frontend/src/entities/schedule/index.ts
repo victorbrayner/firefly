@@ -23,6 +23,5 @@ export {
   type FreeRefusal,
 } from './model/student';
 export { useMeeting } from './model/useMeeting';
-export { nextRange, rangeErrors, weekCapacity, type Range, type RangeKind } from './model/week';
 export { KindTag } from './ui/KindTag';
 export { MeetingFacts } from './ui/MeetingFacts';

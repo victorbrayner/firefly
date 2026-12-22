@@ -15,10 +15,25 @@ test('marks attendance and undoes it', async ({ page }) => {
   await expect(page.getByText('2 presenças para marcar')).toBeAttached();
 });
 
-test('removing a time range closes it for students', async ({ page }) => {
+test('keeps the week after reloading, and never saves a wrong range', async ({ page }) => {
   await page.goto('/mentor/horarios');
   const saturday = page.locator('section', { has: page.getByRole('heading', { name: 'Sábado' }) });
-  await saturday.getByRole('button', { name: /Remover faixa/ }).click();
+  const removes = saturday.getByRole('button', { name: /Remover faixa/ });
+  while (await removes.count()) await removes.first().click();
+  await saturday.getByRole('button', { name: 'Adicionar faixa' }).click();
+  const end = saturday.getByLabel('Fim, Sábado');
+  await end.selectOption('11:30');
+  await expect(saturday.getByText('Salvo.')).toBeVisible();
+
+  await end.selectOption('08:00');
+  await expect(saturday.getByText('O fim precisa ser depois do início.')).toBeVisible();
+  await expect(saturday.getByText(/só é salvo depois da correção/)).toBeVisible();
+  await page.reload();
+  await expect(end).toHaveValue('11:30');
+
+  await removes.click();
+  await expect(saturday.getByText('Salvo.')).toBeVisible();
+  await page.reload();
   await expect(saturday.getByText('Sem atendimento.')).toBeVisible();
 });
 

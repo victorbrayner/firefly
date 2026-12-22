@@ -127,6 +127,8 @@ sem justificar em ADR.
 - Só maiores de 18 anos são atendidos. O uso dos dados está em `/privacidade`; se ele
   mudar, a página muda na mesma entrega.
 - Hospedagem no Netlify, com banco no Neon e e-mails pelo Resend (ADR 0014).
+- As faixas da semana são salvas por dia, de meia em meia hora, no horário de
+  Brasília. Dia com faixa inválida não é salvo. Na etapa 1 todas são grátis.
 - Na etapa 1 o site só agenda mentoria grátis; aula aparece como "combine por
   e-mail" e premium não aparece.
 - O aluno não é convidado no evento do Google: recebe o link por e-mail e o mentor
