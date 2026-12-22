@@ -20,6 +20,9 @@ contêineres sempre ligados.
   recusada antes de acordar o banco.
 - O pacote é montado em Linux: o adaptador do Next.js cria links simbólicos que o
   Windows recusa.
+- `scripts/netlify-deploy.sh` aplica as migrations, monta e publica, e depois
+  confere que nenhum arquivo interno do build ficou público. Prévias usam a
+  ramificação `preview` do Neon; a produção usa a `main`.
 - As imagens do ADR 0010 continuam válidas como rota de saída, e a regra de
   migrations compatíveis com a versão anterior não muda.
 
@@ -34,9 +37,14 @@ Alternativas consideradas:
 - Positivas:
   - Custo fixo zero e um só painel para site e servidor.
 - Negativas / trade-offs:
-  - NestJS como função funciona no pacote gerado, mas o tempo de resposta
-    publicado ainda não foi medido. Plano B: levar a API para dentro do Next.js.
-  - A primeira visita após um período parado é mais lenta.
+  - A primeira visita após um período parado é mais lenta. Medido em 22/12/2026,
+    na prévia, do Brasil, em uma página que lê o banco pelo NestJS: 6,0 s na
+    primeira visita após 16 minutos parado (uma medição, com o banco dormindo),
+    1,0 s na segunda e 0,5 s nas seguintes. Pelos horários do Neon, a maior parte
+    da espera é das funções, não do banco. Por isso a página inicial não deve
+    depender da API, e pode acordá-la enquanto o aluno lê.
+  - Se essa espera incomodar no uso real, o plano B é levar a API para dentro do
+    Next.js, o que elimina uma das duas funções a acordar.
   - Nada pode depender de memória ou de processo contínuo no backend; prazos,
     como o da reserva, são verificados na leitura.
   - O Neon grátis só restaura 6 horas, daí a cópia diária própria.
