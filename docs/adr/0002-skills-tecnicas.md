@@ -6,7 +6,7 @@
 
 ## Contexto
 
-O boilerplate usa Next.js no frontend, NestJS no backend e PostgreSQL como banco.
+O projeto usa Next.js no frontend, NestJS no backend e PostgreSQL como banco.
 As skills de processo do Matt Pocock (`grill-with-docs`, `to-spec`, `implement`,
 `tdd`, `code-review`) cobrem bem o fluxo de trabalho com agentes, mas não
 disciplinam decisões específicas de stack. Sem skills técnicas, o agente tende a:

@@ -2,14 +2,14 @@
 
 ## Contexto
 
-O template sabia rodar localmente e no CI, mas não dizia como chegar a
+O projeto sabia rodar localmente e no CI, mas não dizia como chegar a
 produção: não publicava imagens, não definia quando as migrations rodam nem
-quais variáveis cada serviço exige. Cada projeto teria que inventar isso, e
+quais variáveis cada serviço exige. Cada ambiente teria que inventar isso, e
 um agente implementando uma feature não teria como saber se uma migration
 quebra o deploy.
 
 A escolha do provedor (VPS, Fly.io, Railway, Render, Kubernetes, ECS…) varia
-por projeto e não cabe no template.
+por projeto e não cabe no repositório.
 
 ## Decisão
 
@@ -55,7 +55,7 @@ por projeto e não cabe no template.
   - Rollback é trocar a tag da imagem do backend e do frontend.
   - A regra de migrations compatíveis fica explícita para humanos e agentes.
 - Negativas / trade-offs:
-  - O template não faz o deploy em si (sem credenciais de provedor); cada
+  - O repositório não faz o deploy em si (sem credenciais de provedor); cada
     projeto liga o passo final no seu provedor.
   - A imagem `backend-migrate` carrega a toolchain completa (é o estágio
     `builder` com outro comando): maior, mas roda só durante o deploy.

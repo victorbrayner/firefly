@@ -2,7 +2,7 @@
 
 ## Contexto
 
-O boilerplate roteia modelos por fase do fluxo (spec, implement, review). O
+O projeto roteia modelos por fase do fluxo (spec, implement, review). O
 README afirmava que o roteamento por skill estava em `.opencode/agents.json`
 (chave `modelRouting`, com interpolação `${MODEL_SPEC}` etc.). A verificação
 contra a spec de configuração do OpenCode mostrou que:
@@ -16,7 +16,7 @@ contra a spec de configuração do OpenCode mostrou que:
    existe em agentes e comandos.
 
 Ou seja: o arquivo era configuração morta que sugeria um comportamento
-inexistente — armadilha silenciosa para todo projeto clonado do template.
+inexistente — armadilha silenciosa para todo projeto derivado da base inicial.
 
 ## Decisão
 
@@ -39,4 +39,4 @@ inexistente — armadilha silenciosa para todo projeto clonado do template.
   - Sem roteamento local: sessões interativas usam um modelo único por sessão.
   - Se um dia o roteamento local for necessário, o caminho é definir agentes em
     `.opencode/agent/*.md` com `model:` por agente — decisão futura, por
-    projeto, não herdada do template.
+    projeto, não herdada da base inicial.

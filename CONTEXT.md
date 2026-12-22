@@ -1,7 +1,11 @@
 # CONTEXT.md
 
 ## O que é
-[preenchido na primeira sessão de /grill-me]
+Firefly: A small light guiding people through IT mentorship. Plataforma gratuita
+de agendamento que conecta mentores e alunos, facilitando marcar sessões,
+gerenciar disponibilidade e manter o aprendizado em movimento.
+
+<!-- Refinar na primeira sessão de /grill-me -->
 
 ## Stack
 Frontend: [Next.js] · Backend: [NestJS] · DB: PostgreSQL

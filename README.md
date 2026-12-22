@@ -4,9 +4,8 @@ A small light guiding people through IT mentorship. A free scheduling platform
 connecting mentors and students, making it simple to book sessions, manage
 availability, and keep learning moving forward.
 
-Construído sobre o [fullstack-harness-starter](https://github.com/victorbrayner/fullstack-harness-starter):
-Next.js + NestJS + PostgreSQL, desenvolvido com agentes de IA no fluxo
-**issue-to-PR**.
+Monorepo Next.js + NestJS + PostgreSQL, desenvolvido com agentes de IA no
+fluxo **issue-to-PR**.
 
 ## Stack
 
@@ -133,7 +132,7 @@ Outros portões:
 - `.github/workflows/` — workflows do OpenCode e CI
 - `.claude/skills/` — skills do OpenCode e do Claude Code (processo e stack)
 - `docs/adr/` — decisões arquiteturais
-- `docs/harness-log.md` — registro de custo/sucesso por PR
+- `docs/harness-log.md` — registro de custo/sucesso por PR do fluxo de agentes
 - `scripts/` — utilitários (bootstrap de projeto novo, proteção da `main`)
 - `deploy/` — deploy de referência com as imagens publicadas (ADR 0010)
 - `USAGE_GUIDE.md` — guia completo de uso do workflow
@@ -220,7 +219,7 @@ antes do backend subir. Para mudar o schema:
 
 ## Recurso de exemplo (notas)
 
-O template traz um recurso completo que serve de **padrão de referência** para
+O repositório traz um recurso completo que serve de **padrão de referência** para
 humanos e agentes:
 
 | Camada | Arquivo |
@@ -237,7 +236,7 @@ nova removendo a tabela, módulo, contrato, telas e testes).
 
 ## Deploy
 
-O template não escolhe provedor; ele define o contrato (ADR 0010) e publica
+O repositório não escolhe provedor; ele define o contrato (ADR 0010) e publica
 os artefatos. A cada push na `main` (e a cada tag `vX.Y.Z`), o
 `release.yml` publica no GHCR:
 

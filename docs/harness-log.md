@@ -7,8 +7,7 @@ por PR com os modelos usados em cada fase e se houve retrabalho.
 
 | Data | PR | Feature | MODEL_SPEC | MODEL_IMPLEMENT | MODEL_REVIEW | Retrabalho? | Observações |
 |---|---|---|---|---|---|---|---|
-| YYYY-MM-DD | #1 | Exemplo | modelo-a | modelo-b | modelo-c | Não | Fluxo rodou sem intervenção |
 
 ## Entradas
 
-<!-- Preencha aqui conforme projetos forem usando o template -->
+<!-- Preencha aqui uma linha por PR do fluxo de agentes -->

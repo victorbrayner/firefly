@@ -1,63 +1,24 @@
 # USAGE_GUIDE.md — Guia de Uso do Workflow GitHub + OpenCode
 
-Este guia documenta como novas features são desenvolvidas neste boilerplate com o
-workflow de agentes (OpenCode + GitHub Actions + skills do Matt Pocock), e
-registra o resultado da validação end-to-end do template.
+Este guia documenta como as features do Firefly são desenvolvidas com o
+workflow de agentes (OpenCode + GitHub Actions + skills do Matt Pocock).
 
-Leia primeiro a seção 1 (veredito). Se estiver começando um projeto novo a partir
-deste template, siga a seção 3 na ordem — **não pule etapas**, porque o workflow
-automatizado depende de um setup local único que não é óbvio.
+Se está configurando o repositório pela primeira vez, siga a seção 3 na ordem —
+**não pule etapas**, porque o workflow automatizado depende de um setup local
+único que não é óbvio.
 
 ---
 
-## 1. Veredito: o workflow é funcional?
+## 1. Visão geral
 
-**Sim.** O desenho do fluxo (issue → spec → aprovação → implementação →
-review → merge humano) é coerente, cada peça individual foi validada
-executando, e as armadilhas herdedas do template foram corrigidas (seção 6
-registra o que mudou). O único passo que não roda fora de um repositório real
-no GitHub é o circuito de Actions em si — o roteiro da seção 7 existe exatamente
-para validar isso no primeiro projeto originado do template.
+O fluxo é issue → spec → aprovação → implementação → review → merge humano. O
+único passo que não roda fora de um repositório real no GitHub é o circuito de
+Actions em si; o roteiro da seção 7 existe para validá-lo uma vez.
 
-### O que foi validado executando de verdade (nesta máquina, nesta data)
-
-| Validação | Comando | Resultado |
-|---|---|---|
-| Install do workspace | `pnpm install` na raiz | ✅ um lockfile; client do Prisma gerado no install (ADR 0007) |
-| Build de todos os pacotes | `pnpm build` | ✅ contracts → backend/frontend na ordem certa (Turborepo); Turbopack resolve os pacotes linkados |
-| Typecheck | `pnpm typecheck` | ✅ contracts, design-system, frontend e backend |
-| Testes (front + back unit + e2e de API) | `pnpm test` | ✅ passam |
-| Lint (dois apps) | `pnpm lint` | ✅ verde (eslint-config-next + typescript-eslint) |
-| Formatação (dois apps) | `pnpm format:check` | ✅ passa |
-| Install e build filtrados (como nos Dockerfiles) | `pnpm install --frozen-lockfile --filter <app>...` + `pnpm --filter <app>... run build` em cópia limpa | ✅ backend responde `/health`; standalone do frontend serve a página |
-| Testes unitários sem banco | `pnpm test` | ✅ backend (config, pipe Zod, health, notes) e frontend (cliente de API, lista) |
-| Imagem de produção do backend | `pnpm --filter backend deploy --prod` + `node dist/main` | ✅ sobe só com deps de produção; logs JSON; `/health` 503 sem banco |
-| Regras de fronteira no ESLint | arquivos com violações de propósito + `pnpm lint` | ✅ as 6 violações barradas com mensagem; código atual limpo |
-| Hook de pre-commit | arquivo mal formatado staged + hook | ✅ formatado com a config do próprio pacote |
-| Build Nest strict | `pnpm --filter backend build` com `strict: true` | ✅ sem erros; `dist/main.js` preservado |
-| Prisma generate sem `.env` | `npx prisma generate` | ✅ gera client em `src/generated` (ADR 0005) |
-| Prisma migrate path do host | `npx prisma migrate status` com `db` de pé | ✅ alcança o Postgres via `.env` da raiz |
-| Sintaxe do docker-compose | `docker compose config` | ✅ válido |
-| `docker compose up` | stack completa | ✅ db → backend → frontend healthy (standalone) |
-| E2E (Playwright) | `docker compose --profile e2e run --rm e2e` | ✅ frontend renderiza + `/health` ok |
-| Skills carregadas pelo OpenCode | inspeção da sessão | ✅ as skills em `.opencode/skills/` são reconhecidas |
-| Contrato consumido dos dois lados | leitura de código | ✅ `HealthStatusSchema` usado no backend; referência viva no frontend |
-
-### O que NÃO é validável fora de um repo no GitHub
-
-| Item | Por quê | Como validar |
-|---|---|---|
-| Execução real dos 3 workflows de agente | Exigem repo remoto + Variables + labels | Roteiro §7 — **checklist obrigatório do primeiro projeto** nascido do template |
-
-### Achado crítico corrigido: roteamento de modelos
-
-O template trazia um `.opencode/agents.json` com `modelRouting` — configuração
-**morta**: o OpenCode não lê `agents.json`, não conhece `modelRouting` e não
-interpola `${MODEL_SPEC}` (a sintaxe real é `{env:VAR}` e só em campos
-específicos). Não existe roteamento de modelo por skill — skills não carregam
-`model`. O arquivo foi **removido** (ADR 0003): hoje o roteamento vive
-exclusivamente nos workflows do GitHub (`${{ vars.MODEL_* }}`), que é onde os
-agentes realmente rodam. Localmente, o modelo é o que você escolher na TUI.
+O roteamento de modelos vive exclusivamente nos workflows do GitHub
+(`${{ vars.MODEL_* }}`), que é onde os agentes realmente rodam (ADR 0003). Não
+existe roteamento de modelo por skill: localmente, o modelo é o que você
+escolher na TUI.
 
 ---
 
@@ -96,16 +57,17 @@ fazer o merge. Tudo entre esses pontos é agente.
 
 ---
 
-## 3. Setup único por projeto novo (15–20 min, na ordem)
+## 3. Setup inicial do repositório (15–20 min, na ordem)
 
 Esta é a parte que **não pode ser pulada**. O workflow automatizado quebra de
 formas silenciosas se qualquer uma dessas etapas faltar.
 
-### 3.1 Criar o projeto a partir do template
+### 3.1 Preparar o ambiente local
 
-Já feito para o Firefly: o código do template foi importado sem histórico.
-Para um projeto novo, clone o template, apague o `.git`, rode `git init` e
-`cp .env.example .env`.
+```bash
+cp .env.example .env
+pnpm install
+```
 
 ### 3.2 Subir o ambiente e provar que está verde
 
@@ -119,7 +81,7 @@ docker compose run --rm backend-dev pnpm run lint
 ```
 
 Se algo falhar aqui, **pare e corrija agora**. Toda a premissa do workflow é que
-os testes de smoke dão sinal barato de "quebrou" para o agente. Um template que
+os testes de smoke dão sinal barato de "quebrou" para o agente. Um repositório que
 nasce vermelho produz PRs vermelhas.
 
 > **Duas convenções que evitam atrito:**
@@ -130,10 +92,12 @@ nasce vermelho produz PRs vermelhas.
 >   (jest/eslint/prettier) roda no `frontend-dev`. Comandos de desenvolvimento
 >   sempre citam `frontend-dev`.
 
-### 3.3 Criar o repositório remoto e subir o código
+### 3.3 Subir o código
+
+O repositório remoto (`victorbrayner/firefly`) já existe:
 
 ```bash
-gh repo create meu-projeto --private --source=. --push
+git push -u origin main
 ```
 
 ### 3.4 Conectar o OpenCode ao repositório
@@ -205,8 +169,7 @@ toda sessão futura de agente (local ou CI) vai ler. Faça commit e push.
 
 Antes da primeira feature real, rode o teste de fumaça do próprio workflow — a
 seção 7. Custa 15 minutos e é o único momento barato para descobrir Variable
-faltando ou permissão errada. É checklist obrigatório de todo projeto nascido
-deste template.
+faltando ou permissão errada. É obrigatório antes da primeira feature real.
 
 ---
 
@@ -216,10 +179,10 @@ Depois do setup da seção 3, cada feature segue este ciclo.
 
 ### Passo 1 — Abrir a issue (humano)
 
-Use o template **Feature**, **Bug** ou **Chore** (`.github/ISSUE_TEMPLATE/`).
+Use o modelo de issue **Feature**, **Bug** ou **Chore** (`.github/ISSUE_TEMPLATE/`).
 Mantenha a issue pequena: uma fatia vertical que vire uma PR revisável em ~15
 minutos. Se passar de ~3 critérios de aceitação independentes, quebre em mais
-de uma issue. No template Feature, preencha:
+de uma issue. No modelo Feature, preencha:
 
 - **O que o usuário precisa fazer** — a jornada, em linguagem de domínio.
 - **O que não deve mudar** — restrições e anti-escopo. Esta seção é o que
@@ -282,9 +245,9 @@ Ao abrir a PR, dois workflows disparam em paralelo:
 
 ### Passo 6 — Merge manual (humano, sempre)
 
-Merge automático **não existe** neste template, deliberadamente. Com o
+Merge automático **não existe** neste projeto, deliberadamente. Com o
 `scripts/protect-main.sh` aplicado, o GitHub só libera o merge com o `ci` verde
-e uma aprovação. A PR template
+e uma aprovação. O template de PR
 te lembra de checar: contrato documentado em `contracts/`? Componente visual
 usa `tokens.ts`? ADR atualizado se decisão arquitetural mudou?
 
@@ -311,7 +274,7 @@ para o agente de implementação produzir código incoerente entre sessões.
    espaçamento saem de `tokens.ts`, nunca valores soltos. As regras de
    `DESIGN.md` são para serem seguidas, não discutidas.
 3. **Decisão arquitetural vira ADR.** Um arquivo numerado em `docs/adr/` por
-   decisão, no formato Contexto/Decisão/Consequências (template em
+   decisão, no formato Contexto/Decisão/Consequências (modelo em
    `0001-template.md`). O `CONTEXT.md` aponta para eles.
 4. **`CONTEXT.md` é memória viva.** Quando o domínio muda, atualize o
    `CONTEXT.md` na mesma PR. É ele que impede que a sessão 15 do agente
@@ -326,59 +289,28 @@ para o agente de implementação produzir código incoerente entre sessões.
 
 ---
 
-## 6. Armadilhas conhecidas — registro de resolução
+## 6. Armadilhas permanentes
 
-O template foi revisado antes de virar base de uso; a tabela registra cada
-armadilha herdada e como ela foi tratada. Itens 🟗 valem conhecimento
-permanente; os demais estão **corrigidos** e ficam aqui como histórico.
-
-| # | Gravidade | Armadilha | Status |
-|---|---|---|---|
-| 1 | 🔴 | `.opencode/agents.json` era configuração morta (não era lido pelo OpenCode) | ✅ **Corrigido** — arquivo removido; roteamento vive nos workflows (ADR 0003) |
-| 2 | 🔴 | `contracts/dist` gitignored mas era o entrypoint (clone limpo quebrava) | ✅ **Corrigido** — `prepare` auto-suficiente valida install limpo (ADR 0004) |
-| 3 | 🟡 | `npm test` do backend rodava só e2e (spec unitário órfão) | ✅ **Corrigido** — `test` = unit + e2e; `test:unit`/`test:e2e` explícitos |
-| 4 | 🟡 | `@types/react` 18.x com React 19.x | ✅ **Corrigido** — tipos ^19 nos dois lados |
-| 5 | 🟡 | Action `sst/opencode/github@latest` não pinada | ✅ **Corrigido** — a action foi removida no OpenCode 2.x; os workflows usam `.github/actions/opencode`, que instala o CLI `opencode-ai` numa versão 1.x fixa (troca manual) |
-| 6 | 🔴 | `/aprovar` disparava em qualquer comentário, de qualquer pessoa, com o texto em qualquer posição | ✅ **Corrigido** — comentário em issue + label `ready-for-agent` + começa com `/aprovar` + autor owner/member/collaborator |
-| 7 | 🟡 | `.opencode/.gitignore` ignorava `package.json` versionado | ✅ **Corrigido** — vestígios do skills CLI removidos; ignore só `node_modules` |
-| 8 | 🟡 | `npm run lint` no backend falhava (eslint não instalado) | ✅ **Corrigido** — ESLint flat config nos dois apps (`eslint-config-next` + `typescript-eslint` + `eslint-config-prettier`); CI roda lint |
-| 9 | 🟡 | `scripts/new-project.sh` com `TEMPLATE_REPO` placeholder | ✅ **Corrigido** — via env `TEMPLATE_REPO`, com erro claro; script também roda smoke |
-| 10 | 🟡 | Backend sem `strictNullChecks`/`noImplicitAny` | ✅ **Corrigido** — `strict: true` (frontend já tinha) |
-| 11 | 🟡 | Dockerfile ignorava `output: 'standalone'` (`npm start`) | ✅ **Corrigido** — multi-stage com runner slim rodando `node server.js` de verdade |
-| 12 | 🟡 | `ci.yml` disparava 2× em PR | ✅ **Corrigido** — `push: [main]` + `pull_request` + `concurrency` |
-| 13 | 🟡 | Review não disparava em `reopened` | ✅ **Corrigido** |
-| 14 | 🟡 | Sem ORM apesar das skills Prisma (todo projeto repetiria a decisão) | ✅ **Corrigido** — Prisma 7 mínimo sem runtime morto (ADR 0005) |
-| 15 | 🟡 | Dockerfile frontend multi-stage não tem toolchain no runner | ✅ **Corrigido** — serviço `frontend-dev` (target `builder`) para testes/lint/format |
-| 18 | 🔴 | Workflows de agente sem credencial do provedor nem `id-token` | ✅ **Corrigido** — Secret `OPENCODE_API_KEY` + `id-token: write` nos 3 workflows (§3.4) |
-| 19 | 🔴 | Fase de spec rodava `/grill-me` (entrevista) sem humano para responder | ✅ **Corrigido** — spec usa só `/to-spec`; dúvidas viram "Perguntas em aberto" |
-| 20 | 🟡 | Prompt de review prometia uma "rodada de fix automática" inexistente | ✅ **Corrigido** — review só comenta; correção é humana |
-| 21 | 🟡 | Jobs de agente sem timeout, sem concurrency e falhando em silêncio | ✅ **Corrigido** — `timeout-minutes`, `concurrency` por issue/PR e aviso na issue com label `agent-failed` |
-| 22 | 🟡 | Merge possível sem CI verde | ✅ **Corrigido** — `scripts/protect-main.sh` + `CODEOWNERS` |
-| 24 | 🟡 | Node 20 fora de suporte; backend rodava com devDeps e como root | ✅ **Corrigido** — Node 24 LTS, `runner` só com deps de produção, usuário `node` (ADR 0008) |
-| 25 | 🟡 | Sem exemplo de front → contracts → back; Prisma sem wiring; `/health` não olhava o banco | ✅ **Corrigido** — recurso `notes` de ponta a ponta, `PrismaModule`, health com 503 (ADR 0008) |
-| 26 | 🟡 | Migrations não eram aplicadas no `docker compose up` | ✅ **Corrigido** — serviço `migrate` roda `prisma migrate deploy` antes do backend |
-| 27 | 🟡 | Regras do AGENTS.md dependiam só do julgamento do modelo de review | ✅ **Corrigido** — fronteiras verificadas pelo ESLint (ADR 0009) |
-| 28 | 🟡 | CI em série, sem cache; `contracts` e `design-system` sem lint nem testes | ✅ **Corrigido** — jobs paralelos com cache; lint e testes nos 5 pacotes (ADR 0009) |
-| 29 | 🔴 | Action do OpenCode publicava a sessão do agente em repositórios públicos (`share` ligado por padrão) | ✅ **Corrigido** — `share: false` nos 3 workflows; actions fixadas por SHA |
-| 30 | 🟡 | Sem caminho para produção: nenhuma imagem publicada, migrations sem momento definido no deploy | ✅ **Corrigido** — `release.yml` publica 3 imagens no GHCR; contrato e deploy de referência (ADR 0010) |
-| 31 | 🟡 | Dependabot propunha Node 25 (versão sem LTS) | ✅ **Corrigido** — majors do Node e do `@types/node` ignorados; troca de LTS é manual |
-| 32 | 🟡 | Dependabot abria uma PR por pacote de ecossistemas que precisam de versões casadas (Nest, Jest, Playwright), e cada uma quebrava sozinha | ✅ **Corrigido** — grupos `nestjs`, `jest`, `prisma`, `next-react` e `minor-and-patch`; Playwright (pacote e imagem) só por troca manual das duas juntas |
-| 16 | 🟗 | `prisma migrate` via `docker compose run` perde as migrations (container efêmero) | 🟗 **Conhecimento fixo** — migrate sempre do host (README §Persistência) |
-| 23 | 🟡 | Pacotes locais via `file:` + `--install-links` + `prepare` aninhado; 4 lockfiles; mudança no `contracts` exigia reinstalar os apps | ✅ **Corrigido** — pnpm workspaces + Turborepo, um lockfile, `contracts` em watch no `pnpm dev` (ADR 0007, substitui o 0004) |
-| 17 | 🟗 | Repositório do template sem histórico (`TEMPLATE_REPO` aponta para fork com history) | 🟗 **Conhecimento fixo** — `new-project.sh` clona e reseta o `.git` de propósito |
+- **Migrations sempre do host.** `prisma migrate` via `docker compose run` perde
+  os arquivos (container efêmero). Use `pnpm db:migrate` na raiz.
+- **Só pnpm.** `npm install` cria `package-lock.json` e quebra o workspace.
+- **Node e Playwright sobem de versão só à mão.** O Dependabot ignora majors do
+  Node (só LTS) e o Playwright (pacote e imagem) precisa trocar junto.
+- **O agente só abre PR que dispara CI se criada pelo GitHub App do OpenCode**,
+  não pelo `GITHUB_TOKEN` (§3.4a).
 
 ---
 
-## 7. Validação end-to-end do workflow (checklist por projeto originado)
+## 7. Validação end-to-end do workflow
 
-**Este roteiro roda uma vez em cada projeto que nascer deste template** — é o
-único teste real do circuito de GitHub Actions (a parte que não se valida sem
-repo remoto). Feature trivial: "adicionar campo `version` no endpoint `/health`".
-Ela é perfeita porque toca o contrato (obrigando a atualizar
-`contracts/src/schema.ts`), o backend e os testes.
+**Este roteiro roda uma vez** — é o único teste real do circuito de GitHub
+Actions (a parte que não se valida sem repo remoto). Feature trivial:
+"adicionar campo `version` no endpoint `/health`". Ela é perfeita porque toca o
+contrato (obrigando a atualizar `contracts/src/health.ts`), o backend e os
+testes.
 
 1. ✅ Setup da seção 3 completo; `docker compose up` de pé e testes verdes.
-2. Abra a issue "adicionar campo de versão no /health" com o template Feature e
+2. Abra a issue "adicionar campo de versão no /health" com o modelo Feature e
    aplique o label `ready-for-agent`.
 3. Confirme que o job `opencode-spec` comenta o spec na issue e **para**,
    esperando `/aprovar`.
@@ -389,8 +321,7 @@ Ela é perfeita porque toca o contrato (obrigando a atualizar
 7. Faça o merge manual e registre a linha no `docs/harness-log.md`.
 
 Se os 7 passos rodarem sem você editar YAML no meio do caminho, o projeto está
-pronto para features reais. Qualquer atrito aqui é mais barato de corrigir
-agora do que depois de replicado em outros projetos.
+pronto para features reais.
 
 ---
 
@@ -414,18 +345,3 @@ agora do que depois de replicado em outros projetos.
 | Hook de pre-commit não roda | `pnpm install` não foi executado no clone (é ele que instala o hook) | Rode `pnpm install` na raiz |
 | `pnpm lint` acusa `no-restricted-*` | Código cruzou uma fronteira do `AGENTS.md` | Siga a mensagem da regra (ex.: use o `EnvSchema`, o `PrismaService` ou o `src/lib/api.ts`) |
 | Teste no CI não enxerga uma variável de ambiente | Turborepo em modo estrito filtra variáveis não declaradas | Adicione a variável em `globalPassThroughEnv` no `turbo.json` |
-
----
-
-## 9. Resumo executivo
-
-O boilerplate entrega o que promete: um circuito **issue → spec → aprovação →
-implementação → review → merge humano** com contexto limpo entre etapas,
-modelos roteados por fase nos workflows, memória de domínio persistente
-(`CONTEXT.md` + ADRs), stack fixa (Prisma 7 + PostgreSQL) e sinais objetivos de
-saúde (testes + lint + formatação + e2e). Tudo foi executado e está verde; as
-armadilhas herdedas estão corrigidas (§6) e as decisões estão nos ADRs 0003–0005.
-
-O passo que sobra é humano e roda uma única vez por projeto: a validação do
-circuito de GitHub Actions com a feature trivial (§7). Com ele fechado, os
-próximos projetos nascidos deste template partem de terreno conhecido.

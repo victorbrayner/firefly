@@ -1,16 +1,16 @@
 # ADR 0005 — Persistência: Prisma + PostgreSQL como stack fixa
 
 > **Revisado pelo ADR 0008:** o `PrismaModule`/`PrismaService` e um model de
-> exemplo agora vêm no template. O restante desta decisão continua válido.
+> exemplo agora vêm no repositório. O restante desta decisão continua válido.
 
 ## Contexto
 
 O compose já sobe PostgreSQL 17 e as skills `prisma-database-setup` e
 `prisma-client-api` estão instaladas (ADR 0002), mas não havia ORM nem fio de
-conexão no template. Sem isso, todo projeto clonado repetiria duas decisões: a
+conexão no repositório. Sem isso, cada nova feature repetiria duas decisões: a
 escolha do ORM e o wiring inicial (schema, client, migrations, connection
-string). O BUILD_GUIDE §12 fixa o princípio que decide o caso: "cada template é
-uma stack, não um menu".
+string). O princípio que decide o caso: "cada base de projeto é uma stack, não um
+menu".
 
 O oposto — deixar sem ORM "de propósito" — também custa caro: mantém as skills
 de Prisma instaladas sem lastro real, o que é exatamente o tipo de contradição
@@ -52,7 +52,7 @@ string, generator `prisma-client` com output explícito e driver adapter
   - A decisão de ORM está eliminada por projeto; migrations são o caminho
     único de schema.
   - As skills de Prisma instaladas passam a ter lastro real (fecha o trade-off
-    do ADR 0002) — o template usa exatamente o padrão que elas descrevem.
+    do ADR 0002) — o projeto usa exatamente o padrão que elas descrevem.
   - O primeiro recurso com banco começa em schema + migration, não em debate
     de stack.
 - Negativas / trade-offs:

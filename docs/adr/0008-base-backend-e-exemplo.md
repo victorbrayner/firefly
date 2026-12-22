@@ -2,7 +2,7 @@
 
 ## Contexto
 
-O template trazia um backend com um único `/health` fixo e um frontend que
+A base inicial trazia um backend com um único `/health` fixo e um frontend que
 nunca chamava a API. O ADR 0005 adiava o wiring do Prisma até o primeiro
 recurso real. Na prática, isso deixava para a primeira issue implementada por
 agente decisões que se repetem em todo projeto:

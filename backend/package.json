@@ -1,7 +1,7 @@
 {
   "name": "backend",
   "version": "0.0.1",
-  "description": "NestJS backend scaffold",
+  "description": "Firefly API (NestJS)",
   "author": "",
   "private": true,
   "license": "MIT",
