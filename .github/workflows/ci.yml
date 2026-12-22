@@ -1,13 +1,14 @@
 name: ci
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
 permissions:
   contents: read
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Uma publicação em andamento nunca é interrompida no meio.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 env:
   HUSKY: '0'
   TURBO_TELEMETRY_DISABLED: '1'
@@ -88,3 +89,31 @@ jobs:
         run: |
           echo '${{ toJSON(needs) }}'
           test "${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped') }}" = "false"
+
+  # Publica no Netlify o site já montado aqui: main em produção, develop na
+  # prévia (ADR 0014). As chaves ficam no ambiente, preso a cada branch.
+  deploy:
+    if: github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: ${{ github.ref_name == 'main' && 'production' || 'preview' }}
+      url: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: npm install --global netlify-cli@27.33.0
+      - run: scripts/netlify-deploy.sh "$TARGET"
+        env:
+          TARGET: ${{ github.ref_name == 'main' && 'prod' || 'preview' }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_URL_DIRECT: ${{ secrets.DATABASE_URL_DIRECT }}

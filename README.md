@@ -103,8 +103,8 @@ docker compose --profile e2e run --rm e2e
 
 ### CI e portões de qualidade
 
-O `ci.yml` roda em push para `main` e em toda PR, com três jobs em paralelo e
-cache (pnpm, Turborepo e camadas Docker):
+O `ci.yml` roda em push para `main` e `develop` e em toda PR, com três jobs em
+paralelo e cache (pnpm, Turborepo e camadas Docker):
 
 | Job | O que roda |
 |---|---|
@@ -112,6 +112,7 @@ cache (pnpm, Turborepo e camadas Docker):
 | `api-e2e` | migrations + e2e de API do backend contra um Postgres de serviço |
 | `e2e` | build das imagens de produção + Playwright contra a stack completa |
 | `test` | agrega os três; é o check exigido pela proteção da `main` |
+| `deploy` | só em push e com `test` verde: publica no Netlify, `develop` na prévia e `main` em produção (ADR 0014) |
 
 Outros portões:
 

@@ -21,6 +21,14 @@ esac
 # A chave só precisa ser igual nas duas funções da mesma publicação.
 api_key="$(node -p "require('node:crypto').randomBytes(32).toString('hex')")"
 
+# Os registros do GitHub Actions são públicos: esconde o que não é um secret dele.
+if [ "${GITHUB_ACTIONS:-}" = true ]; then
+  echo "::add-mask::$api_key"
+  for url in "$DATABASE_URL" "$DATABASE_URL_DIRECT"; do
+    node -e 'const u = new URL(process.argv[1]); console.log(`::add-mask::${u.hostname}\n::add-mask::${decodeURIComponent(u.password)}`)' "$url"
+  done
+fi
+
 # O banco muda antes de o código novo entrar no ar (ADR 0010).
 DATABASE_URL="$DATABASE_URL_DIRECT" pnpm db:deploy
 

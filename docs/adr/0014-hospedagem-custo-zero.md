@@ -23,6 +23,9 @@ contêineres sempre ligados.
 - `scripts/netlify-deploy.sh` aplica as migrations, monta e publica, e depois
   confere que nenhum arquivo interno do build ficou público. Prévias usam a
   ramificação `preview` do Neon; a produção usa a `main`.
+- O `ci.yml` monta e publica no GitHub Actions, só depois de todos os testes:
+  `develop` na prévia e `main` em produção. As chaves ficam em ambientes do
+  GitHub (`preview` e `production`) que só aceitam a branch correspondente.
 - As imagens do ADR 0010 continuam válidas como rota de saída, e a regra de
   migrations compatíveis com a versão anterior não muda.
 
