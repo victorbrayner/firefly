@@ -65,7 +65,6 @@ export function demoState(now: number): ScheduleState {
       5: [{ start: '12:00', end: '13:30', kind: 'free' }],
       6: [{ start: '09:00', end: '13:00', kind: 'premium' }],
     },
-    blocks: [],
     meetings: [],
     released: {},
     marked: [],

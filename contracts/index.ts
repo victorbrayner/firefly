@@ -20,3 +20,6 @@ export {
   WeekSchema,
 } from './src/availability';
 export type { DayPlan, TimeRange, Week } from './src/availability';
+
+export { BLOCK_MAX_DAYS_AHEAD, BlockListSchema, BlockSchema } from './src/blocks';
+export type { Block } from './src/blocks';

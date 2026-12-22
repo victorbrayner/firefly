@@ -129,6 +129,8 @@ sem justificar em ADR.
 - Hospedagem no Netlify, com banco no Neon e e-mails pelo Resend (ADR 0014).
 - As faixas da semana são salvas por dia, de meia em meia hora, no horário de
   Brasília. Dia com faixa inválida não é salvo. Na etapa 1 todas são grátis.
+- Bloqueios são guardados por dia, até um ano à frente. Só a agenda principal do
+  Google do mentor conta como compromisso.
 - Na etapa 1 o site só agenda mentoria grátis; aula aparece como "combine por
   e-mail" e premium não aparece.
 - O aluno não é convidado no evento do Google: recebe o link por e-mail e o mentor

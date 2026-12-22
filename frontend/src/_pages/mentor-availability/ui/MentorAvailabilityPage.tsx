@@ -1,7 +1,12 @@
-import { WeekSchema } from 'contracts';
+import { BlockListSchema, WeekSchema } from 'contracts';
 import { mentorRequest } from '@/entities/mentor-session';
+import { calendar } from '@/shared/lib';
 import { Availability } from './Availability';
 
 export async function MentorAvailabilityPage() {
-  return <Availability saved={await mentorRequest('/availability', WeekSchema)} />;
+  const [week, blocks] = await Promise.all([
+    mentorRequest('/availability', WeekSchema),
+    mentorRequest('/blocks', BlockListSchema),
+  ]);
+  return <Availability saved={{ week, blocks }} today={calendar.today()} />;
 }

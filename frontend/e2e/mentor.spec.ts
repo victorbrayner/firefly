@@ -37,17 +37,40 @@ test('keeps the week after reloading, and never saves a wrong range', async ({ p
   await expect(saturday.getByText('Sem atendimento.')).toBeVisible();
 });
 
-test('refuses to block without a date, then blocks a period', async ({ page }) => {
+test('keeps blocked days after reloading, joins neighbours and opens them again', async ({
+  page,
+}) => {
   await page.goto('/mentor/horarios');
   const block = page.getByRole('button', { name: 'Bloquear', exact: true });
+  const unblocks = page.getByRole('button', { name: /^Desbloquear/ });
+  // Restos de uma execução interrompida.
+  for (let left = await unblocks.count(); left > 0; left--) {
+    await unblocks.first().click();
+    await expect(unblocks).toHaveCount(left - 1);
+  }
   await block.click();
   await expect(page.getByText('Escolha o dia que você quer bloquear.')).toBeVisible();
+
   const inDays = (days: number) =>
     new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
   await page.getByLabel('Dia', { exact: true }).fill(inDays(10));
   await page.getByLabel('Até (opcional)').fill(inDays(12));
   await block.click();
-  await expect(page.getByRole('button', { name: /^Desbloquear/ })).toBeVisible();
+  await expect(unblocks).toHaveCount(1);
+  const name = await unblocks.getAttribute('aria-label');
+  await page.reload();
+  await expect(page.getByRole('button', { name: name! })).toBeVisible();
+
+  await page.getByLabel('Dia', { exact: true }).fill(inDays(13));
+  await block.click();
+  await expect(page.getByRole('button', { name: name! })).toHaveCount(0);
+  await expect(unblocks).toHaveCount(1);
+
+  await unblocks.click();
+  await expect(unblocks).toHaveCount(0);
+  await page.reload();
+  await expect(block).toBeVisible();
+  await expect(unblocks).toHaveCount(0);
 });
 
 test('remembers the theme', async ({ page }) => {

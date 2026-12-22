@@ -1,7 +1,6 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
-import { addBlock, type Block } from './blocks';
 import { demoState } from './demo';
 import type { Meeting, NewMeeting, Prices } from './meeting';
 import { RULES } from './rules';
@@ -14,7 +13,6 @@ export type ScheduleState = {
   now: number;
   prices: Prices;
   week: Week;
-  blocks: Block[];
   meetings: Meeting[];
   // E-mail e número de faltas já perdoadas.
   released: Record<string, number>;
@@ -96,9 +94,6 @@ export const scheduleActions = {
       released: { ...released, [normalizeEmail(email)]: freeNoShows(meetings, email) },
     })),
 
-  block: (block: Block) => update(({ blocks }) => ({ blocks: addBlock(blocks, block) })),
-  unblock: (block: Block) =>
-    update(({ blocks }) => ({ blocks: blocks.filter((other) => other !== block) })),
   setPrices: (prices: Prices) => update(() => ({ prices })),
 };
 

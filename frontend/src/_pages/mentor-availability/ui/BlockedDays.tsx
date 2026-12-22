@@ -1,24 +1,32 @@
 'use client';
 
-import { useRef, useState, type FormEvent } from 'react';
+import { useRef, useState, useTransition, type FormEvent } from 'react';
 import Link from 'next/link';
+import type { Block } from 'contracts';
 import { Button, FieldError, Hint, Panel, TextButton, TextField, toast } from 'design-system';
-import {
-  parseBlock,
-  scheduleActions,
-  type Block,
-  type BlockInput,
-  type ScheduleState,
-} from '@/entities/schedule';
+import { useSchedule } from '@/entities/schedule';
 import { routes } from '@/shared/config';
-import { calendar, formatPeriod } from '@/shared/lib';
+import { blockAction, unblockAction } from '../api/block-actions';
+import {
+  covers,
+  describeBlock,
+  lastBlockableDay,
+  parseBlock,
+  type BlockInput,
+} from '../model/blocks';
 import css from './mentor-availability.module.css';
 
 const EMPTY = { from: '', to: '' };
-type Failure = { field: keyof BlockInput; error: string };
+// Sem campo quando a falha é do servidor.
+type Failure = { field?: keyof BlockInput; error: string };
 
-export function BlockedDays({ schedule }: { schedule: ScheduleState }) {
-  const { now, blocks, meetings } = schedule;
+const NOT_SAVED = 'Não foi possível salvar. Tente de novo.';
+
+export function BlockedDays({ saved, today }: { saved: Block[]; today: string }) {
+  const [blocks, setBlocks] = useState(saved);
+  const [pending, startTransition] = useTransition();
+  // Os encontros ainda são de demonstração.
+  const schedule = useSchedule();
   const [input, setInput] = useState<BlockInput>(EMPTY);
   const [failure, setFailure] = useState<Failure | null>(null);
   const from = useRef<HTMLInputElement>(null);
@@ -32,38 +40,43 @@ export function BlockedDays({ schedule }: { schedule: ScheduleState }) {
           field: typo === to ? ('to' as const) : ('from' as const),
           error: 'Confira a data digitada.',
         }
-      : parseBlock(input, now);
+      : parseBlock(input, today);
     if ('error' in parsed) {
       setFailure(parsed);
       (parsed.field === 'to' ? to : from).current?.focus();
       return;
     }
-    scheduleActions.block(parsed.block);
     setFailure(null);
-    setInput(EMPTY);
-    toast(`${formatPeriod(parsed.block.first, parsed.block.last)}: sem novos agendamentos.`);
+    startTransition(async () => {
+      const next = await blockAction(parsed.block).catch(() => null);
+      if (!next) return setFailure({ error: NOT_SAVED });
+      setBlocks(next);
+      setInput(EMPTY);
+      toast(`${describeBlock(parsed.block)}: sem novos agendamentos.`);
+    });
   };
-  const unblock = (block: Block) => {
-    scheduleActions.unblock(block);
-    from.current?.focus();
-    toast(`${formatPeriod(block.first, block.last)}: aberto de novo para agendamentos.`);
-  };
+  const unblock = (block: Block) =>
+    startTransition(async () => {
+      const next = await unblockAction(block).catch(() => null);
+      if (!next) return toast(NOT_SAVED);
+      setBlocks(next);
+      from.current?.focus();
+      toast(`${describeBlock(block)}: aberto de novo para agendamentos.`);
+    });
 
-  const today = calendar.startOfDay(now);
   const field = (name: keyof BlockInput) => ({
     type: 'date',
-    min: calendar.toDateInput(today),
-    max: calendar.toDateInput(calendar.addDays(today, 365)),
+    min: today,
+    max: lastBlockableDay(today),
     value: input[name],
     onChange: (event: { target: { value: string } }) =>
       setInput({ ...input, [name]: event.target.value }),
-    ...(failure && { 'aria-invalid': true, 'aria-describedby': 'block-error' }),
+    ...(failure?.field && { 'aria-invalid': true, 'aria-describedby': 'block-error' }),
   });
-  const kept = ({ first, last }: Block) =>
-    meetings.filter(
-      ({ status, start }) =>
-        status === 'confirmed' && start > now && start >= first && start < calendar.addDays(last, 1)
-    ).length;
+  const kept = (block: Block) =>
+    schedule?.meetings.filter(
+      ({ status, start }) => status === 'confirmed' && start > schedule.now && covers(block, start)
+    ).length ?? 0;
 
   return (
     <Panel className={css.blocks} aria-labelledby="h-block">
@@ -72,8 +85,8 @@ export function BlockedDays({ schedule }: { schedule: ScheduleState }) {
       <form className={css.blockForm} onSubmit={submit} noValidate>
         <TextField label="Dia" ref={from} {...field('from')} />
         <TextField label="Até (opcional)" ref={to} {...field('to')} />
-        <Button type="submit" variant="primary">
-          Bloquear
+        <Button type="submit" variant="primary" disabled={pending}>
+          {pending ? 'Salvando…' : 'Bloquear'}
         </Button>
         {failure && (
           <FieldError id="block-error" role="alert">
@@ -84,7 +97,7 @@ export function BlockedDays({ schedule }: { schedule: ScheduleState }) {
       {blocks.length > 0 && (
         <ul className={css.blockList}>
           {blocks.map((block) => {
-            const label = formatPeriod(block.first, block.last);
+            const label = describeBlock(block);
             const count = kept(block);
             return (
               <li key={block.first}>
@@ -99,7 +112,11 @@ export function BlockedDays({ schedule }: { schedule: ScheduleState }) {
                     </small>
                   )}
                 </div>
-                <TextButton aria-label={`Desbloquear ${label}`} onClick={() => unblock(block)}>
+                <TextButton
+                  aria-label={`Desbloquear ${label}`}
+                  disabled={pending}
+                  onClick={() => unblock(block)}
+                >
                   Desbloquear
                 </TextButton>
               </li>

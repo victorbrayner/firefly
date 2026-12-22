@@ -1,5 +1,4 @@
 import { calendar } from '@/shared/lib';
-import { isBlocked, type Block } from './blocks';
 import type { Kind, Meeting, Service } from './meeting';
 import { RULES } from './rules';
 import { windowsFor, type Week } from './week';
@@ -16,16 +15,15 @@ export type SlotQuery = {
   // Horários grátis só a partir desta data.
   freeFrom?: number;
 };
-type Agenda = { now: number; week: Week; blocks: Block[]; meetings: Meeting[] };
+type Agenda = { now: number; week: Week; meetings: Meeting[] };
 
 export function findSlots(agenda: Agenda, query: SlotQuery): Slot[] {
-  const { now, week, blocks, meetings } = agenda;
+  const { now, week, meetings } = agenda;
   const { service, minutes, kind, ignoreId, freeFrom = 0 } = query;
   const busy = meetings.filter(({ status, id }) => status === 'confirmed' && id !== ignoreId);
   const slots: Slot[] = [];
   for (let i = 0; i <= 31; i++) {
     const day = addDays(startOfDay(now), i);
-    if (isBlocked(blocks, day)) continue;
     for (const open of windowsFor(week[dateParts(day).weekday] ?? [], service)) {
       if (kind && open.kind !== kind) continue;
       for (let at = open.start; at + minutes <= open.end; at += 30) {

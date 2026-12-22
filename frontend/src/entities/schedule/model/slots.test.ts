@@ -11,7 +11,7 @@ const week: Week = {
     { start: '19:00', end: '20:00', kind: 'premium' },
   ],
 };
-const agenda = { now, week, blocks: [], meetings: [] as Meeting[] };
+const agenda = { now, week, meetings: [] as Meeting[] };
 const query = { service: 'mentoria', minutes: 30 } as const;
 const busy = { id: 1, start: at(23, 19), minutes: 30, status: 'confirmed' } as Meeting;
 const onDay23 = (a: typeof agenda, extra = {}) =>
@@ -30,11 +30,6 @@ it('skips confirmed meetings, except the one being moved', () => {
   expect(onDay23(taken)).toEqual([12, 12.5, 19.5]);
   expect(onDay23(taken, { ignoreId: 1 })).toEqual([12, 12.5, 19, 19.5]);
   expect(onDay23({ ...agenda, meetings: [{ ...busy, status: 'canceled' }] })).toContain(19);
-});
-
-it('skips blocked days', () => {
-  const blocked = { ...agenda, blocks: [{ first: at(23, 0), last: at(23, 0) }] as never[] };
-  expect(onDay23(blocked)).toEqual([]);
 });
 
 it('filters by kind and holds free slots until the allowed date', () => {

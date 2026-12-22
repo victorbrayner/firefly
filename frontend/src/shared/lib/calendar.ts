@@ -31,6 +31,7 @@ export const toDateInput = (time: number) => {
   const { year, month, day } = dateParts(time);
   return [year, month + 1, day].map((n) => String(n).padStart(2, '0')).join('-');
 };
+export const today = () => toDateInput(Date.now());
 export const fromDateInput = (value: string) => {
   const [year, month, day] = value.split('-').map(Number);
   return year ? dayOf(year, month - 1, day) : NaN;

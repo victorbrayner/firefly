@@ -37,3 +37,10 @@ model AvailabilityDay {
 
   @@map("availability_days")
 }
+
+// Dias sem atendimento, um registro por dia no calendário de Brasília.
+model BlockedDay {
+  day DateTime @id @db.Date
+
+  @@map("blocked_days")
+}
