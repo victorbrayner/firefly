@@ -5,7 +5,7 @@
   "main": "./index.ts",
   "types": "./index.ts",
   "devDependencies": {
-    "@eslint/js": "^9.39.5",
+    "@eslint/js": "^10.0.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.0.0",
     "@types/jest": "^30.0.0",
