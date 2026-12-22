@@ -38,6 +38,7 @@ DATABASE_URL="$DATABASE_URL_DIRECT" pnpm db:deploy
 env -u DATABASE_URL -u DATABASE_URL_DIRECT \
   netlify deploy --filter frontend "${flags[@]}" \
   --env "API_URL=${SITE_URL}/api" \
+  --env "HIDE_EXAMPLE=true" \
   --secret-env "API_KEY=${api_key}" \
   --secret-env "DATABASE_URL=${DATABASE_URL}" </dev/null
 
@@ -51,3 +52,4 @@ check / 200
 check "$(curl -s "$SITE_URL/" | grep -oE '/_next/static/[^"]+\.js' | sort -u | sed -n 1p)" 200
 check /api/health 401
 check /BUILD_ID 404
+check /notas 404

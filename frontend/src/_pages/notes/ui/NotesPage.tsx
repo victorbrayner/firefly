@@ -1,10 +1,13 @@
+import { notFound } from 'next/navigation';
 import { Muted, Panel } from 'design-system';
 import { PageTitle } from '@/shared/ui';
 import { listNotes } from '../api/notes';
+import { isExampleHidden } from '../model/visibility';
 import { NoteForm } from './NoteForm';
 import { NoteList } from './NoteList';
 
 export async function NotesPage() {
+  if (isExampleHidden()) notFound();
   const notes = await listNotes();
   return (
     <main>
