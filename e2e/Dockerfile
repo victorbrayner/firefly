@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/playwright:v1.65.2-jammy
+FROM mcr.microsoft.com/playwright:v1.66.1-jammy
 
 RUN npm install -g pnpm@12.28.0
 
