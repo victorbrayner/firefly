@@ -222,7 +222,7 @@ export function HomePage() {
           alt="Victor sorrindo, com um microfone à frente"
         />
         <div>
-          <h2 id="h-about">Oi, eu sou o Victor</h2>
+          <h2 id="h-about">Prazer, eu sou Victor</h2>
           <p>
             Sou instrutor de programação e desenvolvedor web. Me apaixonei por educação durante a
             minha jornada e quero trazer cada vez mais pessoas para a área, sempre de forma sincera,
