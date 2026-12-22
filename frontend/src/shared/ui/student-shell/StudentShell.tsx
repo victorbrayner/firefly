@@ -7,7 +7,7 @@ import css from './student-shell.module.css';
 const Contacts = ({ children }: { children: ReactNode }) => (
   <div className={css.footEnd}>
     <p>{children}</p>
-    <nav aria-label="Contato">
+    <nav aria-label="Contato e privacidade">
       <a href={INSTAGRAM_URL} target="_blank" rel="noopener">
         Instagram
       </a>
@@ -15,6 +15,10 @@ const Contacts = ({ children }: { children: ReactNode }) => (
         LinkedIn
       </a>
       <a href={`mailto:${CONTACT_EMAIL}`}>E-mail</a>
+      {/* Em outra aba, para não perder um agendamento pela metade. */}
+      <a href={routes.privacy} target="_blank">
+        Privacidade
+      </a>
     </nav>
   </div>
 );

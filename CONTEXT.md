@@ -124,6 +124,8 @@ sem justificar em ADR.
   Mentor: novo encontro, mudança e cancelamento.
 - Dados pessoais do aluno são apagados 12 meses após o último encontro, ou a
   pedido. Sobram só números para relatórios.
+- Só maiores de 18 anos são atendidos. O uso dos dados está em `/privacidade`; se ele
+  mudar, a página muda na mesma entrega.
 - Hospedagem no Netlify, com banco no Neon e e-mails pelo Resend (ADR 0014).
 - Na etapa 1 o site só agenda mentoria grátis; aula aparece como "combine por
   e-mail" e premium não aparece.

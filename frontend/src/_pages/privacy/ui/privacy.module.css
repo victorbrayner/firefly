@@ -1,0 +1,17 @@
+.page {
+  display: grid;
+  gap: var(--s4);
+}
+
+.section {
+  display: grid;
+  gap: var(--s4);
+  margin-top: var(--s6);
+}
+
+.section ul {
+  display: grid;
+  gap: var(--s3);
+  padding-left: var(--s5);
+  list-style: disc;
+}

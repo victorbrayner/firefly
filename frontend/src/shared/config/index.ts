@@ -4,6 +4,7 @@ export const LINKEDIN_URL = 'https://www.linkedin.com/in/victorbrayner';
 
 export const routes = {
   home: '/',
+  privacy: '/privacidade',
   pick: (service: 'mentoria' | 'aula') => `/agendar/${service}`,
   form: '/agendar/dados',
   pix: '/agendar/pix',
