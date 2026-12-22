@@ -1,0 +1,7 @@
+# Áreas sensíveis exigem review de um mantenedor (com a proteção da main ativa).
+# Em projetos novos, troque o usuário abaixo pelo dono do repositório.
+/contracts/        @victorbrayner
+/backend/prisma/   @victorbrayner
+/.github/          @victorbrayner
+/docs/adr/         @victorbrayner
+/AGENTS.md         @victorbrayner

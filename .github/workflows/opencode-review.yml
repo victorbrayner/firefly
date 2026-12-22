@@ -1,0 +1,35 @@
+name: opencode-review
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  id-token: write
+  contents: read
+  pull-requests: write
+concurrency:
+  group: opencode-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/opencode
+        env:
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+        with:
+          model: ${{ vars.MODEL_REVIEW }}
+          # Não publica a sessão do agente (o padrão é público em repos públicos).
+          share: false
+          prompt: |
+            Você está na fase de REVIEW do fluxo issue-to-PR (ver AGENTS.md).
+            Use /code-review nesta PR. Comente inline os problemas encontrados,
+            checando especialmente as regras do AGENTS.md: mudança de shape
+            começa em contracts/, nada visual fora de design-system/, decisão
+            arquitetural tem ADR, CONTEXT.md atualizado quando o domínio muda.
+            Não altere código nem faça commits: este job só revisa.
+            Termine com um comentário de resumo começando com "lgtm" se não
+            houver bloqueios, ou com "changes requested" e a lista do que
+            precisa mudar. A correção é responsabilidade de um humano.

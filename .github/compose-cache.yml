@@ -1,0 +1,17 @@
+# Override usado só no CI: cache de camadas do BuildKit no cache do GitHub Actions.
+services:
+  frontend:
+    build:
+      cache_from: ["type=gha,scope=frontend"]
+      cache_to: ["type=gha,scope=frontend,mode=max"]
+  backend:
+    build:
+      cache_from: ["type=gha,scope=backend"]
+      cache_to: ["type=gha,scope=backend,mode=max"]
+  migrate:
+    build:
+      cache_from: ["type=gha,scope=backend"]
+  e2e:
+    build:
+      cache_from: ["type=gha,scope=e2e"]
+      cache_to: ["type=gha,scope=e2e,mode=max"]

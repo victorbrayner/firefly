@@ -1,0 +1,13 @@
+import { config } from 'dotenv';
+
+config({ path: '.env' });
+config({ path: '../.env' });
+
+import { defineConfig } from 'prisma/config';
+
+export default defineConfig({
+  schema: 'prisma/schema.prisma',
+  datasource: {
+    url: process.env.DATABASE_URL,
+  },
+});

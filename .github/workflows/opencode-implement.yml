@@ -1,0 +1,53 @@
+name: opencode-implement
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  id-token: write
+  contents: write
+  pull-requests: write
+  issues: write
+concurrency:
+  group: opencode-implement-${{ github.event.issue.number }}
+  cancel-in-progress: false
+jobs:
+  implement:
+    if: >-
+      github.event.issue.pull_request == null &&
+      startsWith(github.event.comment.body, '/aprovar') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association) &&
+      contains(github.event.issue.labels.*.name, 'ready-for-agent')
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/opencode
+        env:
+          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+        with:
+          model: ${{ vars.MODEL_IMPLEMENT }}
+          # Não publica a sessão do agente (o padrão é público em repos públicos).
+          share: false
+          prompt: |
+            Você está na fase de IMPLEMENTAÇÃO do fluxo issue-to-PR (ver
+            AGENTS.md). O spec aprovado é o último comentário de spec desta
+            issue. Use /to-tickets para quebrá-lo em fatias verticais e depois
+            /implement em cada ticket, com /tdd (red-green-refactor). Se a
+            issue for um bug, comece por /diagnosing-bugs. Siga as
+            skills de stack: vercel-react-best-practices e
+            vercel-composition-patterns no frontend, nestjs-best-practices no
+            backend, prisma-database-setup e prisma-client-api na persistência.
+            Respeite as regras do AGENTS.md (contracts/ primeiro, nada visual
+            fora de design-system/, ADR para decisão arquitetural, CONTEXT.md
+            atualizado quando o domínio mudar).
+            Crie uma branch nova, faça commits incrementais com Conventional
+            Commits e abra uma PR que referencie esta issue ("Closes #N").
+      - name: Report failure on the issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create agent-failed --color B60205 --description "Execução de agente falhou" --force
+          gh issue edit ${{ github.event.issue.number }} --add-label agent-failed
+          gh issue comment ${{ github.event.issue.number }} --body "⚠️ A implementação falhou. Veja o log: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. Para tentar de novo, comente \`/aprovar\` outra vez ou assuma a branch manualmente."

@@ -1,0 +1,32 @@
+{
+  "name": "firefly",
+  "private": true,
+  "packageManager": "pnpm@12.28.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "test": "turbo run test",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "format": "turbo run format",
+    "format:check": "turbo run format:check",
+    "db:generate": "pnpm --filter backend prisma:generate",
+    "db:migrate": "pnpm --filter backend prisma:migrate",
+    "db:studio": "pnpm --filter backend prisma:studio",
+    "test:e2e": "turbo run test:e2e",
+    "db:deploy": "pnpm --filter backend prisma:deploy",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7",
+    "lint-staged": "^17.7.0",
+    "prettier": "^3.3.3",
+    "turbo": "^2.11.14"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,mjs,cjs}": "prettier --write"
+  }
+}

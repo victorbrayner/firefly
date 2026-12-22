@@ -1,0 +1,40 @@
+name: opencode
+description: >
+  Roda `opencode github run` com o CLI 1.x numa versão fixa. Substitui a action
+  anomalyco/opencode/github, removida no OpenCode 2.x, que instalava sempre a
+  última release.
+
+inputs:
+  model:
+    description: Modelo no formato provider/model.
+    required: true
+  prompt:
+    description: Prompt do agente.
+    required: true
+  share:
+    description: Publica a sessão do agente.
+    required: false
+    default: 'false'
+  version:
+    description: Versão do pacote npm opencode-ai (linha 1.x).
+    required: false
+    default: '1.19.6'
+
+runs:
+  using: composite
+  steps:
+    - name: Install opencode
+      shell: bash
+      run: npm install --global --no-fund --no-audit "opencode-ai@${OPENCODE_VERSION}"
+      env:
+        OPENCODE_VERSION: ${{ inputs.version }}
+
+    - name: Run opencode
+      shell: bash
+      run: |
+        opencode --version
+        opencode github run
+      env:
+        MODEL: ${{ inputs.model }}
+        PROMPT: ${{ inputs.prompt }}
+        SHARE: ${{ inputs.share }}

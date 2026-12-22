@@ -1,0 +1,61 @@
+version: 2
+updates:
+  # Workspace pnpm inteiro (frontend, backend, contracts, design-system).
+  # Pacotes que só funcionam com versões casadas sobem num grupo único; o resto
+  # vira uma PR semanal de minor/patch, e majors avulsos ficam separados.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      nestjs:
+        patterns: ['@nestjs/*']
+      jest:
+        patterns: ['jest', 'jest-*', 'ts-jest', '@types/jest']
+      prisma:
+        patterns: ['prisma', '@prisma/*']
+      next-react:
+        patterns:
+          ['next', 'react', 'react-dom', '@types/react', '@types/react-dom', 'eslint-config-next']
+      minor-and-patch:
+        update-types: [minor, patch]
+    ignore:
+      # Os tipos acompanham o major do Node das imagens (troca manual).
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]
+      # Nest 12 é só ESM e o backend (com Jest) é CommonJS; o salto exige
+      # migrar os testes do backend e é feito à mão.
+      - dependency-name: '@nestjs/*'
+        update-types: [version-update:semver-major]
+      # Casado com a imagem de e2e/Dockerfile; troca manual das duas juntas.
+      - dependency-name: '@playwright/test'
+
+  # Imagens base dos Dockerfiles.
+  - package-ecosystem: docker
+    directories: [/backend, /frontend, /e2e]
+    schedule:
+      interval: weekly
+    ignore:
+      # Só versões LTS (pares) do Node; a troca de major é manual (ADR 0010).
+      - dependency-name: node
+        update-types: [version-update:semver-major]
+      # Casada com @playwright/test no frontend; troca manual das duas juntas.
+      - dependency-name: mcr.microsoft.com/playwright
+
+  - package-ecosystem: docker-compose
+    directories: [/, /deploy]
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    ignore:
+      # A action foi removida no OpenCode 2.x; as tags 1.x seguem funcionando.
+      - dependency-name: anomalyco/opencode/github
+        update-types: [version-update:semver-major]
+    groups:
+      actions-minor-and-patch:
+        update-types: [minor, patch]

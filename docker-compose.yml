@@ -1,0 +1,106 @@
+# Valores com ${VAR:-padrão} vêm do .env da raiz (opcional; ver .env.example).
+x-database-url: &database-url postgresql://postgres:${POSTGRES_PASSWORD:-dev}@db:5432/postgres?schema=public
+
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      target: runner
+    ports: ["3000:3000"]
+    environment:
+      API_URL: http://backend:8000
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  # Toolchain do frontend (jest, eslint, prettier, typecheck).
+  frontend-dev:
+    profiles: [dev]
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      target: builder
+    working_dir: /app/frontend
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: runner
+    ports: ["8000:8000"]
+    environment:
+      DATABASE_URL: *database-url
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8000/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  # Aplica as migrations versionadas antes do backend subir.
+  migrate:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: *database-url
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Toolchain do backend (jest unit + e2e com banco, eslint, prettier, typecheck).
+  backend-dev:
+    profiles: [dev]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: builder
+    working_dir: /app/backend
+    environment:
+      DATABASE_URL: *database-url
+      NODE_ENV: test
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  db:
+    image: postgres:17-alpine
+    ports: ["5432:5432"]
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+
+  e2e:
+    profiles: [e2e]
+    build:
+      context: .
+      dockerfile: e2e/Dockerfile
+    environment:
+      - BASE_URL=http://frontend:3000
+      - API_URL=http://backend:8000
+    depends_on:
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+
+volumes:
+  pgdata:

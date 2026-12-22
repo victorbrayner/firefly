@@ -1,0 +1,22 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated"
+  // Explícitos: no Docker o generate roda antes do tsconfig existir na imagem,
+  // e sem ele o Prisma infere ESM e imports com extensão .ts.
+  moduleFormat        = "cjs"
+  importFileExtension = ""
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// Recurso de exemplo (ver contracts/src/notes.ts). Remova quando o primeiro
+// recurso real existir.
+model Note {
+  id        String   @id @default(uuid()) @db.Uuid
+  title     String   @db.VarChar(200)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("notes")
+}

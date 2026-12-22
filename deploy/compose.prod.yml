@@ -1,0 +1,67 @@
+# Deploy de referência num host único (VPS) com as imagens publicadas pelo
+# workflow release.yml. Contrato de deploy: ADR 0010.
+#
+#   cp deploy/.env.example deploy/.env   # e preencha
+#   docker compose -f deploy/compose.prod.yml --env-file deploy/.env pull
+#   docker compose -f deploy/compose.prod.yml --env-file deploy/.env up -d --wait
+#
+# Ordem garantida pelo depends_on: db → migrate (até terminar) → backend → frontend.
+# Só o frontend é exposto; coloque um proxy com TLS (Caddy, Traefik, nginx) na frente.
+name: app
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:
+    image: ${IMAGE_PREFIX:?defina IMAGE_PREFIX}/backend-migrate:${TAG:?defina TAG}
+    restart: "no"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?defina DATABASE_URL}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  backend:
+    image: ${IMAGE_PREFIX}/backend:${TAG}
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      CORS_ORIGIN: ${CORS_ORIGIN:?defina CORS_ORIGIN}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8000/health"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+  frontend:
+    image: ${IMAGE_PREFIX}/frontend:${TAG}
+    restart: unless-stopped
+    environment:
+      API_URL: http://backend:8000
+    ports: ["${FRONTEND_PORT:-3000}:3000"]
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:3000/"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  pgdata:

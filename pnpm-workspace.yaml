@@ -1,0 +1,13 @@
+packages:
+  - contracts
+  - design-system
+  - frontend
+  - backend
+
+# Dependências autorizadas a rodar scripts de build no install (pnpm bloqueia por padrão).
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true
+  # Opcional do jest-haste-map (watch mode); usa binários pré-compilados, o
+  # script só compila do fonte quando não há binário para a plataforma.
+  '@parcel/watcher': false

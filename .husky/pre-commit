@@ -1,0 +1,3 @@
+# Formata os arquivos staged com o Prettier de cada pacote.
+# Chamado via node (e não npx/pnpm) para funcionar igual em qualquer SO.
+node node_modules/lint-staged/bin/lint-staged.js
