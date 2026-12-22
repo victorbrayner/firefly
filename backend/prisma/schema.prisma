@@ -29,13 +29,3 @@ model GoogleAccount {
 
   @@map("google_accounts")
 }
-
-// Sem uso: era do exemplo do modelo. A tabela sai em uma migration depois que a
-// versão sem ela estiver no ar (ADR 0010).
-model Note {
-  id        String   @id @default(uuid()) @db.Uuid
-  title     String   @db.VarChar(200)
-  createdAt DateTime @default(now()) @map("created_at")
-
-  @@map("notes")
-}
