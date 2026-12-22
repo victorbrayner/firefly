@@ -8,3 +8,11 @@ export const dayInBrasilia = (instant: Date): string =>
 
 export const addDays = (day: string, count: number): string =>
   new Date(Date.parse(day) + count * DAY).toISOString().slice(0, 10);
+
+/* Meses como texto (2027-01). */
+export const monthInBrasilia = (instant: Date): string => dayInBrasilia(instant).slice(0, 7);
+
+export const addMonths = (month: string, count: number): string => {
+  const [year, number] = month.split('-').map(Number);
+  return new Date(Date.UTC(year, number - 1 + count)).toISOString().slice(0, 7);
+};

@@ -8,9 +8,10 @@ import { PageTitle } from '@/shared/ui';
 import { weekCapacity } from '../model/ranges';
 import { BlockedDays } from './BlockedDays';
 import css from './mentor-availability.module.css';
+import { MonthReleases } from './MonthReleases';
 import { WeekPlan } from './WeekPlan';
 
-type Props = { saved: { week: Week; blocks: Block[] }; today: string };
+type Props = { saved: { week: Week; blocks: Block[]; released: string[] }; today: string };
 
 export function Availability({ saved, today }: Props) {
   const [week, setWeek] = useState(saved.week);
@@ -34,6 +35,7 @@ export function Availability({ saved, today }: Props) {
         As mudanças são salvas na hora e valem para novos agendamentos. O que já está marcado não
         muda.
       </Hint>
+      <MonthReleases saved={saved.released} today={today} emptyWeek={!capacity} />
       <BlockedDays saved={saved.blocks} today={today} />
       <h2 className={css.weekTitle}>Sua semana</h2>
       <WeekPlan week={week} onChange={change} />

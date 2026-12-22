@@ -23,3 +23,11 @@ export type { DayPlan, TimeRange, Week } from './src/availability';
 
 export { BLOCK_MAX_DAYS_AHEAD, BlockListSchema, BlockSchema } from './src/blocks';
 export type { Block } from './src/blocks';
+
+export {
+  MonthSchema,
+  RELEASE_MONTHS_AHEAD,
+  ReleasedMonthsSchema,
+  ReleaseSchema,
+} from './src/releases';
+export type { Release } from './src/releases';

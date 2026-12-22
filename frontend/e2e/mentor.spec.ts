@@ -73,6 +73,29 @@ test('keeps blocked days after reloading, joins neighbours and opens them again'
   await expect(unblocks).toHaveCount(0);
 });
 
+test('releases a month only after confirming', async ({ page }) => {
+  await page.goto('/mentor/horarios');
+  const months = page.locator('section', {
+    has: page.getByRole('heading', { name: 'Meses da agenda' }),
+  });
+  const last = months.getByRole('listitem').last();
+  // Um mês liberado não fecha: no banco local, uma execução anterior pode já tê-lo aberto.
+  if (await last.getByRole('button').count()) {
+    await last.getByRole('button', { name: /^Liberar/ }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toContainText('fica pública na hora');
+    await dialog.getByRole('button', { name: 'Agora não' }).click();
+    await expect(last).toContainText('Fechado');
+
+    await last.getByRole('button', { name: /^Liberar/ }).click();
+    await dialog.getByRole('button', { name: 'Liberar mês' }).click();
+    await expect(last).toContainText('Aberto para agendamentos');
+  }
+  await page.reload();
+  await expect(last).toContainText('Aberto para agendamentos');
+  await expect(last.getByRole('button')).toHaveCount(0);
+});
+
 test('remembers the theme', async ({ page }) => {
   await page.goto('/mentor');
   await page.getByRole('button', { name: /escuro/i }).click();

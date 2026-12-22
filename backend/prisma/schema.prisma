@@ -44,3 +44,11 @@ model BlockedDay {
 
   @@map("blocked_days")
 }
+
+// Meses abertos para agendamento, como 2027-01.
+model ReleasedMonth {
+  month      String   @id @db.Char(7)
+  releasedAt DateTime @default(now()) @map("released_at") @db.Timestamptz(3)
+
+  @@map("released_months")
+}

@@ -6,6 +6,7 @@ import { CalendarModule } from './calendar/calendar.module';
 import { ConfigModule } from './config/config.module';
 import { HealthModule } from './health/health.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { ReleasesModule } from './releases/releases.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { PrismaModule } from './prisma/prisma.module';
     BlocksModule,
     CalendarModule,
     HealthModule,
+    ReleasesModule,
   ],
 })
 export class AppModule {}
