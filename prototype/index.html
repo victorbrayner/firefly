@@ -1,0 +1,40 @@
+<!doctype html>
+<!-- PROTÓTIPO DESCARTÁVEL: valida o fluxo de UI/UX do Firefly. Não é código de produção. -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="robots" content="noindex" />
+    <title>Firefly (protótipo)</title>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;600;700&family=Lexend:wght@300;400;500;600&display=swap"
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      // Antes de pintar a tela, para o tema não piscar.
+      // Claro é o padrão; escuro só quando a pessoa escolhe.
+      let theme = 'light';
+      try {
+        if (localStorage.getItem('firefly-theme') === 'dark') theme = 'dark';
+      } catch {
+        /* sem armazenamento */
+      }
+      function applyTheme() {
+        document.documentElement.dataset.theme = theme;
+      }
+      applyTheme();
+    </script>
+  </head>
+  <body>
+    <div id="protobar"></div>
+    <div id="app"></div>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+    <script src="data.js"></script>
+    <script src="student.js"></script>
+    <script src="admin.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
