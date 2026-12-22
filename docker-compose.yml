@@ -38,15 +38,39 @@ services:
     environment:
       DATABASE_URL: *database-url
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:3000}
+      SITE_URL: http://localhost:3000
+      # Login com o Google de mentira (serviço fake-google); valores sem segredo.
+      MENTOR_EMAIL: mentor@example.com
+      GOOGLE_CLIENT_ID: fake-client
+      GOOGLE_CLIENT_SECRET: fake-secret
+      GOOGLE_AUTH_URL: http://localhost:9000/auth
+      GOOGLE_TOKEN_URL: http://fake-google:9000/token
+      ENCRYPTION_KEY: ZGVzZW52b2x2aW1lbnRvLWxvY2FsLXNlbS1zZWdyZWQ=
     depends_on:
       migrate:
         condition: service_completed_successfully
+      fake-google:
+        condition: service_healthy
     healthcheck:
       test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:8000/health"]
       interval: 5s
       timeout: 3s
       retries: 5
       start_period: 10s
+
+  # Faz o papel do Google no login, só no desenvolvimento e nos testes.
+  fake-google:
+    image: node:24-alpine
+    command: node /srv/server.mjs
+    init: true
+    ports: ["9000:9000"]
+    volumes: ["./e2e/fake-google:/srv:ro"]
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost:9000/"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
 
   # Aplica as migrations versionadas antes do backend subir.
   migrate:
@@ -94,7 +118,10 @@ services:
       context: .
       dockerfile: e2e/Dockerfile
     environment:
-      - BASE_URL=http://frontend:3000
+      # Mesmos endereços que uma pessoa usa, levados aos contêineres: o cookie de
+      # sessão só é aceito em HTTPS ou em localhost.
+      - BASE_URL=http://localhost:3000
+      - HOST_RULES=MAP localhost:3000 frontend:3000,MAP localhost:9000 fake-google:9000
       - API_URL=http://backend:8000
     depends_on:
       frontend:

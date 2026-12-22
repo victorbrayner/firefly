@@ -45,7 +45,7 @@ export default tseslint.config(
   },
   // Exceções: onde a configuração e o client gerado são de fato carregados.
   {
-    files: ['src/config/**/*.ts', 'src/main.ts'],
+    files: ['src/config/**/*.ts', 'src/main.ts', 'test/setup-env.ts'],
     rules: { 'no-restricted-properties': 'off' },
   },
   {

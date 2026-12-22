@@ -43,23 +43,26 @@ lá. Perguntas viram uma seção "Perguntas em aberto" no spec ou na PR.
 
 ## Padrões de referência
 
-O recurso de exemplo **notas** mostra o caminho completo; copie a estrutura
+O **login do mentor** mostra o caminho completo; copie a estrutura
 dele em vez de inventar um padrão novo:
 
-- **Contrato:** `contracts/src/notes.ts` — schemas Zod e tipos inferidos.
+- **Contrato:** `contracts/src/auth.ts` — schemas Zod e tipos inferidos.
 - **Entrada da API:** `@Body(new ZodValidationPipe(Schema))` com o schema do
   contrato (`backend/src/common/zod-validation.pipe.ts`). Não use
   class-validator nem DTOs duplicados.
 - **Persistência:** service injeta `PrismaService` e converte a linha do banco
-  para o shape do contrato (`backend/src/notes/notes.service.ts`).
+  para o shape do contrato (`backend/src/auth/auth.service.ts`).
+- **Área do mentor:** toda rota da API usa `@UseGuards(MentorGuard)` e toda página
+  exporta `mentorOnly(Pagina)`; chamadas levam o token da sessão (ADR 0016).
 - **Configuração:** variável nova entra no `EnvSchema`
   (`backend/src/config/env.ts`) e no `.env.example`; injete com `@Inject(ENV)`.
   Nunca leia `process.env` direto no código.
 - **Frontend:** dados do backend só via `request` de `@/shared/api`, que valida a
   resposta com o contrato. Mutações por server action
-  (`frontend/src/_pages/notes/api/`).
+  (`frontend/src/_pages/mentor-login/api/`).
 - **Testes:** unit com dependências mockadas; e2e de API em `backend/test/`
-  contra Postgres real; fluxo de interface em `frontend/e2e/`.
+  contra Postgres real; fluxo de interface em `frontend/e2e/`, com o Google de
+  mentira de `e2e/fake-google`.
 
 Parte dessas regras é verificada pelo ESLint e quebra o `pnpm lint` (ADR 0009):
 `process.env` fora de `backend/src/config/`, import do client gerado do Prisma

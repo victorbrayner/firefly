@@ -3,10 +3,11 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Badge, Brand, ThemeSwitch } from 'design-system';
+import { Badge, Brand, TextButton, ThemeSwitch } from 'design-system';
 import { useSchedule } from '@/entities/schedule';
 import { routes } from '@/shared/config';
 import { plural } from '@/shared/lib';
+import { signOutAction } from './sign-out-action';
 import css from './mentor-layout.module.css';
 
 /* No celular o menu vira uma barra embaixo, com ícone: os nomes precisam ser curtos. */
@@ -50,7 +51,12 @@ export function MentorLayout({ children }: { children: ReactNode }) {
       <nav className={css.side} aria-label="Área do mentor">
         <div className={css.sideTop}>
           <Brand as={Link} href={routes.mentor} />
-          <ThemeSwitch />
+          <div className={css.tools}>
+            <ThemeSwitch />
+            <form action={signOutAction}>
+              <TextButton type="submit">Sair</TextButton>
+            </form>
+          </div>
         </div>
         <ul>
           {NAV.map(([href, label, icon]) => (

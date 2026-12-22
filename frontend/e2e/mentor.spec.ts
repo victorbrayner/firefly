@@ -1,6 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { signIn } from './sign-in';
 
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
+
+test.beforeEach(({ page }) => signIn(page));
 
 test('marks attendance and undoes it', async ({ page }) => {
   await page.goto('/mentor');

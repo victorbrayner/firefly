@@ -32,7 +32,8 @@ padrão, e o resultado fica inconsistente entre PRs.
   migration versionada, módulo Nest, cliente de API no frontend que valida as
   respostas com o contrato, página com server component e server action, e
   testes em todos os níveis. Ele é o padrão de referência do `AGENTS.md` e
-  deve ser apagado quando o primeiro recurso real existir.
+  deve ser apagado quando o primeiro recurso real existir (feito em 22/12/2026,
+  com o login do mentor, ADR 0016).
 - **Testes separados por custo:** `pnpm test` roda só testes unitários (sem
   banco, sinal rápido); `pnpm test:e2e` roda o e2e de API contra Postgres real.
 - **Migrations no compose:** o serviço `migrate` (imagem `builder`) roda

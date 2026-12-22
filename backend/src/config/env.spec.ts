@@ -1,7 +1,13 @@
 import { loadEnv } from './env';
 
 describe('loadEnv', () => {
-  const validEnv = { DATABASE_URL: 'postgresql://postgres:dev@localhost:5432/postgres' };
+  const validEnv = {
+    DATABASE_URL: 'postgresql://postgres:dev@localhost:5432/postgres',
+    MENTOR_EMAIL: 'Mentor@Example.com',
+    GOOGLE_CLIENT_ID: 'client',
+    GOOGLE_CLIENT_SECRET: 'secret',
+    ENCRYPTION_KEY: Buffer.alloc(32).toString('base64'),
+  };
 
   it('applies defaults for optional variables', () => {
     expect(loadEnv(validEnv)).toEqual({
@@ -9,6 +15,13 @@ describe('loadEnv', () => {
       PORT: 8000,
       DATABASE_URL: validEnv.DATABASE_URL,
       CORS_ORIGIN: 'http://localhost:3000',
+      SITE_URL: 'http://localhost:3000',
+      MENTOR_EMAIL: 'mentor@example.com',
+      GOOGLE_CLIENT_ID: 'client',
+      GOOGLE_CLIENT_SECRET: 'secret',
+      GOOGLE_AUTH_URL: 'https://accounts.google.com/o/oauth2/v2/auth',
+      GOOGLE_TOKEN_URL: 'https://oauth2.googleapis.com/token',
+      ENCRYPTION_KEY: Buffer.alloc(32),
     });
   });
 
@@ -19,6 +32,10 @@ describe('loadEnv', () => {
   it('rejects a short API_KEY and treats an empty one as absent', () => {
     expect(() => loadEnv({ ...validEnv, API_KEY: 'curta' })).toThrow(/API_KEY/);
     expect(loadEnv({ ...validEnv, API_KEY: '' }).API_KEY).toBeUndefined();
+  });
+
+  it('rejects an ENCRYPTION_KEY of the wrong size', () => {
+    expect(() => loadEnv({ ...validEnv, ENCRYPTION_KEY: 'Y3VydGE=' })).toThrow(/ENCRYPTION_KEY/);
   });
 
   it('fails listing every invalid variable', () => {

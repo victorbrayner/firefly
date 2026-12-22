@@ -11,8 +11,27 @@ datasource db {
   provider = "postgresql"
 }
 
-// Recurso de exemplo (ver contracts/src/notes.ts). Remova quando o primeiro
-// recurso real existir.
+// Sessões do mentor (ADR 0016). O token fica só no navegador; aqui, o resumo dele.
+model MentorSession {
+  tokenHash String   @id @map("token_hash") @db.Char(64)
+  email     String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@map("mentor_sessions")
+}
+
+// Autorização do mentor para usar a Google Agenda, criptografada.
+model GoogleAccount {
+  email        String   @id
+  refreshToken String   @map("refresh_token")
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@map("google_accounts")
+}
+
+// Sem uso: era do exemplo do modelo. A tabela sai em uma migration depois que a
+// versão sem ela estiver no ar (ADR 0010).
 model Note {
   id        String   @id @default(uuid()) @db.Uuid
   title     String   @db.VarChar(200)

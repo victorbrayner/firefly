@@ -12,6 +12,21 @@ export const EnvSchema = z.object({
   DATABASE_URL: z.url(),
   // Lista separada por vírgula de origens permitidas.
   CORS_ORIGIN: z.string().default('http://localhost:3000'),
+  // Endereço público do site, para onde o Google devolve o mentor.
+  SITE_URL: z.url().default('http://localhost:3000'),
+  // Única conta do Google que entra na área do mentor.
+  MENTOR_EMAIL: z.email().toLowerCase(),
+  GOOGLE_CLIENT_ID: z.string().min(1),
+  GOOGLE_CLIENT_SECRET: z.string().min(1),
+  // Só mudam no desenvolvimento e nos testes, que usam e2e/fake-google.
+  GOOGLE_AUTH_URL: z.url().default('https://accounts.google.com/o/oauth2/v2/auth'),
+  GOOGLE_TOKEN_URL: z.url().default('https://oauth2.googleapis.com/token'),
+  // Protege a autorização do Google guardada no banco: 32 bytes em base64
+  // (openssl rand -base64 32). Se for trocada, o mentor precisa entrar de novo.
+  ENCRYPTION_KEY: z
+    .string()
+    .transform((value) => Buffer.from(value, 'base64'))
+    .refine((key) => key.length === 32, 'precisa ter 32 bytes em base64'),
   // Chave entre o servidor do frontend e a API. Obrigatória só na função do
   // Netlify, onde a API fica em um endereço público.
   API_KEY: z.preprocess((value) => value || undefined, z.string().min(32).optional()),

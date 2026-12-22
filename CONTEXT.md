@@ -102,9 +102,8 @@ sem justificar em ADR.
   compatível com a versão anterior; provedor em aberto (ADR 0010).
 - Persistência: Prisma + PostgreSQL como stack fixa, com `PrismaModule` global
   já ligado e migrations aplicadas pelo serviço `migrate` do compose (ADRs 0005 e 0008).
-- Recurso de exemplo `notes` é o padrão de referência (contrato, validação com
-  Zod, Prisma, cliente de API, server action, testes). Apagar quando houver
-  recurso real (ADR 0008).
+- Login do mentor com o Google, sessão de 30 dias e autorização da agenda guardada
+  criptografada (ADR 0016). É o padrão de referência para os próximos recursos.
 - Configuração do backend validada com Zod no boot (`backend/src/config/env.ts`).
 - **Custo fixo zero:** só planos grátis. A única tarifa aceita é a do Pix, cobrada
   por recebimento.

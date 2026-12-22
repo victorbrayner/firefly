@@ -13,6 +13,7 @@ export const routes = {
   meetingMove: (id: number) => `/encontro/${id}/horario`,
   meetingEmail: (id: number) => `/encontro/${id}/email`,
   mentor: '/mentor',
+  mentorLogin: '/mentor/entrar',
   mentorHours: '/mentor/horarios',
   mentorStudents: '/mentor/alunos',
   mentorPrices: '/mentor/precos',

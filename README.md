@@ -20,8 +20,9 @@ fluxo **issue-to-PR**.
 1. Clone este repositório e copie `.env.example` para `.env`
 2. Rode `docker compose up` — db (5432, exposto ao host para o tooling do
    Prisma), migrations, backend (8000) e frontend (3000) sobem nessa ordem,
-   com healthchecks. Abra http://localhost:3000 para ver o site (dados de demonstração) e http://localhost:3000/notas para o
-   exemplo de notas ligado ao banco.
+   com healthchecks. Abra http://localhost:3000 para ver o site (dados de demonstração) e
+   http://localhost:3000/mentor para a área do mentor, com um Google de mentira
+   (9000) no login.
 3. Instale o GitHub App do OpenCode no repositório, configure o Secret
    `OPENCODE_API_KEY` e as Variables `MODEL_*` (USAGE_GUIDE §3.4)
 4. Rode `bash scripts/protect-main.sh` (CI obrigatório + aprovação na `main`,
@@ -206,8 +207,7 @@ locais do OpenCode: na interação local, o modelo é o que você escolher na TU
 ## Persistência (Prisma)
 
 Stack fixa: Prisma 7 + PostgreSQL (ADRs 0005 e 0008). O `PrismaModule` global
-já expõe o `PrismaService` (adapter `PrismaPg`), e o model `Note` é o recurso
-de exemplo. No compose, o serviço `migrate` aplica as migrations versionadas
+já expõe o `PrismaService` (adapter `PrismaPg`), e os models do login mostram o padrão. No compose, o serviço `migrate` aplica as migrations versionadas
 antes do backend subir. Para mudar o schema:
 
 1. Edite `backend/prisma/schema.prisma`.
@@ -218,24 +218,20 @@ antes do backend subir. Para mudar o schema:
 3. O client é regenerado pelo `db:migrate` e pelo `pnpm install`; se precisar,
    rode `pnpm db:generate`.
 4. Injete o `PrismaService` no service do módulo, como em
-   `backend/src/notes/notes.service.ts`.
+   `backend/src/auth/auth.service.ts`.
 
-## Recurso de exemplo (notas)
+## Recurso de referência (login do mentor)
 
-O repositório traz um recurso completo que serve de **padrão de referência** para
-humanos e agentes:
+Um recurso completo que serve de **padrão de referência** para humanos e agentes:
 
 | Camada | Arquivo |
 |---|---|
-| Contrato | `contracts/src/notes.ts` (`NoteSchema`, `CreateNoteSchema`) |
+| Contrato | `contracts/src/auth.ts` |
 | Banco | `backend/prisma/schema.prisma` + `backend/prisma/migrations/` |
-| API | `backend/src/notes/` (controller com `ZodValidationPipe`, service com Prisma) |
+| API | `backend/src/auth/` (controller com `ZodValidationPipe`, service com Prisma, `MentorGuard`) |
 | Cliente | `frontend/src/shared/api/request.ts` (valida toda resposta com o contrato) |
-| Interface | `frontend/src/_pages/notes/` (chamadas e server action em `api/`, telas em `ui/`), rota `/notas` |
-| Testes | unit em cada pacote, `backend/test/notes.e2e-spec.ts`, `frontend/e2e/smoke.spec.ts` |
-
-Quando o primeiro recurso real existir, apague o exemplo (model + migration
-nova removendo a tabela, módulo, contrato, telas e testes).
+| Interface | `frontend/src/_pages/mentor-login/` (chamadas e server action em `api/`, telas em `ui/`), rota `/mentor/entrar` |
+| Testes | unit em cada pacote, `backend/test/auth.e2e-spec.ts`, `frontend/e2e/login.spec.ts` |
 
 ## Deploy
 
@@ -246,7 +242,7 @@ os artefatos. A cada push na `main` (e a cada tag `vX.Y.Z`), o
 | Imagem | Papel |
 |---|---|
 | `ghcr.io/<dono>/<repo>/backend-migrate` | aplica as migrations; roda até terminar, antes do backend |
-| `ghcr.io/<dono>/<repo>/backend` | API (`DATABASE_URL`, `CORS_ORIGIN`; healthcheck `/health`) |
+| `ghcr.io/<dono>/<repo>/backend` | API (`DATABASE_URL`, `CORS_ORIGIN` e as do login, em `deploy/.env.example`; healthcheck `/health`) |
 | `ghcr.io/<dono>/<repo>/frontend` | Next standalone (`API_URL`; healthcheck `/`) |
 
 Implante sempre por `sha-<commit>` ou por versão, para o rollback ser exato.

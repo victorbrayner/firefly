@@ -1,22 +1,22 @@
 import { BadRequestException } from '@nestjs/common';
-import { CreateNoteSchema } from 'contracts';
+import { LoginFinishSchema } from 'contracts';
 import { ZodValidationPipe } from './zod-validation.pipe';
 
 describe('ZodValidationPipe', () => {
-  const pipe = new ZodValidationPipe(CreateNoteSchema);
+  const pipe = new ZodValidationPipe(LoginFinishSchema);
 
   it('returns the parsed value', () => {
-    expect(pipe.transform({ title: '  hello  ' })).toEqual({ title: 'hello' });
+    expect(pipe.transform({ code: 'c', nonce: 'n', extra: 1 })).toEqual({ code: 'c', nonce: 'n' });
   });
 
   it('throws BadRequestException with the issues', () => {
-    expect(() => pipe.transform({ title: '' })).toThrow(BadRequestException);
+    expect(() => pipe.transform({ code: '', nonce: 'n' })).toThrow(BadRequestException);
     try {
-      pipe.transform({});
+      pipe.transform({ nonce: 'n' });
     } catch (error) {
       expect((error as BadRequestException).getResponse()).toMatchObject({
         message: 'Validation failed',
-        issues: [{ path: ['title'] }],
+        issues: [{ path: ['code'] }],
       });
     }
   });

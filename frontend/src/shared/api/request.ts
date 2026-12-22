@@ -34,5 +34,6 @@ export async function request<T extends ZodType>(
   if (!response.ok) {
     throw new ApiError(response.status, await response.text());
   }
-  return schema.parse(await response.json());
+  // 204 não tem corpo: use z.undefined().
+  return schema.parse(response.status === 204 ? undefined : await response.json());
 }

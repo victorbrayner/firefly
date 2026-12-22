@@ -1,4 +1,4 @@
-import { NoteListSchema, NoteSchema } from 'contracts';
+import { LoginStartSchema } from 'contracts';
 import { createFetchHandler, type FetchHandler } from '../src/serverless';
 
 // Requer Postgres com migrations aplicadas (docker compose ou pnpm db:migrate).
@@ -29,21 +29,15 @@ describe('Serverless handler (e2e)', () => {
     expect(await response.json()).toEqual({ status: 'ok' });
   });
 
-  it('writes and reads the database', async () => {
-    const created = await call('/api/notes', {
-      method: 'POST',
-      body: JSON.stringify({ title: 'Olá, função' }),
-    });
-    expect(created.status).toBe(201);
-    const note = NoteSchema.parse(await created.json());
-    expect(note.title).toBe('Olá, função');
+  it('starts the login, which reads the database', async () => {
+    const response = await call('/api/auth/google/start', { method: 'POST' });
 
-    const listed = await call('/api/notes');
-    expect(NoteListSchema.parse(await listed.json())).toContainEqual(note);
+    expect(response.status).toBe(200);
+    expect(LoginStartSchema.safeParse(await response.json()).success).toBe(true);
   });
 
   it('keeps the status of invalid requests', async () => {
-    const response = await call('/api/notes', { method: 'POST', body: '{"title":""}' });
+    const response = await call('/api/auth/google/finish', { method: 'POST', body: '{"code":""}' });
 
     expect(response.status).toBe(400);
     expect(await response.json()).toMatchObject({ message: 'Validation failed' });
@@ -52,6 +46,11 @@ describe('Serverless handler (e2e)', () => {
   it('answers 404 outside the base path and on unknown routes', async () => {
     expect((await call('/apihealth')).status).toBe(404);
     expect((await call('/api/nao-existe')).status).toBe(404);
+  });
+
+  it('passes the session header on and keeps its refusal', async () => {
+    const headers = { authorization: 'Bearer invented' };
+    expect((await call('/api/auth/session', { headers })).status).toBe(401);
   });
 
   it.each([{ 'x-api-key': '' }, { 'x-api-key': 'x'.repeat(32) }])(

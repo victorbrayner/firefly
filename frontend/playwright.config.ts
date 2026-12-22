@@ -10,6 +10,10 @@ export default defineConfig({
   use: {
     baseURL: process.env.BASE_URL || 'http://localhost:3000',
     trace: 'on-first-retry',
+    // No Docker, leva localhost aos contêineres (ver docker-compose.yml).
+    launchOptions: {
+      args: process.env.HOST_RULES ? [`--host-resolver-rules=${process.env.HOST_RULES}`] : [],
+    },
   },
   projects: [
     {

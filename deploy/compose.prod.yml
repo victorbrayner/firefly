@@ -37,6 +37,11 @@ services:
     environment:
       DATABASE_URL: ${DATABASE_URL}
       CORS_ORIGIN: ${CORS_ORIGIN:?defina CORS_ORIGIN}
+      SITE_URL: ${SITE_URL:?defina SITE_URL}
+      MENTOR_EMAIL: ${MENTOR_EMAIL:?defina MENTOR_EMAIL}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?defina GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?defina GOOGLE_CLIENT_SECRET}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:?defina ENCRYPTION_KEY}
     depends_on:
       migrate:
         condition: service_completed_successfully

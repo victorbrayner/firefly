@@ -7,8 +7,15 @@
     "CORS_ORIGIN",
     "API_URL",
     "API_KEY",
-    "HIDE_EXAMPLE",
+    "SITE_URL",
+    "MENTOR_EMAIL",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "GOOGLE_AUTH_URL",
+    "GOOGLE_TOKEN_URL",
+    "ENCRYPTION_KEY",
     "BASE_URL",
+    "HOST_RULES",
     "CI"
   ],
   "tasks": {

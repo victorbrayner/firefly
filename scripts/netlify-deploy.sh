@@ -6,7 +6,8 @@
 #   scripts/netlify-deploy.sh prod
 #
 # Variáveis: NETLIFY_AUTH_TOKEN, NETLIFY_SITE_ID, SITE_URL (endereço publicado),
-# DATABASE_URL (com pool, usada pela função) e DATABASE_URL_DIRECT (migrations).
+# DATABASE_URL (com pool, usada pela função), DATABASE_URL_DIRECT (migrations) e as
+# do login: MENTOR_EMAIL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ENCRYPTION_KEY.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -17,6 +18,7 @@ case "$target" in
   *) echo "uso: $0 preview|prod" >&2; exit 1 ;;
 esac
 : "${NETLIFY_AUTH_TOKEN:?}" "${NETLIFY_SITE_ID:?}" "${SITE_URL:?}" "${DATABASE_URL:?}" "${DATABASE_URL_DIRECT:?}"
+: "${MENTOR_EMAIL:?}" "${GOOGLE_CLIENT_ID:?}" "${GOOGLE_CLIENT_SECRET:?}" "${ENCRYPTION_KEY:?}"
 
 # A chave só precisa ser igual nas duas funções da mesma publicação.
 api_key="$(node -p "require('node:crypto').randomBytes(32).toString('hex')")"
@@ -34,17 +36,22 @@ DATABASE_URL="$DATABASE_URL_DIRECT" pnpm db:deploy
 
 # Monta e publica no mesmo comando: com `netlify build` separado, o adaptador do
 # Next.js desfaz a pasta pública e os arquivos internos do build vão ao ar.
-# O build não recebe os endereços do banco.
-env -u DATABASE_URL -u DATABASE_URL_DIRECT \
+# O build não recebe os endereços do banco nem os segredos do login.
+env -u DATABASE_URL -u DATABASE_URL_DIRECT -u MENTOR_EMAIL -u GOOGLE_CLIENT_ID \
+  -u GOOGLE_CLIENT_SECRET -u ENCRYPTION_KEY \
   netlify deploy --filter frontend "${flags[@]}" \
   --env "API_URL=${SITE_URL}/api" \
-  --env "HIDE_EXAMPLE=true" \
+  --env "SITE_URL=${SITE_URL}" \
   --secret-env "API_KEY=${api_key}" \
-  --secret-env "DATABASE_URL=${DATABASE_URL}" </dev/null
+  --secret-env "DATABASE_URL=${DATABASE_URL}" \
+  --secret-env "MENTOR_EMAIL=${MENTOR_EMAIL}" \
+  --secret-env "GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}" \
+  --secret-env "GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}" \
+  --secret-env "ENCRYPTION_KEY=${ENCRYPTION_KEY}" </dev/null
 
-check() { # caminho, status esperado
+check() { # caminho, status esperado, opções do curl
   local status
-  status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "${SITE_URL}$1")"
+  status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 60 "${@:3}" "${SITE_URL}$1")"
   [ "$status" = "$2" ] || { echo "✗ $1 respondeu $status, esperado $2" >&2; exit 1; }
   echo "✓ $1 → $status"
 }
@@ -52,4 +59,8 @@ check / 200
 check "$(curl -s "$SITE_URL/" | grep -oE '/_next/static/[^"]+\.js' | sort -u | sed -n 1p)" 200
 check /api/health 401
 check /BUILD_ID 404
-check /notas 404
+# A API monta de verdade (configuração completa) e a área do mentor está fechada.
+check /api/health 200 -H "x-api-key: ${api_key}"
+check /api/auth/session 401 -H "x-api-key: ${api_key}"
+check /mentor/entrar 200
+check /mentor 307
