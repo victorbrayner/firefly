@@ -1,17 +1,76 @@
 # CONTEXT.md
 
 ## O que é
-Firefly: A small light guiding people through IT mentorship. Plataforma gratuita
-de agendamento que conecta mentores e alunos, facilitando marcar sessões,
-gerenciar disponibilidade e manter o aprendizado em movimento.
-
-<!-- Refinar na primeira sessão de /grill-me -->
+Firefly: a small light guiding people through IT mentorship. Plataforma de
+agendamento de um único mentor, que oferece mentorias de carreira em TI (grátis
+ou em horário premium) e aulas particulares pagas, sempre online.
 
 ## Stack
 Frontend: [Next.js] · Backend: [NestJS] · DB: PostgreSQL
 
 ## Modelo de domínio
-[preenchido conforme features chegam]
+
+### Pessoas
+
+**Mentor**:
+A única pessoa que atende e administra a agenda.
+_Evite_: professor, instrutor, admin
+
+**Aluno**:
+Quem agenda um encontro. Não tem conta: é reconhecido pelo e-mail.
+_Evite_: cliente, usuário, mentorado
+
+### Encontros
+
+**Encontro**:
+O compromisso marcado entre o mentor e um aluno. É sempre uma mentoria ou uma aula.
+_Evite_: agendamento, sessão, reunião
+
+**Mentoria**:
+Encontro de 30 minutos sobre carreira, grátis ou premium.
+_Evite_: consultoria, conversa
+
+**Aula**:
+Encontro pago de 1 a 3 horas sobre um tema escolhido pelo aluno.
+_Evite_: mentoria técnica
+
+**Falta**:
+Encontro ao qual o aluno não compareceu, marcado pelo mentor.
+_Evite_: no-show, ausência
+
+**Pausa**:
+Situação do aluno com 2 faltas em mentorias grátis: só agenda horário pago até o
+mentor liberar.
+_Evite_: bloqueio (que é de dias), banimento
+
+### Agenda
+
+**Faixa**:
+Período semanal em que o mentor atende, grátis ou premium.
+_Evite_: disponibilidade, janela
+
+**Horário**:
+Uma vaga livre, com dia e hora, que o aluno pode escolher.
+_Evite_: slot, vaga
+
+**Premium**:
+Horário mais disputado, em que a mentoria é paga.
+_Evite_: horário nobre, VIP
+
+**Bloqueio**:
+Um ou mais dias inteiros sem atendimento. Impede novos encontros, mas não cancela
+os já marcados.
+_Evite_: folga, feriado
+
+**Liberação**:
+Ato do mentor de abrir um mês da agenda. Antes dela, nenhum horário daquele mês
+aparece para os alunos.
+_Evite_: publicação, abertura
+
+**Reserva**:
+Horário segurado por 5 minutos para um aluno enquanto o Pix não é confirmado.
+Ainda não é um encontro.
+_Evite_: pré-agendamento
 
 ## Contrato de API
 Fonte de verdade em `contracts/`. Qualquer mudança de shape passa por lá primeiro.
@@ -47,9 +106,41 @@ sem justificar em ADR.
   Zod, Prisma, cliente de API, server action, testes). Apagar quando houver
   recurso real (ADR 0008).
 - Configuração do backend validada com Zod no boot (`backend/src/config/env.ts`).
+- **Custo fixo zero:** só planos grátis. A única tarifa aceita é a do Pix, cobrada
+  por recebimento.
+- Entregas em etapas: (1) mentoria grátis completa; (2) Pix, com premium e aulas;
+  (3) alunos e relatórios. Referência visual em `prototype/`, com a escolha de
+  horário por mês (variação A).
+- O aluno escolhe horários com no mínimo 24 horas de antecedência e até o fim do
+  último mês liberado. Substitui o limite de 30 dias que o protótipo ainda mostra.
+- Google para login do mentor, agenda e sala do Meet (ADR 0012). Só eventos
+  "Ocupado" da agenda principal, inclusive de dia inteiro, tiram horários. O
+  Firefly é a fonte de verdade: mudar o evento no Google não muda o encontro, só
+  gera um alerta para o mentor. Se o Google falhar, o encontro é confirmado e o
+  link segue depois; sem link até 2 horas antes, o mentor é avisado.
+- Pix pelo Mercado Pago (ADR 0013). Pix pago após a reserva vencer confirma o
+  encontro se o horário ainda estiver livre; senão, é devolvido por inteiro.
+- Site em `firefly.brayner.dev`; e-mails do mesmo domínio, com arquivo de agenda.
+  Aluno: confirmação, mudança, cancelamento e lembretes de 24 horas e 1 hora antes.
+  Mentor: novo encontro, mudança e cancelamento.
+- Dados pessoais do aluno são apagados 12 meses após o último encontro, ou a
+  pedido. Sobram só números para relatórios.
+- Hospedagem no Netlify, com banco no Neon e e-mails pelo Resend (ADR 0014).
+- Na etapa 1 o site só agenda mentoria grátis; aula aparece como "combine por
+  e-mail" e premium não aparece.
+- O aluno não é convidado no evento do Google: recebe o link por e-mail e o mentor
+  o deixa entrar na sala.
+- Repositório público: segredos, dados de alunos, plano de entregas e
+  decisões de negócio nunca entram nele. Os dois últimos ficam em `docs/privado/`,
+  fora do Git.
+- Funcionalidades entram por PR na `develop`; a `develop` vai para a `main` quando
+  uma etapa estiver pronta para publicar.
 
 ## Fora de escopo (por agora)
-- [preenchido durante o projeto]
+- Encontros presenciais: combinados por e-mail, fora da plataforma.
+- Vários mentores.
+- Conta ou senha para o aluno.
+- Bloqueio de parte do dia.
 
 ## ADRs
 Ver `docs/adr/` — uma decisão arquitetural por arquivo, numerado.
