@@ -269,3 +269,9 @@ Migrations precisam ser compatíveis com a versão anterior do backend
 - [ ] GitHub App do OpenCode instalado, Secret `OPENCODE_API_KEY` e Variables `MODEL_*` configurados
 - [ ] `scripts/protect-main.sh` executado e `.github/CODEOWNERS` com o dono correto
 - [ ] Circuito GitHub validado com a feature trivial (USAGE_GUIDE §7)
+
+## Licença
+
+Todos os direitos reservados (ver `LICENSE`): o código está público para consulta,
+sem permissão de uso. O boilerplate de origem e as skills de terceiros mantêm a
+licença deles (ver `THIRD_PARTY_NOTICES.md`).

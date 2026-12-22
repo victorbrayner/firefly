@@ -4,7 +4,7 @@
   "description": "Firefly API (NestJS)",
   "author": "",
   "private": true,
-  "license": "MIT",
+  "license": "UNLICENSED",
   "scripts": {
     "dev": "nest start --watch",
     "build": "nest build",
