@@ -43,3 +43,4 @@ Copiadas sem alteração. A origem de cada uma está em `skills-lock.json`.
 | https://github.com/prisma/skills | MIT, Copyright (c) 2025 Prisma |
 | https://github.com/vercel-labs/agent-skills | MIT |
 | https://github.com/kadajett/agent-nestjs-skills | MIT |
+| https://github.com/feature-sliced/skills | MIT |

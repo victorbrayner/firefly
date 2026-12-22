@@ -65,3 +65,6 @@ Thumbs.db
 
 # Netlify CLI
 .netlify/
+
+# Plano de entregas e decisões de negócio (repositório público)
+docs/privado/
