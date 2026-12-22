@@ -9,7 +9,7 @@ config({ path: '../.env', quiet: true });
 export const EnvSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
   PORT: z.coerce.number().int().positive().default(8000),
-  DATABASE_URL: z.string().url(),
+  DATABASE_URL: z.url(),
   // Lista separada por vírgula de origens permitidas.
   CORS_ORIGIN: z.string().default('http://localhost:3000'),
   // Chave entre o servidor do frontend e a API. Obrigatória só na função do

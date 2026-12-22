@@ -1,4 +1,4 @@
-import type { ZodTypeAny, z } from 'zod';
+import type { ZodType, z } from 'zod';
 
 // Cliente da API do backend. Roda no servidor do Next (server components e
 // server actions): API_URL aponta para o backend na rede interna.
@@ -17,7 +17,7 @@ function baseUrl(): string {
   return process.env.API_URL ?? 'http://localhost:8000';
 }
 
-export async function request<T extends ZodTypeAny>(
+export async function request<T extends ZodType>(
   path: string,
   schema: T,
   init?: RequestInit
