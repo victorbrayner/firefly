@@ -78,7 +78,7 @@ test.describe('leaving with a time chosen', () => {
     await expect(page).toHaveURL(/\/agendar\/aula$/);
     await dialog.getByRole('button').last().click();
     await expect(page.getByRole('heading', { name: /Uma pequena luz/ })).toBeVisible();
-    await expect(page).toHaveURL(/:\d+\/$/);
+    await expect(page).toHaveURL('/');
   });
 });
 
