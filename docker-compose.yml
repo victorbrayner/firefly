@@ -76,7 +76,7 @@ services:
         condition: service_completed_successfully
 
   db:
-    image: postgres:17-alpine
+    image: postgres:19-alpine
     ports: ["5432:5432"]
     environment:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev}
