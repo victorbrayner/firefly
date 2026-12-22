@@ -31,5 +31,5 @@ sessão antes do prazo).
   - Nenhuma dependência nova.
 - Negativas / trade-offs:
   - Cada página do mentor consulta o banco para conferir a sessão.
-  - Se a `ENCRYPTION_KEY` for trocada, a autorização guardada precisa ser apagada
-    (`google_accounts`) para o próximo login pedir uma nova.
+  - Se a `ENCRYPTION_KEY` for trocada, ou o acesso for revogado no Google, o
+    sistema apaga a autorização guardada, e o mentor precisa entrar de novo.

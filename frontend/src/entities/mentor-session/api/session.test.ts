@@ -1,7 +1,8 @@
 /**
  * @jest-environment node
  */
-import { closeSession, openSession, requireMentor } from './session';
+import { z } from 'zod';
+import { closeSession, mentorRequest, openSession, requireMentor } from './session';
 
 const jar = new Map<string, string>();
 const set = jest.fn((name: string, value: string) => jar.set(name, value));
@@ -67,4 +68,14 @@ it('signs out here even when the backend does not answer', async () => {
   await closeSession();
   expect(jar.size).toBe(0);
   expect(log).toHaveBeenCalled();
+});
+
+it('keeps the session header when the caller sends its own options', async () => {
+  jar.set('mentor_session', 'token');
+  fetchMock.mockResolvedValueOnce(new Response(null, { status: 204 }));
+  await mentorRequest('/calendar/test/1', z.undefined(), { method: 'DELETE' });
+  expect(fetchMock.mock.calls[0][1]).toMatchObject({
+    method: 'DELETE',
+    headers: { authorization: 'Bearer token' },
+  });
 });

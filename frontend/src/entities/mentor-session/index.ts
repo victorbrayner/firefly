@@ -1,1 +1,1 @@
-export { closeSession, openSession, requireMentor } from './api/session';
+export { closeSession, mentorRequest, openSession, requireMentor } from './api/session';

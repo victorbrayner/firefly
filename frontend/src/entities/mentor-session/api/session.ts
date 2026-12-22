@@ -33,14 +33,23 @@ export async function closeSession(): Promise<void> {
   );
 }
 
-/* Devolve o mentor ou leva para o login. Uma consulta por página, mesmo com várias chamadas. */
-export const requireMentor = cache(async (): Promise<MentorSession> => {
+/* Chamada ao backend em nome do mentor. Sem sessão válida, leva para o login. */
+export async function mentorRequest<T extends z.ZodType>(
+  path: string,
+  schema: T,
+  init?: RequestInit
+): Promise<z.infer<T>> {
   const token = (await cookies()).get(COOKIE)?.value;
   if (!token) redirect(routes.mentorLogin);
   try {
-    return await request('/auth/session', MentorSessionSchema, bearer(token));
+    return await request(path, schema, { ...init, ...bearer(token) });
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) redirect(routes.mentorLogin);
     throw error;
   }
-});
+}
+
+/* Devolve o mentor ou leva para o login. Uma consulta por página, mesmo com várias chamadas. */
+export const requireMentor = cache((): Promise<MentorSession> =>
+  mentorRequest('/auth/session', MentorSessionSchema)
+);

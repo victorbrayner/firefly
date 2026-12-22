@@ -1,0 +1,10 @@
+.stack {
+  display: grid;
+  gap: var(--s5);
+  margin-top: var(--s6);
+}
+
+.list {
+  display: grid;
+  gap: var(--s2);
+}

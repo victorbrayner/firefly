@@ -1,5 +1,5 @@
 // Google de mentira para o desenvolvimento e os testes: a tela de escolha de
-// conta e a troca do código. Não guarda nada: o próprio código leva a escolha.
+// conta, a troca do código (que já leva a escolha) e uma agenda em memória.
 import { createServer } from 'node:http';
 
 const CALENDAR = 'https://www.googleapis.com/auth/calendar.events.owned';
@@ -32,7 +32,38 @@ function chooser(query) {
 <h1>Google de mentira</h1>${links.join('')}<p><a href="${back({ error: 'access_denied' })}">Cancelar</a></p>`;
 }
 
+const DAY = 86_400_000;
+// Amanhã às 14h de Brasília, para sempre haver um compromisso à frente.
+const tomorrow = () => {
+  const day = new Date(Date.now() - 3 * 3_600_000 + DAY).toISOString().slice(0, 10);
+  return {
+    start: { dateTime: `${day}T14:00:00-03:00` },
+    end: { dateTime: `${day}T15:30:00-03:00` },
+  };
+};
+const events = new Map();
+
+/* Devolve [status, corpo]. */
+function calendar(method, id, body) {
+  if (method === 'GET' && !id) return [200, { items: [tomorrow(), ...events.values()] }];
+  if (method === 'POST') {
+    if (events.has(body.id)) return [409, {}];
+    const uri = `https://meet.google.com/fake-${body.id.slice(0, 8)}`;
+    const conferenceData = { entryPoints: [{ entryPointType: 'video', uri }] };
+    events.set(body.id, { ...body, status: 'confirmed', conferenceData });
+    return [200, events.get(body.id)];
+  }
+  const event = events.get(id);
+  if (!event) return [404, {}];
+  if (method === 'PATCH') Object.assign(event, body);
+  if (method === 'DELETE') events.delete(id);
+  return method === 'DELETE' ? [204, null] : [200, event];
+}
+
 function exchange(form) {
+  if (form.get('grant_type') === 'refresh_token') {
+    return { access_token: 'fake-access', expires_in: 3600 };
+  }
   const { email, calendar, nonce, aud, consent } = decode(form.get('code'));
   const claims = {
     iss: 'https://accounts.google.com',
@@ -58,11 +89,17 @@ createServer(async (request, response) => {
     if (url.pathname === '/auth') {
       return send(200, 'text/html; charset=utf-8', chooser(url.searchParams));
     }
+    const chunks = [];
+    for await (const chunk of request) chunks.push(chunk);
+    const text = Buffer.concat(chunks).toString();
     if (url.pathname === '/token' && request.method === 'POST') {
-      const chunks = [];
-      for await (const chunk of request) chunks.push(chunk);
-      const body = exchange(new URLSearchParams(Buffer.concat(chunks).toString()));
+      const body = exchange(new URLSearchParams(text));
       return send(200, 'application/json', JSON.stringify(body));
+    }
+    const [, id] = /^\/calendars\/primary\/events(?:\/(\w+))?$/.exec(url.pathname) ?? [null];
+    if (url.pathname.startsWith('/calendars/primary/events')) {
+      const [status, body] = calendar(request.method, id, text ? JSON.parse(text) : null);
+      return send(status, 'application/json', body ? JSON.stringify(body) : undefined);
     }
     return send(url.pathname === '/' ? 200 : 404, 'text/plain', 'Google de mentira');
   } catch {

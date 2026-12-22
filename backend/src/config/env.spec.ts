@@ -21,6 +21,7 @@ describe('loadEnv', () => {
       GOOGLE_CLIENT_SECRET: 'secret',
       GOOGLE_AUTH_URL: 'https://accounts.google.com/o/oauth2/v2/auth',
       GOOGLE_TOKEN_URL: 'https://oauth2.googleapis.com/token',
+      GOOGLE_CALENDAR_URL: 'https://www.googleapis.com/calendar/v3',
       ENCRYPTION_KEY: Buffer.alloc(32),
     });
   });

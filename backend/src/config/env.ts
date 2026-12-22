@@ -21,6 +21,7 @@ export const EnvSchema = z.object({
   // Só mudam no desenvolvimento e nos testes, que usam e2e/fake-google.
   GOOGLE_AUTH_URL: z.url().default('https://accounts.google.com/o/oauth2/v2/auth'),
   GOOGLE_TOKEN_URL: z.url().default('https://oauth2.googleapis.com/token'),
+  GOOGLE_CALENDAR_URL: z.url().default('https://www.googleapis.com/calendar/v3'),
   // Protege a autorização do Google guardada no banco: 32 bytes em base64
   // (openssl rand -base64 32). Se for trocada, o mentor precisa entrar de novo.
   ENCRYPTION_KEY: z
