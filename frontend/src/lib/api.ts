@@ -26,7 +26,11 @@ async function request<T extends ZodTypeAny>(
   const response = await fetch(`${baseUrl()}${path}`, {
     cache: 'no-store',
     ...init,
-    headers: { 'content-type': 'application/json', ...init?.headers },
+    headers: {
+      'content-type': 'application/json',
+      ...(process.env.API_KEY ? { 'x-api-key': process.env.API_KEY } : {}),
+      ...init?.headers,
+    },
   });
   if (!response.ok) {
     throw new ApiError(response.status, await response.text());

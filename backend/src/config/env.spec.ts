@@ -16,6 +16,11 @@ describe('loadEnv', () => {
     expect(loadEnv({ ...validEnv, PORT: '9000' }).PORT).toBe(9000);
   });
 
+  it('rejects a short API_KEY and treats an empty one as absent', () => {
+    expect(() => loadEnv({ ...validEnv, API_KEY: 'curta' })).toThrow(/API_KEY/);
+    expect(loadEnv({ ...validEnv, API_KEY: '' }).API_KEY).toBeUndefined();
+  });
+
   it('fails listing every invalid variable', () => {
     expect(() => loadEnv({ PORT: 'abc' })).toThrow(
       /DATABASE_URL[\s\S]*PORT|PORT[\s\S]*DATABASE_URL/,

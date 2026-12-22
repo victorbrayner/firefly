@@ -22,6 +22,21 @@ function mockFetch(status: number, body: unknown) {
 describe('api', () => {
   beforeEach(() => {
     process.env.API_URL = 'http://backend.test';
+    delete process.env.API_KEY;
+  });
+
+  it('identifies itself to the API when there is a key', async () => {
+    process.env.API_KEY = 'chave-de-teste';
+    mockFetch(200, []);
+
+    await api.listNotes();
+
+    expect(global.fetch).toHaveBeenCalledWith(
+      'http://backend.test/notes',
+      expect.objectContaining({
+        headers: expect.objectContaining({ 'x-api-key': 'chave-de-teste' }),
+      })
+    );
   });
 
   it('lists notes validated against the contract', async () => {

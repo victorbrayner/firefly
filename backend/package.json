@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "nest start --watch",
     "build": "nest build",
+    "bundle:netlify": "esbuild dist/serverless.js --bundle --platform=node --target=node24 --keep-names --outfile=dist/netlify/server.cjs --external:@nestjs/microservices --external:@nestjs/websockets --external:class-transformer --external:class-validator --external:pg-native",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",
@@ -36,6 +37,7 @@
     "@prisma/client": "^7.10.0",
     "contracts": "workspace:*",
     "dotenv": "^18.0.3",
+    "light-my-request": "~6.6.0",
     "pg": "^8.23.0",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
@@ -50,6 +52,7 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^24.19.4",
     "@types/supertest": "^7.2.1",
+    "esbuild": "^0.28.2",
     "eslint": "^9.39.5",
     "eslint-config-prettier": "^10.1.8",
     "jest": "^30.5.2",

@@ -1,18 +1,9 @@
-import { ConsoleLogger } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
+import { createApp } from './app.factory';
 import { ENV, type Env } from './config/env';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule, {
-    // Em produção, logs em JSON (uma linha por evento) para agregadores.
-    logger: new ConsoleLogger({ json: process.env.NODE_ENV === 'production' }),
-  });
-  const env = app.get<Env>(ENV);
-
-  app.enableCors({ origin: env.CORS_ORIGIN.split(',').map((origin) => origin.trim()) });
+  const app = await createApp({ jsonLogs: process.env.NODE_ENV === 'production' });
   app.enableShutdownHooks();
-
-  await app.listen(env.PORT);
+  await app.listen(app.get<Env>(ENV).PORT);
 }
 void bootstrap();

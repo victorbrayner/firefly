@@ -12,6 +12,9 @@ export const EnvSchema = z.object({
   DATABASE_URL: z.string().url(),
   // Lista separada por vírgula de origens permitidas.
   CORS_ORIGIN: z.string().default('http://localhost:3000'),
+  // Chave entre o servidor do frontend e a API. Obrigatória só na função do
+  // Netlify, onde a API fica em um endereço público.
+  API_KEY: z.preprocess((value) => value || undefined, z.string().min(32).optional()),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

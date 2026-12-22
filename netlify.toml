@@ -1,0 +1,10 @@
+# Site (Next.js) e API (NestJS) no mesmo projeto do Netlify (ADR 0014).
+[build]
+  command = "pnpm turbo run build --filter=frontend --filter=backend && pnpm --filter backend bundle:netlify"
+  publish = "frontend/.next"
+
+[functions]
+  directory = "backend/netlify/functions"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

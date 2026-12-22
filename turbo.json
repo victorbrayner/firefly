@@ -6,6 +6,7 @@
     "PORT",
     "CORS_ORIGIN",
     "API_URL",
+    "API_KEY",
     "BASE_URL",
     "CI"
   ],

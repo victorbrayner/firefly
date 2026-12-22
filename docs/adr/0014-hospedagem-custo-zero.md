@@ -11,6 +11,15 @@ contêineres sempre ligados.
 - PostgreSQL no Neon e e-mails pela API do Resend, ambos no plano grátis.
 - Tarefas de horário (lembretes, novas tentativas do Google) rodam a cada 30
   minutos, para o banco poder dormir entre elas e caber no plano grátis.
+- O backend é juntado em um arquivo único com esbuild (`bundle:netlify`) a partir
+  do `dist`, e a função só o carrega. O empacotador do Netlify descarta sem avisar
+  dependências instaladas pelo pnpm, e o esbuild sozinho não gera os metadados
+  dos decorators.
+- A API fica em `/api/*` do mesmo site, em endereço público. Só responde a quem
+  envia a `API_KEY`, conhecida pelo servidor do frontend; sem ela a requisição é
+  recusada antes de acordar o banco.
+- O pacote é montado em Linux: o adaptador do Next.js cria links simbólicos que o
+  Windows recusa.
 - As imagens do ADR 0010 continuam válidas como rota de saída, e a regra de
   migrations compatíveis com a versão anterior não muda.
 
@@ -25,8 +34,8 @@ Alternativas consideradas:
 - Positivas:
   - Custo fixo zero e um só painel para site e servidor.
 - Negativas / trade-offs:
-  - NestJS como função ainda não foi testado aqui: é a primeira tarefa. Plano B:
-    levar a API para dentro do Next.js.
+  - NestJS como função funciona no pacote gerado, mas o tempo de resposta
+    publicado ainda não foi medido. Plano B: levar a API para dentro do Next.js.
   - A primeira visita após um período parado é mais lenta.
   - Nada pode depender de memória ou de processo contínuo no backend; prazos,
     como o da reserva, são verificados na leitura.
