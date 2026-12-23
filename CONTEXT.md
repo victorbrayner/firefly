@@ -111,7 +111,9 @@ sem justificar em ADR.
   (3) alunos e relatórios. As telas das três já existem no frontend com
   dados de demonstração; cada tarefa as liga ao backend.
 - O aluno escolhe horários com no mínimo 24 horas de antecedência e até o fim do
-  último mês liberado. Substitui o limite de 30 dias que as telas ainda mostram.
+  último mês liberado. Os horários são calculados a cada visita
+  (`backend/src/openings/`), e a API não diz por que um deles falta. Se o Google não
+  responder em 4 segundos, vale o que o Firefly já sabe.
 - Google para login do mentor, agenda e sala do Meet (ADR 0012). Só eventos
   "Ocupado" da agenda principal, inclusive de dia inteiro, tiram horários. O
   Firefly é a fonte de verdade: mudar o evento no Google não muda o encontro, só

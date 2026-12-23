@@ -1,2 +1,3 @@
 export { MoveMeetingPage } from './ui/MoveMeetingPage';
-export { PickSlotPage } from './ui/PickSlotPage';
+export { PickLessonPage } from './ui/PickLessonPage';
+export { PickSessionPage } from './ui/PickSessionPage';

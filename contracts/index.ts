@@ -31,3 +31,6 @@ export {
   ReleaseSchema,
 } from './src/releases';
 export type { Release } from './src/releases';
+
+export { MIN_ADVANCE_HOURS, OpeningsSchema, SESSION_MINUTES } from './src/openings';
+export type { Openings } from './src/openings';

@@ -1,6 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
+import { openSchedule } from './open-schedule';
 
-// Percorre as telas com os dados de demonstração, que vivem na memória da página.
+// Os horários da mentoria vêm da API; aula, dados e confirmação ainda são de
+// demonstração e vivem na memória da página.
+test.beforeAll(({ browser }) => openSchedule(browser));
 test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name });
@@ -18,7 +21,6 @@ async function fillPerson(page: Page) {
 test('books a free session, starting from the home page', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Agendar mentoria grátis' }).click();
-  await page.getByRole('button', { name: 'Grátis', exact: true }).click();
   await chooseFirstSlot(page);
   await button(page, 'Continuar').click();
 
@@ -90,4 +92,22 @@ test('has no sideways scroll on a small phone', async ({ page }) => {
     const extra = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
     expect(extra, path).toBeLessThanOrEqual(0);
   }
+});
+
+test('picks a real opening with the keyboard, up to the last released month', async ({ page }) => {
+  await page.goto('/agendar/mentoria');
+  const times = button(page, /^\d\d:\d\d/);
+  await expect(times.first()).toHaveText(/^09:00.*Grátis/);
+  await expect(times).toHaveCount(4);
+
+  const days = button(page, /, 4 horários$/);
+  await days.nth(1).focus();
+  await page.keyboard.press('Enter');
+  await expect(days.nth(1)).toHaveAttribute('aria-pressed', 'true');
+  await times.nth(2).focus();
+  await page.keyboard.press('Enter');
+  await expect(times.nth(2)).toHaveAttribute('aria-pressed', 'true');
+  await button(page, 'Continuar').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: 'Conte um pouco sobre você' })).toBeVisible();
 });

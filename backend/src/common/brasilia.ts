@@ -6,6 +6,9 @@ const OFFSET = -3 * 3_600_000;
 export const dayInBrasilia = (instant: Date): string =>
   new Date(instant.getTime() + OFFSET).toISOString().slice(0, 10);
 
+export const instantInBrasilia = (day: string, clock: string): Date =>
+  new Date(`${day}T${clock}:00-03:00`);
+
 export const addDays = (day: string, count: number): string =>
   new Date(Date.parse(day) + count * DAY).toISOString().slice(0, 10);
 

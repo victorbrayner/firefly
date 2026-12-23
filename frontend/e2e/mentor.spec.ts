@@ -53,15 +53,15 @@ test('keeps blocked days after reloading, joins neighbours and opens them again'
 
   const inDays = (days: number) =>
     new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10);
-  await page.getByLabel('Dia', { exact: true }).fill(inDays(10));
-  await page.getByLabel('Até (opcional)').fill(inDays(12));
+  await page.getByLabel('Dia', { exact: true }).fill(inDays(200));
+  await page.getByLabel('Até (opcional)').fill(inDays(202));
   await block.click();
   await expect(unblocks).toHaveCount(1);
   const name = await unblocks.getAttribute('aria-label');
   await page.reload();
   await expect(page.getByRole('button', { name: name! })).toBeVisible();
 
-  await page.getByLabel('Dia', { exact: true }).fill(inDays(13));
+  await page.getByLabel('Dia', { exact: true }).fill(inDays(203));
   await block.click();
   await expect(page.getByRole('button', { name: name! })).toHaveCount(0);
   await expect(unblocks).toHaveCount(1);

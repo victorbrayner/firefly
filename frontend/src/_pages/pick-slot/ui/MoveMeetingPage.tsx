@@ -8,6 +8,7 @@ import { LeaveGuard, type Choice } from '@/features/book-meeting';
 import { routes } from '@/shared/config';
 import { formatDay, formatTime, useRedirect } from '@/shared/lib';
 import { PageTitle, StudentShell } from '@/shared/ui';
+import { lastMonth } from '../model/month-view';
 import { NoSlots } from './NoSlots';
 import { SlotPicker } from './SlotPicker';
 
@@ -40,6 +41,7 @@ export function MoveMeetingPage({ id }: { id: number }) {
       {slots.length ? (
         <SlotPicker
           now={schedule.now}
+          lastMonth={lastMonth(schedule.now)}
           slots={slots}
           mine={[]}
           minutes={minutes}

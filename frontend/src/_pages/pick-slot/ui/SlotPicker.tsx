@@ -9,7 +9,6 @@ import { routes } from '@/shared/config';
 import { calendar, formatDay, formatMonth, formatPrice, formatTime } from '@/shared/lib';
 import {
   firstDay,
-  lastMonth,
   monthBounds,
   monthDays,
   monthOf,
@@ -21,20 +20,24 @@ import { usePickerMotion } from './usePickerMotion';
 
 type Props = {
   now: number;
+  // Último mês que o calendário mostra, contado do atual.
+  lastMonth: number;
   slots: Slot[];
   mine: Meeting[];
   minutes: number;
-  prices: Prices;
+  // Sem preços, todo horário é grátis.
+  prices?: Prices;
   chosen: Choice | null;
   onChoose: (slot: Choice) => void;
   legend: { mark: DayMark; label: string }[];
   // Mudam a lista inteira: servem à animação.
-  filter: string;
-  hours: number;
+  filter?: string;
+  hours?: number;
 };
 
 export function SlotPicker(props: Props) {
-  const { now, slots, mine, minutes, prices, chosen, onChoose, legend, filter, hours } = props;
+  const { now, lastMonth, slots, mine, minutes, prices, chosen, onChoose, legend } = props;
+  const { filter = '', hours = 0 } = props;
   const days = placesByDay(slots, mine);
   const [wanted, setWanted] = useState(chosen && calendar.startOfDay(chosen.start));
   const [viewed, setViewed] = useState<number | null>(null);
@@ -74,7 +77,7 @@ export function SlotPicker(props: Props) {
         selected={day}
         onSelect={selectDay}
         onPrevious={month > 0 ? () => showMonth(month - 1) : undefined}
-        onNext={month < lastMonth(now) ? () => showMonth(month + 1) : undefined}
+        onNext={month < lastMonth ? () => showMonth(month + 1) : undefined}
         legend={legend}
       />
       <section aria-live="polite" ref={times}>
@@ -114,7 +117,7 @@ function PlaceButton({
       detail={
         kind === 'lesson'
           ? `até ${formatTime(start + minutes * calendar.MINUTE)}`
-          : formatPrice(priceOf(prices, kind, minutes))
+          : formatPrice(prices ? priceOf(prices, kind, minutes) : 0)
       }
       premium={kind === 'premium'}
       aria-pressed={selected}
