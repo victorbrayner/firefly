@@ -11,7 +11,7 @@ import { OpeningsService } from '../openings/openings.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AttemptsService } from './attempts.service';
 import { EventService } from './event.service';
-import { refuseFree } from './free-rules';
+import { pastSessionFields, refuseFree } from './free-rules';
 import { refused, toMeeting, toSession, type MeetingRow } from './meeting-row';
 import { NoticesService } from './notices.service';
 
@@ -103,7 +103,7 @@ export class ChangesService {
   ): Promise<ChangeRefusal | null> {
     const history = await this.prisma.meeting.findMany({
       where: { email, canceledAt: null, id: { not: id } },
-      select: { start: true, end: true, attendance: true },
+      select: pastSessionFields,
     });
     // Só o intervalo vale aqui: a pessoa já tem este encontro, não está pedindo outro.
     const refusal = refuseFree(history, start, new Date());

@@ -6,7 +6,7 @@ import { OpeningsService } from '../openings/openings.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AttemptsService } from './attempts.service';
 import { EventService } from './event.service';
-import { refuseFree } from './free-rules';
+import { pastSessionFields, refuseFree } from './free-rules';
 import { refused, toMeeting, toSession, type MeetingRow } from './meeting-row';
 import { NoticesService } from './notices.service';
 
@@ -63,7 +63,7 @@ export class MeetingsService {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${email}, 0))`;
       const history = await tx.meeting.findMany({
         where: { email, canceledAt: null },
-        select: { start: true, end: true, attendance: true },
+        select: pastSessionFields,
       });
       const refusal = refuseFree(history, start, new Date());
       if (refusal) return refusal;

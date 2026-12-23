@@ -6,6 +6,7 @@ const session = (day: string, attendance: PastSession['attendance'] = null): Pas
   start: at(day),
   end: at(day, '12:30'),
   attendance,
+  forgivenAt: null,
 });
 const ask = (day: string, ...history: PastSession[]) => refuseFree(history, at(day, '09:00'), now);
 
@@ -31,4 +32,13 @@ it('pauses after two missed sessions; a single one does not hold the student', (
   expect(
     ask('2027-01-22', session('2026-10-01', 'noshow'), session('2026-12-01', 'noshow')),
   ).toEqual({ reason: 'paused' });
+});
+
+it('gives a released student two new chances', () => {
+  const forgiven = (day: string) => ({ ...session(day, 'noshow'), forgivenAt: at('2027-01-01') });
+  const history = [forgiven('2026-10-01'), forgiven('2026-12-01'), session('2027-01-05', 'noshow')];
+  expect(ask('2027-01-22', ...history)).toBeNull();
+  expect(ask('2027-01-22', ...history, session('2027-01-10', 'noshow'))).toEqual({
+    reason: 'paused',
+  });
 });

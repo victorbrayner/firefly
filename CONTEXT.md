@@ -129,6 +129,10 @@ sem justificar em ADR.
 - O mentor cancela a qualquer momento, até o encontro terminar, e só o aluno recebe e-mail.
   A Agenda do mentor confere, a cada visita, se os eventos continuam no lugar no Google
   e avisa quando um foi movido ou apagado; sem resposta em 4 segundos, abre assim mesmo.
+- Depois que o encontro termina, o mentor marca na Agenda se o aluno compareceu ou faltou, e
+  o menu conta quantas faltam. Dá para desfazer por 7 dias. Liberar um aluno em pausa zera a
+  conta: as faltas antigas ficam no histórico, e só outras 2 pausam de novo. A pausa não
+  cancela um encontro já marcado.
 - Cada conexão faz até 10 pedidos de agendamento por hora. O banco guarda só um código
   derivado do endereço IP, apagado depois disso.
 - Google para login do mentor, agenda e sala do Meet (ADR 0012). Só eventos

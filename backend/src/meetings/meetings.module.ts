@@ -5,6 +5,8 @@ import { EmailsModule } from '../emails/emails.module';
 import { OpeningsModule } from '../openings/openings.module';
 import { AgendaController } from './agenda.controller';
 import { AgendaService } from './agenda.service';
+import { AttendanceController } from './attendance.controller';
+import { AttendanceService } from './attendance.service';
 import { AttemptsService } from './attempts.service';
 import { ChangesService } from './changes.service';
 import { EventService } from './event.service';
@@ -14,10 +16,11 @@ import { NoticesService } from './notices.service';
 
 @Module({
   imports: [AuthModule, CalendarModule, EmailsModule, OpeningsModule],
-  controllers: [AgendaController, MeetingsController],
+  controllers: [AgendaController, AttendanceController, MeetingsController],
   providers: [
     AgendaService,
     AttemptsService,
+    AttendanceService,
     ChangesService,
     EventService,
     MeetingsService,

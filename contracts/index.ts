@@ -63,3 +63,23 @@ export type {
 
 export { AgendaCancelSchema, AgendaMeetingSchema, AgendaSchema } from './src/agenda';
 export type { Agenda, AgendaCancel, AgendaMeeting } from './src/agenda';
+
+export {
+  AttendanceListSchema,
+  AttendanceSchema,
+  MarkAttendanceSchema,
+  MarkResultSchema,
+  PastMeetingSchema,
+  PausedStudentSchema,
+  ReleaseStudentSchema,
+  UNDO_ATTENDANCE_DAYS,
+} from './src/attendance';
+export type {
+  Attendance,
+  AttendanceList,
+  MarkAttendance,
+  MarkResult,
+  PastMeeting,
+  PausedStudent,
+  ReleaseStudent,
+} from './src/attendance';

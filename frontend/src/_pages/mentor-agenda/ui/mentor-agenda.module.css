@@ -125,6 +125,38 @@
   font-size: 16px;
 }
 
+.who small {
+  display: block;
+  color: var(--soft);
+  overflow-wrap: anywhere;
+}
+
+.marked > summary {
+  padding: var(--s3) 0;
+  color: var(--soft);
+}
+
+.state.attended {
+  color: var(--good);
+}
+
+.state.noshow {
+  color: var(--bad);
+}
+
+.paused {
+  margin-top: var(--s4);
+}
+
+.pausedItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--s4);
+  align-items: start;
+  padding: var(--s4) 0;
+  border-top: 1px solid var(--line);
+}
+
 @media (max-width: 560px) {
   .upnext {
     grid-template-columns: minmax(0, 1fr);

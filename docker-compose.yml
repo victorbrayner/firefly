@@ -128,6 +128,8 @@ services:
       - HOST_RULES=MAP localhost:3000 frontend:3000,MAP localhost:9000 fake-google:9000
       - API_URL=http://backend:8000
       - GOOGLE_URL=http://fake-google:9000
+      # Encontros que já passaram só podem ser criados direto no banco.
+      - DATABASE_URL=postgresql://postgres:${POSTGRES_PASSWORD:-dev}@db:5432/postgres
     depends_on:
       frontend:
         condition: service_healthy

@@ -3,26 +3,31 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import type { Agenda, AgendaMeeting } from 'contracts';
+import type { AgendaMeeting } from 'contracts';
 import { ArtPanel, Button, Note, Subtitle } from 'design-system';
 import { routes } from '@/shared/config';
-import { formatDay } from '@/shared/lib';
+import { formatDay, plural } from '@/shared/lib';
 import { PageTitle } from '@/shared/ui';
+import type { AgendaView } from '../api/load-agenda';
 import { groupByDay } from '../model/agenda';
+import { Attendance } from './Attendance';
 import { CancelMeeting } from './CancelMeeting';
 import { LaterMeeting, NextMeeting } from './MeetingCard';
+import { PausedStudents } from './PausedStudents';
 import css from './mentor-agenda.module.css';
 
-export function MentorAgenda({ meetings, google, now }: Agenda & { now: number }) {
+export function MentorAgenda({ agenda: { meetings, google }, attendance, now }: AgendaView) {
   useFreshAgenda();
   const [canceling, setCanceling] = useState<AgendaMeeting | null>(null);
   const [next, ...later] = meetings;
+  const toMark = attendance.meetings.filter((meeting) => !meeting.attendance).length;
   return (
     <>
       <PageTitle>Agenda</PageTitle>
       <Subtitle>
         {meetings.length || 'Nenhum'}{' '}
-        {meetings.length < 2 ? 'encontro marcado' : 'encontros marcados'}.
+        {meetings.length < 2 ? 'encontro marcado' : 'encontros marcados'}
+        {toMark ? ` e ${plural(toMark, 'presença', 'presenças')} para marcar` : ''}.
       </Subtitle>
       <CancelMeeting meeting={canceling} onClose={() => setCanceling(null)} />
       {google !== 'ok' && (
@@ -49,6 +54,7 @@ export function MentorAgenda({ meetings, google, now }: Agenda & { now: number }
           </ArtPanel>
         </section>
       )}
+      <Attendance meetings={attendance.meetings} />
       {later.length > 0 && (
         <section className={css.block}>
           <h2>Encontros seguintes</h2>
@@ -64,6 +70,7 @@ export function MentorAgenda({ meetings, google, now }: Agenda & { now: number }
           ))}
         </section>
       )}
+      <PausedStudents students={attendance.paused} />
     </>
   );
 }

@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
 import {
   AgendaSchema,
+  AttendanceListSchema,
   BookRefusalSchema,
   ChangeRefusalSchema,
   MeetingSchema,
@@ -454,6 +455,84 @@ describe('Booking a session (e2e)', () => {
     it('does not cancel what already happened', async () => {
       await cancel(await save(-60)).expect(409);
       await cancel(randomUUID()).expect(404);
+    });
+  });
+
+  describe('attendance', () => {
+    const api = (method: 'get' | 'put' | 'post', path = '') =>
+      request(app.getHttpServer())[method](`/attendance${path}`).set(asMentor);
+    const list = async () => AttendanceListSchema.parse((await api('get').expect(200)).body);
+    const mark = (id: string, attendance: string | null) =>
+      api('put', `/${id}`).send({ attendance });
+    const release = (email: string) => api('post', '/releases').send({ email });
+
+    it('is only for the mentor', async () => {
+      const { id } = await past(1);
+      const server = request(app.getHttpServer());
+      await server.get('/attendance').expect(401);
+      await server.put(`/attendance/${id}`).send({ attendance: 'noshow' }).expect(401);
+      await server.post('/attendance/releases').send({ email: 'ana@example.com' }).expect(401);
+      expect((await list()).meetings).toMatchObject([{ id, attendance: null }]);
+    });
+
+    it('lists what is left to mark and what was marked lately, newest first', async () => {
+      await post(session({ email: 'b@example.com' })).expect(201);
+      const [old, recent, canceled, marked] = [
+        await past(40),
+        await past(1),
+        await past(2),
+        await past(3),
+      ];
+      const canceledAt = new Date();
+      await prisma.meeting.update({ where: { id: canceled.id }, data: { canceledAt } });
+      await mark(marked.id, 'attended').expect(200);
+      const shown = async () => (await list()).meetings.map(({ id }) => id);
+      expect(await shown()).toEqual([recent.id, marked.id, old.id]);
+
+      const attendanceAt = new Date(Date.now() - 8 * 86_400_000);
+      await prisma.meeting.update({ where: { id: marked.id }, data: { attendanceAt } });
+      expect(await shown()).toEqual([recent.id, old.id]);
+    });
+
+    it('pauses on the second missed session, and undoing lifts the pause', async () => {
+      const [first, second] = [await past(60), await past(40)];
+      expect((await mark(first.id, 'noshow').expect(200)).body).toEqual({ paused: false });
+      expect((await list()).paused).toEqual([]);
+      expect((await mark(second.id, 'noshow').expect(200)).body).toEqual({ paused: true });
+      const missed = [first, second].map(({ start }) => start.toISOString());
+      expect((await list()).paused).toEqual([{ email: 'ana@example.com', name: 'Ana', missed }]);
+      expect(await reasonFor(session())).toEqual({ reason: 'paused' });
+
+      expect((await mark(second.id, null).expect(200)).body).toEqual({ paused: false });
+      const { meetings, paused } = await list();
+      expect(paused).toEqual([]);
+      expect(meetings.find(({ id }) => id === second.id)).toMatchObject({ attendance: null });
+      await post(session()).expect(201);
+    });
+
+    it('releases the student, who is paused again only after two more', async () => {
+      const [first, second, third] = [await past(60), await past(40), await past(20)];
+      for (const { id } of [first, second]) await mark(id, 'noshow').expect(200);
+      await release('bruno@example.com').expect(204);
+      expect((await list()).paused).toHaveLength(1);
+
+      await release(' Ana@example.com').expect(204);
+      expect((await list()).paused).toEqual([]);
+      expect((await mark(third.id, 'noshow').expect(200)).body).toEqual({ paused: false });
+      await post(session()).expect(201);
+      // Desfeita e marcada de novo, a falta volta a contar.
+      await mark(first.id, null).expect(200);
+      expect((await mark(first.id, 'noshow').expect(200)).body).toEqual({ paused: true });
+    });
+
+    it('refuses what has not ended, was canceled or does not exist', async () => {
+      const { body } = await post(session()).expect(201);
+      await mark(body.id, 'attended').expect(409);
+      const { id } = await past(1);
+      await prisma.meeting.update({ where: { id }, data: { canceledAt: new Date() } });
+      await mark(id, 'noshow').expect(409);
+      await mark(randomUUID(), 'attended').expect(404);
+      await mark(id, 'late').expect(400);
     });
   });
 
