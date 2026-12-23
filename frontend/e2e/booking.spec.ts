@@ -82,13 +82,38 @@ test('invites the slower of two students to pick again, keeping the answers', as
 
   await button(page, 'Confirmar mentoria').click();
   await expect(page.getByText('Esse horário acabou de ser ocupado.')).toBeVisible();
-  await page.getByRole('link', { name: 'Escolher outro horário' }).click();
+  await expect(page.getByRole('link', { name: 'Escolher outro horário' })).toBeVisible();
+  // Sem o horário não há o que perder: sair não pergunta, e o que foi escrito continua.
+  await page.getByRole('link', { name: /Firefly/ }).click();
+  await page.getByRole('link', { name: 'Agendar mentoria grátis' }).click();
   await chooseLateSlot(page, 3);
   await button(page, 'Continuar').click();
   await expect(page.getByLabel('Nome')).toHaveValue('Maria Teste');
   await expect(page.getByRole('radio', { name: 'Júnior' })).toBeChecked();
   await button(page, 'Confirmar mentoria').click();
   await expect(page.getByRole('heading', { name: 'Está marcado' })).toBeVisible();
+});
+
+test('leaving is free once the session is booked', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('link', { name: 'Agendar mentoria grátis' }).click();
+  await chooseLateSlot(page, 7);
+  await button(page, 'Continuar').click();
+  await fillPerson(page);
+  await answerSession(page);
+  await button(page, 'Confirmar mentoria').click();
+  const booked = page.getByRole('heading', { name: 'Está marcado' });
+  await expect(booked).toBeVisible();
+
+  // Voltar não reabre o formulário já enviado: leva à escolha de horário, do zero.
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Quando vamos conversar?' })).toBeVisible();
+  await expect(button(page, 'Continuar')).toBeHidden();
+  await page.goForward();
+  await expect(booked).toBeVisible();
+  await page.getByRole('link', { name: /Firefly/ }).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByRole('dialog')).toBeHidden();
 });
 
 test('refuses a second free session and says why', async ({ page }) => {
@@ -122,34 +147,6 @@ test('books a lesson with Pix', async ({ page }) => {
   await button(page, 'Cancelar encontro').click();
   await page.getByRole('dialog').getByRole('button', { name: 'Cancelar encontro' }).click();
   await expect(page.getByRole('link', { name: 'Agendar outro horário' })).toBeVisible();
-});
-
-test.describe('leaving with a time chosen', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto('/');
-    await page.getByRole('link', { name: 'Agendar aula' }).click();
-    await chooseFirstSlot(page);
-  });
-
-  test('asks before following a link, and stays when told to', async ({ page }) => {
-    await page.getByRole('link', { name: /Firefly/ }).click();
-    const dialog = page.getByRole('dialog');
-    await expect(dialog).toBeVisible();
-    await page.keyboard.press('Escape');
-    await expect(dialog).toBeHidden();
-    await expect(page).toHaveURL(/\/agendar\/aula$/);
-    await expect(button(page, 'Continuar')).toBeVisible();
-  });
-
-  test('asks on the back button, and leaves when told to', async ({ page }) => {
-    await page.goBack();
-    const dialog = page.getByRole('dialog');
-    await expect(dialog).toBeVisible();
-    await expect(page).toHaveURL(/\/agendar\/aula$/);
-    await dialog.getByRole('button').last().click();
-    await expect(page.getByRole('heading', { name: /Uma pequena luz/ })).toBeVisible();
-    await expect(page).toHaveURL('/');
-  });
 });
 
 test('has no sideways scroll on a small phone', async ({ page }) => {

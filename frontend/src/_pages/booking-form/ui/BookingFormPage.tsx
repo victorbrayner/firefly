@@ -198,7 +198,8 @@ export function BookingFormPage() {
         </BookingSummary>
       </SummaryLayout>
       <LeaveGuard
-        reason={draft.done ? null : 'booking'}
+        // Horário perdido para outra pessoa: não há mais o que segurar.
+        reason={draft.done || problem?.reason === 'taken' ? null : 'booking'}
         start={slot.start}
         inside={[routes.pick(service), routes.form, routes.pix, routes.notice]}
         onLeave={() => bookingActions.choose(null)}
