@@ -60,3 +60,6 @@ export type {
   MoveSession,
   SessionAnswers,
 } from './src/meetings';
+
+export { AgendaCancelSchema, AgendaMeetingSchema, AgendaSchema } from './src/agenda';
+export type { Agenda, AgendaCancel, AgendaMeeting } from './src/agenda';

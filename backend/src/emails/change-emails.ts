@@ -114,3 +114,22 @@ export function canceledMentorEmail(
     ]),
   };
 }
+
+/* O mentor cancelou: quem precisa saber é só o aluno. */
+export function canceledByMentorEmail(session: BookedSession, { siteUrl }: Site): Email {
+  const { id, email } = session;
+  const again = { text: 'Escolha outro horário', href: `${siteUrl}/agendar/mentoria` };
+  return {
+    key: `${id}/canceled`,
+    to: email,
+    subject: `Precisei cancelar nosso encontro: ${short(session)}`,
+    ...render([
+      { p: [greeting(session.name)] },
+      { p: ['Tive um imprevisto e precisei cancelar o nosso encontro. Desculpe pelo transtorno.'] },
+      { facts: when(session) },
+      { p: [again, ' quando quiser. Este cancelamento não conta para o intervalo de 15 dias.'] },
+      { p: ['Se você tinha salvo o encontro na sua agenda, apague-o por lá.'] },
+      { p: ['Um abraço,\nVictor'] },
+    ]),
+  };
+}

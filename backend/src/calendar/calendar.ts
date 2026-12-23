@@ -11,6 +11,8 @@ export abstract class Calendar {
   abstract create(event: NewEvent): Promise<{ meetLink: string | null }>;
   /* Falso quando o evento não existe mais na agenda. */
   abstract move(id: string, period: Period): Promise<boolean>;
+  /* Onde está o evento de cada encontro; nulo quando não existe mais na agenda. */
+  abstract locate(meetings: (Period & { id: string })[]): Promise<Map<string, Period | null>>;
   abstract remove(id: string): Promise<void>;
 }
 

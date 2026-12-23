@@ -63,15 +63,8 @@ export class ChangesService {
     const before = await this.load(id);
     if (before.canceledAt) return toMeeting(before);
     this.checkDeadline(before);
-    const { count } = await this.prisma.meeting.updateMany({
-      where: { id, canceledAt: null },
-      data: { canceledAt: new Date(), emailedAt: null },
-    });
-    const row = await this.load(id);
-    // Outro pedido cancelou primeiro e já cuida dos avisos.
-    if (!count) return toMeeting(row);
-
-    const eventUpdated = await this.event.remove(id);
+    const { row, eventUpdated, first } = await this.close(id);
+    if (!first) return toMeeting(row);
     const session = toSession(row);
     const emailedAt = await this.notices.send(
       id,
@@ -81,7 +74,19 @@ export class ChangesService {
     return toMeeting({ ...row, emailedAt });
   }
 
-  private async load(id: string): Promise<MeetingRow> {
+  /* Cancela e apaga o evento. `first` é falso quando outro pedido cancelou antes, e então é
+     ele que cuida dos avisos. */
+  async close(id: string) {
+    const { count } = await this.prisma.meeting.updateMany({
+      where: { id, canceledAt: null },
+      data: { canceledAt: new Date(), emailedAt: null },
+    });
+    const row = await this.load(id);
+    const first = count > 0;
+    return { row, first, eventUpdated: first && (await this.event.remove(id)) };
+  }
+
+  async load(id: string): Promise<MeetingRow> {
     const row = await this.prisma.meeting.findUnique({ where: { id } });
     if (!row) throw new NotFoundException();
     return row;

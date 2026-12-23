@@ -1,6 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
-import { BookRefusalSchema, ChangeRefusalSchema, MeetingSchema, OpeningsSchema } from 'contracts';
+import {
+  AgendaSchema,
+  BookRefusalSchema,
+  ChangeRefusalSchema,
+  MeetingSchema,
+  OpeningsSchema,
+} from 'contracts';
 import * as request from 'supertest';
 import { Calendar, CalendarUnavailable } from '../src/calendar/calendar';
 import {
@@ -12,7 +18,7 @@ import {
 } from '../src/common/brasilia';
 import { Mailer } from '../src/emails/mailer';
 import { PrismaService } from '../src/prisma/prisma.service';
-import { createMentorApp } from './mentor-app';
+import { asMentor, createMentorApp } from './mentor-app';
 
 // Requer Postgres com migrations aplicadas.
 describe('Booking a session (e2e)', () => {
@@ -24,6 +30,7 @@ describe('Booking a session (e2e)', () => {
   const send = jest.fn();
   const move = jest.fn();
   const remove = jest.fn();
+  const locate = jest.fn();
   const meetLink = 'https://meet.google.com/abc-defg-hij';
   const month = addMonths(monthInBrasilia(new Date()), 1);
   const at = (clock: string) => instantInBrasilia(`${month}-10`, clock).toISOString();
@@ -62,7 +69,7 @@ describe('Booking a session (e2e)', () => {
     app = await createMentorApp((builder) =>
       builder
         .overrideProvider(Calendar)
-        .useValue({ busy, create, move, remove })
+        .useValue({ busy, create, move, remove, locate })
         .overrideProvider(Mailer)
         .useValue({ send }),
     );
@@ -92,6 +99,7 @@ describe('Booking a session (e2e)', () => {
     send.mockReset().mockResolvedValue(undefined);
     move.mockReset().mockResolvedValue(true);
     remove.mockReset().mockResolvedValue(undefined);
+    locate.mockReset().mockResolvedValue(new Map());
     await prisma.releasedMonth.create({ data: { month } });
     await prisma.availabilityDay.createMany({
       data: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
@@ -360,6 +368,92 @@ describe('Booking a session (e2e)', () => {
       const id = await booked();
       move.mockResolvedValue(false);
       expect((await patch(id, at('09:30')).expect(200)).body).toMatchObject({ meetLink });
+    });
+  });
+
+  describe("the mentor's agenda", () => {
+    const agenda = async () => {
+      const { body } = await request(app.getHttpServer()).get('/agenda').set(asMentor).expect(200);
+      return AgendaSchema.parse(body);
+    };
+    const cancel = (id: string) =>
+      request(app.getHttpServer()).delete(`/agenda/${id}`).set(asMentor);
+    const save = async (minutes: number) => {
+      const start = new Date(Date.now() + minutes * 60_000);
+      const end = new Date(+start + 1_800_000);
+      const data = { ...session(), start, end, meetLink };
+      return (await prisma.meeting.create({ data })).id;
+    };
+
+    it('is only for the mentor', async () => {
+      const id = await save(60);
+      await request(app.getHttpServer()).get('/agenda').expect(401);
+      await request(app.getHttpServer()).delete(`/agenda/${id}`).expect(401);
+      expect((await get(id)).body.canceled).toBe(false);
+    });
+
+    it('lists what has not ended yet, in order, with the answers', async () => {
+      const later = session({ start: at('09:30'), email: 'b@example.com' });
+      await post(later).expect(201);
+      const current = await save(-10);
+      await save(-60);
+      const { google, meetings } = await agenda();
+      expect(google).toBe('ok');
+      expect(meetings.map(({ id }) => id)).toEqual([current, later.id]);
+      const person = { name: 'Ana Souza', email: 'b@example.com', answers: later.answers };
+      expect(meetings[1]).toMatchObject({ ...person, meetLink, event: null });
+    });
+
+    it('warns about events moved or deleted in Google', async () => {
+      const [kept, moved, missing] = [await save(100), await save(200), await save(300)];
+      const elsewhere = { start: new Date(at('15:00')), end: new Date(at('15:30')) };
+      const { start, end } = await prisma.meeting.findUniqueOrThrow({ where: { id: kept } });
+      locate.mockResolvedValue(
+        new Map([
+          [kept, { start, end }],
+          [moved, elsewhere],
+          [missing, null],
+        ]),
+      );
+      expect((await agenda()).meetings.map(({ event }) => event)).toEqual([
+        null,
+        { problem: 'moved', start: at('15:00') },
+        { problem: 'missing' },
+      ]);
+      // Sem sala, o evento talvez nunca tenha existido: não foi apagado.
+      await prisma.meeting.updateMany({ data: { meetLink: null } });
+      expect((await agenda()).meetings[2].event).toBeNull();
+    });
+
+    it('opens without Google, saying why it was not checked', async () => {
+      await save(60);
+      locate.mockRejectedValue(new CalendarUnavailable('disconnected'));
+      expect(await agenda()).toMatchObject({ google: 'disconnected', meetings: [{ event: null }] });
+    });
+
+    it('cancels at any time, frees the time and tells only the student', async () => {
+      const id = await save(60);
+      expect((await cancel(id).expect(200)).body).toEqual({ emailed: true, eventRemoved: true });
+      expect(remove).toHaveBeenCalledWith(id);
+      expect((await get(id)).body).toMatchObject({ canceled: true, emailed: true });
+      expect((await agenda()).meetings).toEqual([]);
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(send.mock.calls[0][0].text).toContain('precisei cancelar');
+
+      await cancel(id).expect(200);
+      expect(send).toHaveBeenCalledTimes(1);
+    });
+
+    it('says what is left to do by hand when Google or the e-mail fails', async () => {
+      const id = await save(60);
+      remove.mockRejectedValue(new CalendarUnavailable('failed'));
+      send.mockRejectedValue(new Error('Resend: 500'));
+      expect((await cancel(id).expect(200)).body).toEqual({ emailed: false, eventRemoved: false });
+    });
+
+    it('does not cancel what already happened', async () => {
+      await cancel(await save(-60)).expect(409);
+      await cancel(randomUUID()).expect(404);
     });
   });
 

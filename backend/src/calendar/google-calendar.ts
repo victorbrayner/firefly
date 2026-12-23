@@ -6,6 +6,7 @@ import { GoogleAccess } from './google-access';
 
 const MomentSchema = z.object({ dateTime: z.string().optional(), date: z.string().optional() });
 const EventSchema = z.object({
+  id: z.string().optional(),
   status: z.string().optional(),
   transparency: z.string().optional(),
   start: MomentSchema.optional(),
@@ -31,7 +32,8 @@ const ErrorSchema = z.object({
 type GoogleEvent = z.infer<typeof EventSchema>;
 
 // O Google só aceita letras até "v" e números no id.
-const eventPath = (id: string) => `/${id.replaceAll('-', '')}`;
+const eventId = (id: string) => id.replaceAll('-', '');
+const eventPath = (id: string) => `/${eventId(id)}`;
 const period = ({ start, end }: Period) => ({
   start: { dateTime: start.toISOString() },
   end: { dateTime: end.toISOString() },
@@ -49,8 +51,36 @@ export class GoogleCalendar extends Calendar {
     super();
   }
 
-  async busy({ start, end }: Period): Promise<Period[]> {
-    const found: Period[] = [];
+  async busy(when: Period): Promise<Period[]> {
+    return (await this.list(when)).filter(isBusy).flatMap(toPeriod);
+  }
+
+  /* Uma busca encontra quase todos; só quem saiu do período é procurado um a um. */
+  async locate(meetings: (Period & { id: string })[]): Promise<Map<string, Period | null>> {
+    if (!meetings.length) return new Map();
+    const events = await this.list({
+      start: new Date(Math.min(...meetings.map(({ start }) => +start))),
+      end: new Date(Math.max(...meetings.map(({ end }) => +end))),
+    });
+    const listed = new Map(events.map((event) => [event.id, event]));
+    return new Map(
+      await Promise.all(
+        meetings.map(async ({ id }) => {
+          const event = listed.get(eventId(id)) ?? (await this.find(id));
+          const [period] = event && event.status !== 'cancelled' ? toPeriod(event) : [];
+          return [id, period ?? null] as const;
+        }),
+      ),
+    );
+  }
+
+  private async find(id: string): Promise<GoogleEvent | null> {
+    const response = await this.call('GET', eventPath(id));
+    return isGone(response) ? null : this.read(response, EventSchema);
+  }
+
+  private async list({ start, end }: Period): Promise<GoogleEvent[]> {
+    const found: GoogleEvent[] = [];
     let pageToken: string | undefined;
     do {
       const query = new URLSearchParams({
@@ -58,11 +88,12 @@ export class GoogleCalendar extends Calendar {
         timeMax: end.toISOString(),
         singleEvents: 'true',
         maxResults: '2500',
-        fields: 'items(status,transparency,start,end,attendees(self,responseStatus)),nextPageToken',
+        fields:
+          'items(id,status,transparency,start,end,attendees(self,responseStatus)),nextPageToken',
         ...(pageToken && { pageToken }),
       });
       const page = await this.read(await this.call('GET', `?${query}`), PageSchema);
-      found.push(...page.items.filter(isBusy).flatMap(toPeriod));
+      found.push(...page.items);
       pageToken = page.nextPageToken;
     } while (pageToken);
     return found;
@@ -75,7 +106,7 @@ export class GoogleCalendar extends Calendar {
     ...when
   }: NewEvent): Promise<{ meetLink: string | null }> {
     const response = await this.call('POST', '?conferenceDataVersion=1&sendUpdates=none', {
-      id: id.replaceAll('-', ''),
+      id: eventId(id),
       summary: title,
       description,
       ...period(when),

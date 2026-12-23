@@ -5,16 +5,6 @@ test.use({ contextOptions: { reducedMotion: 'reduce' } });
 
 test.beforeEach(({ page }) => signIn(page));
 
-test('marks attendance and undoes it', async ({ page }) => {
-  await page.goto('/mentor');
-  const pending = page.locator('section', { hasText: 'Quem compareceu?' });
-  await expect(page.getByText('2 presenças para marcar')).toBeAttached();
-  await pending.getByRole('button', { name: 'Faltou' }).first().click();
-  await expect(page.getByText('1 presença para marcar')).toBeAttached();
-  await pending.getByRole('button', { name: 'Desfazer' }).click();
-  await expect(page.getByText('2 presenças para marcar')).toBeAttached();
-});
-
 test('keeps the week after reloading, and never saves a wrong range', async ({ page }) => {
   await page.goto('/mentor/horarios');
   const saturday = page.locator('section', { has: page.getByRole('heading', { name: 'Sábado' }) });

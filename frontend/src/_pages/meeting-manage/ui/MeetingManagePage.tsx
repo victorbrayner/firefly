@@ -65,7 +65,6 @@ export function MeetingManagePage({ id }: { id: number }) {
       )}
       <CancelMeetingDialog
         meeting={canceling ? meeting : null}
-        by="student"
         now={now}
         onClose={() => setCanceling(false)}
       />

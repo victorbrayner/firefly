@@ -1,5 +1,6 @@
 import type { BookedSession } from './booked-emails';
 import {
+  canceledByMentorEmail,
   canceledMentorEmail,
   canceledStudentEmail,
   movedMentorEmail,
@@ -57,4 +58,12 @@ it('asks the mentor to fix the event only when Google did not answer', () => {
   expect(canceledMentorEmail(session, mentor).text).not.toContain(warning);
   expect(canceledMentorEmail(session, failed).text).toContain(warning);
   expect(movedMentorEmail(session, session.start, failed).text).toContain(warning);
+});
+
+it('apologizes when the mentor cancels, and invites the student back', () => {
+  const { to, text } = canceledByMentorEmail(session, site);
+  expect(to).toBe('ana@example.com');
+  expect(text).toContain('precisei cancelar');
+  expect(text).toContain('https://firefly.test/agendar/mentoria');
+  expect(text).not.toContain('como você pediu');
 });

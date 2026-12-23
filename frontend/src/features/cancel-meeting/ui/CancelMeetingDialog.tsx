@@ -7,36 +7,30 @@ import { formatDay, formatMoney, formatTime } from '@/shared/lib';
 type Props = {
   // Encontro em questão; nulo mantém o diálogo fechado.
   meeting: Meeting | null;
-  by: 'student' | 'mentor';
   now: number;
   onClose: () => void;
 };
 
-function consequence(meeting: Meeting, by: Props['by'], now: number) {
+function consequence(meeting: Meeting, now: number) {
   if (!meeting.price) return 'O horário volta para a agenda.';
   const price = formatMoney(meeting.price);
-  return refundsOnCancel(meeting, by, now)
+  return refundsOnCancel(meeting, 'student', now)
     ? `O valor de ${price} será devolvido por inteiro via Pix.`
     : `Faltam menos de 24 horas, então o valor de ${price} não será devolvido.`;
 }
 
-export function CancelMeetingDialog({ meeting, by, now, onClose }: Props) {
-  const mentor = by === 'mentor';
+export function CancelMeetingDialog({ meeting, now, onClose }: Props) {
   const cancel = () => {
     if (!meeting) return;
-    scheduleActions.cancel(meeting.id, by);
+    scheduleActions.cancel(meeting.id, 'student');
     onClose();
-    toast(
-      mentor
-        ? `Encontro cancelado. O aviso para ${meeting.name} vai por e-mail.`
-        : 'Encontro cancelado.'
-    );
+    toast('Encontro cancelado.');
   };
   return (
     <Dialog
       open={meeting !== null}
       onClose={onClose}
-      title={`Cancelar ${mentor && meeting ? `o encontro com ${meeting.name}` : 'este encontro'}?`}
+      title="Cancelar este encontro?"
       actions={
         <>
           <Button onClick={onClose}>Manter encontro</Button>
@@ -47,7 +41,7 @@ export function CancelMeetingDialog({ meeting, by, now, onClose }: Props) {
       }
     >
       {meeting &&
-        `${formatDay(meeting.start)}, às ${formatTime(meeting.start)}. ${consequence(meeting, by, now)}`}
+        `${formatDay(meeting.start)}, às ${formatTime(meeting.start)}. ${consequence(meeting, now)}`}
     </Dialog>
   );
 }

@@ -1,10 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Calendar, type NewEvent } from '../calendar/calendar';
+import { Calendar, CalendarUnavailable, type NewEvent, type Period } from '../calendar/calendar';
 import { withPatience } from '../common/patience';
 import { PrismaService } from '../prisma/prisma.service';
 
 // O aluno não espera mais que isto pelo Google.
 const GOOGLE_PATIENCE = 8000;
+// Para só conferir, menos: a agenda abre sem isso.
+const CHECK_PATIENCE = 4000;
 
 /* O evento de cada encontro na agenda do mentor. O encontro vale mesmo sem ele: aqui,
    falha do Google vira nulo ou falso, nunca erro. */
@@ -36,6 +38,18 @@ export class EventService {
   async remove(id: string): Promise<boolean> {
     const work = this.calendar.remove(id).then(() => true);
     return (await this.attempt('apagar', work)) ?? false;
+  }
+
+  /* Onde cada evento está no Google: nulo se não está mais lá, ausente se não deu para ver. */
+  async check(meetings: (Period & { id: string })[]) {
+    try {
+      const work = this.calendar.locate(meetings);
+      return { google: 'ok' as const, periods: await withPatience(work, CHECK_PATIENCE) };
+    } catch (error) {
+      this.logger.warn(`Agenda sem conferir o Google: ${(error as Error).message}`);
+      const google = error instanceof CalendarUnavailable ? error.reason : ('failed' as const);
+      return { google, periods: new Map<string, Period | null>() };
+    }
   }
 
   private async createAndSave(event: NewEvent): Promise<string | null> {

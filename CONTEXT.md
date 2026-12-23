@@ -126,6 +126,9 @@ sem justificar em ADR.
   antigo só é solto quando o novo é confirmado, e o novo segue as mesmas regras de um
   agendamento. Encontro cancelado continua guardado, libera o horário e não conta para
   os 15 dias. Se o Google falhar, a mudança vale assim mesmo e o e-mail do mentor avisa.
+- O mentor cancela a qualquer momento, até o encontro terminar, e só o aluno recebe e-mail.
+  A Agenda do mentor confere, a cada visita, se os eventos continuam no lugar no Google
+  e avisa quando um foi movido ou apagado; sem resposta em 4 segundos, abre assim mesmo.
 - Cada conexão faz até 10 pedidos de agendamento por hora. O banco guarda só um código
   derivado do endereço IP, apagado depois disso.
 - Google para login do mentor, agenda e sala do Meet (ADR 0012). Só eventos

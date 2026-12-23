@@ -47,10 +47,7 @@
 }
 
 .upnextWho {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2) var(--s3);
-  align-items: center;
+  overflow-wrap: anywhere;
 }
 
 .upnextFacts {
@@ -70,6 +67,14 @@
   margin: 0;
   text-align: left;
   overflow-wrap: anywhere;
+}
+
+.warning > div {
+  margin: 0;
+}
+
+.who .warning {
+  margin: var(--s3) 0;
 }
 
 .dayhead {
@@ -99,6 +104,7 @@
 }
 
 .who > strong {
+  overflow-wrap: anywhere;
   display: block;
   margin-bottom: var(--s2);
   font-weight: 600;
@@ -119,13 +125,6 @@
   font-size: 16px;
 }
 
-.state.attended {
-  color: var(--good);
-}
-
-.state.noshow {
-  color: var(--bad);
-}
 @media (max-width: 560px) {
   .upnext {
     grid-template-columns: minmax(0, 1fr);
@@ -138,12 +137,17 @@
     border-left: 0;
   }
 
-  .who [data-ui='tag'] {
-    white-space: normal;
-  }
-
   .item {
     grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  /* Rótulo em cima da resposta: lado a lado, as palavras quebrariam no meio. */
+  .who [data-ui='facts'] > div {
+    display: block;
+  }
+
+  .who [data-ui='facts'] dd {
+    text-align: left;
   }
 
   .item > [data-ui='row'] {

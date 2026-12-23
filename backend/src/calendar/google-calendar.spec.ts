@@ -112,6 +112,22 @@ it('moves an event and tells when it is no longer there', async () => {
   await expect(calendar.move(id, when)).resolves.toBe(false);
 });
 
+it('locates events moved out of the period or deleted, asking only for those', async () => {
+  const [kept, moved, deleted, gone] = ['a', 'b', 'c', 'd'].map((letter) => ({
+    id: id.replace('7f', `${letter}f`),
+    ...when,
+  }));
+  answer({ items: [{ id: kept.id.replaceAll('-', ''), ...timed('2027-01-05') }] });
+  answer({ status: 'confirmed', ...timed('2027-02-01') });
+  answer({ status: 'cancelled', ...timed('2027-01-05') });
+  answer({}, 404);
+  const found = await calendar.locate([kept, moved, deleted, gone]);
+  expect(fetchMock).toHaveBeenCalledTimes(4);
+  expect(found.get(kept.id)?.start).toEqual(when.start);
+  expect(found.get(moved.id)?.start.toISOString()).toBe('2027-02-01T22:00:00.000Z');
+  expect([found.get(deleted.id), found.get(gone.id)]).toEqual([null, null]);
+});
+
 it('removes an event, even one already gone', async () => {
   answer(null, 204);
   await calendar.remove(id);

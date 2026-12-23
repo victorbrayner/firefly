@@ -3,10 +3,8 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Badge, Brand, TextButton, ThemeSwitch } from 'design-system';
-import { useSchedule } from '@/entities/schedule';
+import { Brand, TextButton, ThemeSwitch } from 'design-system';
 import { routes } from '@/shared/config';
-import { plural } from '@/shared/lib';
 import { signOutAction } from './sign-out-action';
 import css from './mentor-layout.module.css';
 
@@ -42,10 +40,6 @@ const NAV: [href: string, label: string, icon: ReactNode][] = [
 
 export function MentorLayout({ children }: { children: ReactNode }) {
   const path = usePathname();
-  const schedule = useSchedule();
-  const toMark =
-    schedule?.meetings.filter(({ status, start }) => status === 'confirmed' && start < schedule.now)
-      .length ?? 0;
   return (
     <div className={css.admin} data-app="" data-density="dense">
       <nav className={css.side} aria-label="Área do mentor">
@@ -66,12 +60,6 @@ export function MentorLayout({ children }: { children: ReactNode }) {
                   {icon}
                 </svg>
                 <span>{label}</span>
-                {href === routes.mentor && toMark > 0 && (
-                  <Badge
-                    count={toMark}
-                    label={`${plural(toMark, 'presença', 'presenças')} para marcar`}
-                  />
-                )}
               </Link>
             </li>
           ))}

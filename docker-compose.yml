@@ -127,6 +127,7 @@ services:
       - BASE_URL=http://localhost:3000
       - HOST_RULES=MAP localhost:3000 frontend:3000,MAP localhost:9000 fake-google:9000
       - API_URL=http://backend:8000
+      - GOOGLE_URL=http://fake-google:9000
     depends_on:
       frontend:
         condition: service_healthy
