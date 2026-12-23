@@ -21,6 +21,7 @@ describe('Openings for students (e2e)', () => {
     return OpeningsSchema.parse(body);
   };
   const clean = async () => {
+    await prisma.meeting.deleteMany();
     await prisma.availabilityDay.deleteMany();
     await prisma.blockedDay.deleteMany();
     await prisma.releasedMonth.deleteMany();
@@ -29,13 +30,17 @@ describe('Openings for students (e2e)', () => {
   beforeAll(async () => {
     app = await createMentorApp((builder) => builder.overrideProvider(Calendar).useValue({ busy }));
     prisma = app.get(PrismaService);
-    const [days, blocks, months] = await Promise.all([
+    const [meetings, days, blocks, months] = await Promise.all([
+      prisma.meeting.findMany(),
       prisma.availabilityDay.findMany(),
       prisma.blockedDay.findMany(),
       prisma.releasedMonth.findMany(),
     ]);
     // Devolve ao banco local o que já estava lá.
     restore = async () => {
+      await prisma.meeting.createMany({
+        data: meetings.map((row) => ({ ...row, answers: row.answers as object })),
+      });
       await prisma.availabilityDay.createMany({
         data: days.map(({ weekday, ranges }) => ({ weekday, ranges: ranges as object[] })),
       });

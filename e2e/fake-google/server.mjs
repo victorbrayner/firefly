@@ -1,5 +1,6 @@
 // Google de mentira para o desenvolvimento e os testes: a tela de escolha de
-// conta, a troca do código (que já leva a escolha) e uma agenda em memória.
+// conta, a troca do código (que já leva a escolha) e uma agenda em memória. Também
+// guarda os e-mails que iriam pelo Resend: /emails?to=<endereço> mostra o último.
 import { createServer } from 'node:http';
 
 const CALENDAR = 'https://www.googleapis.com/auth/calendar.events.owned';
@@ -60,6 +61,19 @@ function calendar(method, id, body) {
   return method === 'DELETE' ? [204, null] : [200, event];
 }
 
+const emails = [];
+/* Devolve [status, tipo, corpo]. */
+function mailbox(method, to, email) {
+  if (method === 'POST') {
+    emails.push(email);
+    return [200, 'application/json', JSON.stringify({ id: String(emails.length) })];
+  }
+  const last = emails.findLast((item) => !to || item.to === to);
+  return last
+    ? [200, 'text/html; charset=utf-8', last.html]
+    : [404, 'text/plain; charset=utf-8', 'Nenhum e-mail.'];
+}
+
 function exchange(form) {
   if (form.get('grant_type') === 'refresh_token') {
     return { access_token: 'fake-access', expires_in: 3600 };
@@ -95,6 +109,10 @@ createServer(async (request, response) => {
     if (url.pathname === '/token' && request.method === 'POST') {
       const body = exchange(new URLSearchParams(text));
       return send(200, 'application/json', JSON.stringify(body));
+    }
+    if (url.pathname === '/emails') {
+      const email = text ? JSON.parse(text) : null;
+      return send(...mailbox(request.method, url.searchParams.get('to'), email));
     }
     const [, id] = /^\/calendars\/primary\/events(?:\/(\w+))?$/.exec(url.pathname) ?? [null];
     if (url.pathname.startsWith('/calendars/primary/events')) {

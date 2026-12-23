@@ -1,4 +1,4 @@
-import { MOTIVATION_MAX, NAME_MAX, StudentEmailSchema } from 'contracts';
+import { MOTIVATION_MAX, NAME_MAX, StudentEmailSchema, StudentNameSchema } from 'contracts';
 import type { Service } from '@/entities/schedule';
 import type { BookingForm } from './draft';
 
@@ -9,6 +9,8 @@ export function validateForm(service: Service, form: BookingForm): FormErrors {
   const errors: FormErrors = {};
   if (!form.name?.trim()) errors.name = 'Escreva o seu nome.';
   else if (form.name.trim().length > NAME_MAX) errors.name = `Use até ${NAME_MAX} letras.`;
+  else if (!StudentNameSchema.safeParse(form.name).success)
+    errors.name = 'Escreva só o seu nome, sem links nem símbolos.';
   if (!StudentEmailSchema.safeParse(form.email ?? '').success)
     errors.email = 'Confira o e-mail. Exemplo: nome@email.com';
   if (service === 'aula') {

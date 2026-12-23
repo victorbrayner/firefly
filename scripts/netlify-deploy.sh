@@ -8,6 +8,7 @@
 # Variáveis: NETLIFY_AUTH_TOKEN, NETLIFY_SITE_ID, SITE_URL (endereço publicado),
 # DATABASE_URL (com pool, usada pela função), DATABASE_URL_DIRECT (migrations) e as
 # do login: MENTOR_EMAIL, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, ENCRYPTION_KEY.
+# RESEND_API_KEY envia os e-mails.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -18,7 +19,7 @@ case "$target" in
   *) echo "uso: $0 preview|prod" >&2; exit 1 ;;
 esac
 : "${NETLIFY_AUTH_TOKEN:?}" "${NETLIFY_SITE_ID:?}" "${SITE_URL:?}" "${DATABASE_URL:?}" "${DATABASE_URL_DIRECT:?}"
-: "${MENTOR_EMAIL:?}" "${GOOGLE_CLIENT_ID:?}" "${GOOGLE_CLIENT_SECRET:?}" "${ENCRYPTION_KEY:?}"
+: "${MENTOR_EMAIL:?}" "${GOOGLE_CLIENT_ID:?}" "${GOOGLE_CLIENT_SECRET:?}" "${ENCRYPTION_KEY:?}" "${RESEND_API_KEY:?}"
 
 # A chave só precisa ser igual nas duas funções da mesma publicação.
 api_key="$(node -p "require('node:crypto').randomBytes(32).toString('hex')")"
@@ -43,7 +44,7 @@ DATABASE_URL="$DATABASE_URL_DIRECT" pnpm db:deploy
 # Next.js desfaz a pasta pública e os arquivos internos do build vão ao ar.
 # O build não recebe os endereços do banco nem os segredos do login.
 env -u DATABASE_URL -u DATABASE_URL_DIRECT -u MENTOR_EMAIL -u GOOGLE_CLIENT_ID \
-  -u GOOGLE_CLIENT_SECRET -u ENCRYPTION_KEY \
+  -u GOOGLE_CLIENT_SECRET -u ENCRYPTION_KEY -u RESEND_API_KEY \
   netlify deploy --filter frontend "${flags[@]}" \
   --env "API_URL=${SITE_URL}/api" \
   --env "SITE_URL=${SITE_URL}" \
@@ -52,6 +53,7 @@ env -u DATABASE_URL -u DATABASE_URL_DIRECT -u MENTOR_EMAIL -u GOOGLE_CLIENT_ID \
   --secret-env "MENTOR_EMAIL=${MENTOR_EMAIL}" \
   --secret-env "GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}" \
   --secret-env "GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET}" \
+  --secret-env "RESEND_API_KEY=${RESEND_API_KEY}" \
   --secret-env "ENCRYPTION_KEY=${ENCRYPTION_KEY}" </dev/null
 
 check() { # caminho, status esperado, opções do curl

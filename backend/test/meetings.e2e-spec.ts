@@ -10,6 +10,7 @@ import {
   instantInBrasilia,
   monthInBrasilia,
 } from '../src/common/brasilia';
+import { Mailer } from '../src/emails/mailer';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { createMentorApp } from './mentor-app';
 
@@ -20,6 +21,7 @@ describe('Booking a session (e2e)', () => {
   let restore: () => Promise<void>;
   const busy = jest.fn();
   const create = jest.fn();
+  const send = jest.fn();
   const meetLink = 'https://meet.google.com/abc-defg-hij';
   const month = addMonths(monthInBrasilia(new Date()), 1);
   const at = (clock: string) => instantInBrasilia(`${month}-10`, clock).toISOString();
@@ -54,7 +56,11 @@ describe('Booking a session (e2e)', () => {
 
   beforeAll(async () => {
     app = await createMentorApp((builder) =>
-      builder.overrideProvider(Calendar).useValue({ busy, create }),
+      builder
+        .overrideProvider(Calendar)
+        .useValue({ busy, create })
+        .overrideProvider(Mailer)
+        .useValue({ send }),
     );
     prisma = app.get(PrismaService);
     const [meetings, days, blocks, months] = await Promise.all([
@@ -79,6 +85,7 @@ describe('Booking a session (e2e)', () => {
     await clean();
     busy.mockReset().mockResolvedValue([]);
     create.mockReset().mockResolvedValue({ meetLink });
+    send.mockReset().mockResolvedValue(undefined);
     await prisma.releasedMonth.create({ data: { month } });
     await prisma.availabilityDay.createMany({
       data: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
@@ -96,7 +103,8 @@ describe('Booking a session (e2e)', () => {
   it('saves the meeting, creates the event and takes the time off the schedule', async () => {
     const body = session();
     const booked = MeetingSchema.parse((await post(body).expect(201)).body);
-    expect(booked).toEqual({ id: body.id, start: at('09:00'), end: at('09:30'), meetLink });
+    const expected = { id: body.id, start: at('09:00'), end: at('09:30'), meetLink, emailed: true };
+    expect(booked).toEqual(expected);
     expect(await prisma.meeting.findUnique({ where: { id: body.id } })).toMatchObject({
       name: 'Ana Souza',
       email: 'ana@example.com',
@@ -199,6 +207,29 @@ describe('Booking a session (e2e)', () => {
     const body = session();
     expect((await post(body).expect(201)).body).toMatchObject({ id: body.id, meetLink: null });
     expect((await get(body.id).expect(200)).body).toMatchObject({ meetLink: null });
+  });
+
+  it('sends the link of the meeting to the student and the answers to the mentor', async () => {
+    const body = session();
+    await post(body).expect(201);
+    const [[toStudent], [toMentor]] = send.mock.calls;
+    expect(send).toHaveBeenCalledTimes(2);
+    expect(toStudent).toMatchObject({ to: 'ana@example.com', attachment: expect.anything() });
+    expect(toStudent.text).toContain(meetLink);
+    expect(toStudent.text).toContain(`https://firefly.test/encontro/${body.id}`);
+    expect(toMentor).toMatchObject({ to: 'api-test@example.com', replyTo: 'ana@example.com' });
+
+    // Repetir o pedido não manda outra vez, e quem é recusado não gera e-mail.
+    await post(body).expect(201);
+    await post(session({ start: at('09:30') })).expect(409);
+    expect(send).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the meeting when the e-mail fails, and says so', async () => {
+    send.mockRejectedValue(new Error('Resend: 429, daily_quota_exceeded'));
+    const body = session();
+    expect((await post(body).expect(201)).body).toMatchObject({ meetLink, emailed: false });
+    expect((await get(body.id).expect(200)).body).toMatchObject({ emailed: false });
   });
 
   it('refuses times that are not open', async () => {

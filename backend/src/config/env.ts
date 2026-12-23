@@ -28,6 +28,10 @@ export const EnvSchema = z.object({
     .string()
     .transform((value) => Buffer.from(value, 'base64'))
     .refine((key) => key.length === 32, 'precisa ter 32 bytes em base64'),
+  // Envio de e-mails (ADR 0017). RESEND_URL só muda no desenvolvimento e nos testes.
+  RESEND_API_KEY: z.string().min(1),
+  RESEND_URL: z.url().default('https://api.resend.com'),
+  EMAIL_FROM: z.string().min(1).default('Firefly <firefly@brayner.dev>'),
   // Chave entre o servidor do frontend e a API. Obrigatória só na função do
   // Netlify, onde a API fica em um endereço público.
   API_KEY: z.preprocess((value) => value || undefined, z.string().min(32).optional()),

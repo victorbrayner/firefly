@@ -131,7 +131,9 @@ sem justificar em ADR.
   link segue depois; sem link até 2 horas antes, o mentor é avisado.
 - Pix pelo Mercado Pago (ADR 0013). Pix pago após a reserva vencer confirma o
   encontro se o horário ainda estiver livre; senão, é devolvido por inteiro.
-- Site em `firefly.brayner.dev`; e-mails do mesmo domínio, com arquivo de agenda.
+- Site em `firefly.brayner.dev`; e-mails de `firefly@brayner.dev`, com arquivo de agenda
+  (ADR 0017). As respostas chegam na caixa do mentor. E-mail que falha não desfaz o
+  encontro, e a página de confirmação avisa.
   Aluno: confirmação, mudança, cancelamento e lembretes de 24 horas e 1 hora antes.
   Mentor: novo encontro, mudança e cancelamento.
 - Dados pessoais do aluno são apagados 12 meses após o último encontro, ou a

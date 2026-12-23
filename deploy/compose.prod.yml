@@ -42,6 +42,8 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:?defina GOOGLE_CLIENT_ID}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:?defina GOOGLE_CLIENT_SECRET}
       ENCRYPTION_KEY: ${ENCRYPTION_KEY:?defina ENCRYPTION_KEY}
+      RESEND_API_KEY: ${RESEND_API_KEY:?defina RESEND_API_KEY}
+      EMAIL_FROM: ${EMAIL_FROM:?defina EMAIL_FROM}
     depends_on:
       migrate:
         condition: service_completed_successfully

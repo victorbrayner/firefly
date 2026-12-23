@@ -9,7 +9,7 @@ export const routes = {
   form: '/agendar/dados',
   pix: '/agendar/pix',
   notice: '/agendar/aviso',
-  meeting: (id: number) => `/encontro/${id}`,
+  meeting: (id: number | string) => `/encontro/${id}`,
   meetingDone: (id: number | string) => `/encontro/${id}/pronto`,
   meetingMove: (id: number) => `/encontro/${id}/horario`,
   meetingEmail: (id: number) => `/encontro/${id}/email`,

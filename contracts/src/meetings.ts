@@ -18,6 +18,15 @@ export const MOTIVATION_MAX = 1000;
 // O aluno é reconhecido pelo e-mail: maiúsculas e espaços em volta não contam.
 export const StudentEmailSchema = z.string().trim().toLowerCase().max(254).pipe(z.email());
 
+// O nome vai em mensagens para o e-mail digitado, que pode ser de outra pessoa: não leva
+// links nem quebras de linha.
+export const StudentNameSchema = z
+  .string()
+  .trim()
+  .min(1)
+  .max(NAME_MAX)
+  .refine((name) => !/[\n\r\t/\\:<>@]/.test(name));
+
 export const SessionAnswersSchema = z.object({
   stage: z.enum(CAREER_STAGES),
   firstTime: z.boolean(),
@@ -30,7 +39,7 @@ export const BookSessionSchema = z.object({
   // este id que dá acesso ao encontro: só quem agendou o conhece.
   id: z.uuidv4(),
   start: z.iso.datetime(),
-  name: z.string().trim().min(1).max(NAME_MAX),
+  name: StudentNameSchema,
   email: StudentEmailSchema,
   answers: SessionAnswersSchema,
 });
@@ -41,6 +50,8 @@ export const MeetingSchema = z.object({
   start: z.iso.datetime(),
   end: z.iso.datetime(),
   meetLink: z.url({ protocol: /^https$/ }).nullable(),
+  // Se a confirmação saiu para o e-mail do aluno.
+  emailed: z.boolean(),
 });
 
 // Por que o encontro não foi marcado. Fala só de quem pediu e nunca traz dados de um

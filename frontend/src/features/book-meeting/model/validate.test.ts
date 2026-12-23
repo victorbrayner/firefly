@@ -32,3 +32,8 @@ it('says when a text is longer than what fits', () => {
     'motivation',
   ]);
 });
+
+it('refuses a link in place of the name', () => {
+  const form = { ...person, name: 'https://example.com', topic: 'x' };
+  expect(validateForm('aula', form)).toHaveProperty('name');
+});

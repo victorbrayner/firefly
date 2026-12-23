@@ -46,6 +46,9 @@ services:
       GOOGLE_AUTH_URL: http://localhost:9000/auth
       GOOGLE_TOKEN_URL: http://fake-google:9000/token
       GOOGLE_CALENDAR_URL: http://fake-google:9000
+      # E-mails guardados pelo mesmo serviço, em http://localhost:9000/emails.
+      RESEND_API_KEY: fake-key
+      RESEND_URL: http://fake-google:9000
       ENCRYPTION_KEY: ZGVzZW52b2x2aW1lbnRvLWxvY2FsLXNlbS1zZWdyZWQ=
     depends_on:
       migrate:
@@ -59,7 +62,7 @@ services:
       retries: 5
       start_period: 10s
 
-  # Faz o papel do Google no login, só no desenvolvimento e nos testes.
+  # Faz o papel do Google e do Resend, só no desenvolvimento e nos testes.
   fake-google:
     image: node:24-alpine
     command: node /srv/server.mjs

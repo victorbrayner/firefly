@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { colorNames, tokens, tokensToCss, type Color } from '../tokens';
+import { colorNames, emailPalette, tokens, tokensToCss, type Color } from '../tokens';
 
 const { color, tone } = tokens;
 
@@ -8,6 +8,11 @@ describe('tokens.css', () => {
   it('is generated from tokens.ts (run `pnpm --filter design-system tokens`)', () => {
     const file = readFileSync(join(__dirname, '../styles/tokens.css'), 'utf8');
     expect(file.replace(/\r\n/g, '\n')).toBe(tokensToCss());
+  });
+
+  it('is also the source of the e-mail colours', () => {
+    const file = readFileSync(join(__dirname, '../../backend/src/emails/palette.ts'), 'utf8');
+    expect(file.replace(/\r\n/g, '\n')).toBe(emailPalette());
   });
 
   it('defines every colour in both themes', () => {

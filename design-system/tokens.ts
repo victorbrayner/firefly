@@ -173,3 +173,17 @@ export function tokensToCss(): string {
     block("[data-theme='dark'] [data-tone='spotlight']", spotlightOnDark as Record<string, string>),
   ].join('\n');
 }
+
+/* Cores dos e-mails, que o backend monta e não aceitam variáveis CSS. */
+export function emailPalette(): string {
+  const { bg, surface, line, fg, soft, light: glow } = light;
+  const colors = { bg, surface, line, fg, soft, light: glow, accentInk: light['accent-ink'] };
+  const lines = Object.entries(colors).map(([name, value]) => `  ${name}: '${value}',`);
+  return [
+    '// Gerado de design-system/tokens.ts por `pnpm --filter design-system tokens`. Não edite.',
+    'export const palette = {',
+    ...lines,
+    '};',
+    '',
+  ].join('\n');
+}

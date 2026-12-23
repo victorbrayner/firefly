@@ -50,7 +50,8 @@ test('books a free session, starting from the home page', async ({ page }) => {
   await expect(page.getByText('Escreva o seu nome.')).toBeVisible();
   await expect(page.getByLabel('Nome')).toBeFocused();
 
-  await fillPerson(page);
+  const email = newEmail();
+  await fillPerson(page, email);
   await answerSession(page);
   await button(page, 'Confirmar mentoria').click();
 
@@ -61,6 +62,13 @@ test('books a free session, starting from the home page', async ({ page }) => {
     'href',
     /^https:\/\/meet\.google\.com\//
   );
+
+  // O e-mail, guardado pelo serviço de mentira, leva de volta ao encontro.
+  await page.goto(`http://localhost:9000/emails?to=${encodeURIComponent(email)}`);
+  await expect(page.getByText('Oi, Maria!')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Entrar na sala do Google Meet' })).toBeVisible();
+  await page.getByRole('link', { name: 'Mude ou cancele' }).click();
+  await expect(page.getByRole('heading', { name: 'Seu encontro' })).toBeVisible();
 });
 
 test('invites the slower of two students to pick again, keeping the answers', async ({

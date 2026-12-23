@@ -9,6 +9,9 @@ const env = loadEnv({
   GOOGLE_CLIENT_ID: 'client',
   GOOGLE_CLIENT_SECRET: 'secret',
   ENCRYPTION_KEY: Buffer.alloc(32).toString('base64'),
+  RESEND_API_KEY: 're_test',
+  RESEND_URL: 'https://resend.test',
+  EMAIL_FROM: 'firefly@example.com',
 });
 const google = new GoogleLogin(env);
 const fetchMock = jest.spyOn(global, 'fetch');

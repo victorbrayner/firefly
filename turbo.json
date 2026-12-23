@@ -15,6 +15,9 @@
     "GOOGLE_TOKEN_URL",
     "GOOGLE_CALENDAR_URL",
     "ENCRYPTION_KEY",
+    "RESEND_API_KEY",
+    "RESEND_URL",
+    "EMAIL_FROM",
     "BASE_URL",
     "HOST_RULES",
     "CI"

@@ -1,7 +1,10 @@
-import { HttpException, Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { HttpException, Inject, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { SESSION_MINUTES, type BookRefusal, type BookSession, type Meeting } from 'contracts';
-import { Calendar } from '../calendar/calendar';
+import { Calendar, type NewEvent } from '../calendar/calendar';
 import { withPatience } from '../common/patience';
+import { ENV, type Env } from '../config/env';
+import { mentorEmail, studentEmail, type BookedSession } from '../emails/booked-emails';
+import { Mailer, type Email } from '../emails/mailer';
 import { OpeningsService } from '../openings/openings.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AttemptsService } from './attempts.service';
@@ -11,7 +14,7 @@ import { refuseFree } from './free-rules';
 // O aluno não espera mais que isto pela sala do Meet.
 const GOOGLE_PATIENCE = 8000;
 
-type Row = { id: string; start: Date; end: Date; meetLink?: string | null };
+type Row = { id: string; start: Date; end: Date; meetLink: string | null; emailedAt: Date | null };
 
 @Injectable()
 export class MeetingsService {
@@ -22,6 +25,8 @@ export class MeetingsService {
     private readonly openings: OpeningsService,
     private readonly calendar: Calendar,
     private readonly attempts: AttemptsService,
+    private readonly mailer: Mailer,
+    @Inject(ENV) private readonly env: Env,
   ) {}
 
   async book(session: BookSession, ip?: string): Promise<Meeting> {
@@ -37,14 +42,19 @@ export class MeetingsService {
     if (!starts.includes(start.toISOString())) return this.settle(session);
 
     const end = new Date(+start + SESSION_MINUTES * 60_000);
-    const data = { id, start, end, name, email, answers };
+    const createdAt = new Date();
+    const data = { id, start, end, name, email, answers, createdAt };
     const refusal = await this.save(data);
     if (refusal?.reason === 'taken') return this.settle(session);
     if (refusal) throw refused(refusal);
-    return toMeeting({ ...data, meetLink: await this.createEvent(session, { start, end }) });
+
+    const { title, description } = eventText(session);
+    const meetLink = await this.createEvent({ id, start, end, title, description });
+    const emailedAt = await this.sendEmails({ ...data, title, meetLink });
+    return toMeeting({ ...data, meetLink, emailedAt });
   }
 
-  private save(data: Row & Pick<BookSession, 'name' | 'email' | 'answers'>) {
+  private save(data: Omit<BookedSession, 'title' | 'meetLink'>) {
     const { email, start } = data;
     return this.prisma.$transaction(async (tx): Promise<BookRefusal | null> => {
       // Dois pedidos do mesmo e-mail esperam um pelo outro: o segundo já vê o primeiro.
@@ -80,16 +90,12 @@ export class MeetingsService {
   }
 
   // O encontro já vale. Sem o Google, ele só fica sem o link por enquanto.
-  private async createEvent(
-    { id, ...details }: BookSession,
-    when: { start: Date; end: Date },
-  ): Promise<string | null> {
-    const work = this.calendar
-      .create({ id, ...when, ...eventText(details) })
-      .then(async ({ meetLink }) => {
-        await this.prisma.meeting.updateMany({ where: { id }, data: { meetLink } });
-        return meetLink;
-      });
+  private async createEvent(event: NewEvent): Promise<string | null> {
+    const { id } = event;
+    const work = this.calendar.create(event).then(async ({ meetLink }) => {
+      await this.prisma.meeting.updateMany({ where: { id }, data: { meetLink } });
+      return meetLink;
+    });
     try {
       return await withPatience(work, GOOGLE_PATIENCE);
     } catch (error) {
@@ -97,14 +103,37 @@ export class MeetingsService {
       return null;
     }
   }
+
+  /* Quando a confirmação saiu para o aluno. Um e-mail que falha não desfaz o encontro. */
+  private async sendEmails(session: BookedSession): Promise<Date | null> {
+    const [toStudent] = await Promise.all([
+      this.send(studentEmail(session, this.env.SITE_URL)),
+      this.send(mentorEmail(session, this.env.MENTOR_EMAIL)),
+    ]);
+    if (!toStudent) return null;
+    const emailedAt = new Date();
+    await this.prisma.meeting.updateMany({ where: { id: session.id }, data: { emailedAt } });
+    return emailedAt;
+  }
+
+  private async send(email: Email): Promise<boolean> {
+    try {
+      await this.mailer.send(email);
+      return true;
+    } catch (error) {
+      this.logger.warn(`E-mail não enviado: ${(error as Error).message}`);
+      return false;
+    }
+  }
 }
 
 const refused = (refusal: BookRefusal) =>
   new HttpException(refusal, refusal.reason === 'tooManyAttempts' ? 429 : 409);
 
-const toMeeting = ({ id, start, end, meetLink }: Row): Meeting => ({
+const toMeeting = ({ id, start, end, meetLink, emailedAt }: Row): Meeting => ({
   id,
   start: start.toISOString(),
   end: end.toISOString(),
-  meetLink: meetLink ?? null,
+  meetLink,
+  emailed: emailedAt !== null,
 });

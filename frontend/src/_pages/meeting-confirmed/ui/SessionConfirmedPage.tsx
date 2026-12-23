@@ -1,19 +1,19 @@
-import { redirect, unstable_rethrow } from 'next/navigation';
-import { MeetingSchema, type Meeting } from 'contracts';
-import { ArtPanel, Button, CheckMark, Subtitle } from 'design-system';
-import { MeetingFacts } from '@/entities/schedule';
+import Link from 'next/link';
+import { Button, CheckMark, Hint, Row, Subtitle } from 'design-system';
+import { findMeeting, MeetingFailed, SessionFacts } from '@/entities/student-meeting';
 import { BookingSteps } from '@/features/book-meeting';
-import { ApiError, request } from '@/shared/api';
 import { routes } from '@/shared/config';
-import { calendar } from '@/shared/lib';
 import { GardenHero, PageTitle, StudentShell } from '@/shared/ui';
 
 /* Mentoria marcada. O endereço é secreto: só quem agendou o conhece. */
 export async function SessionConfirmedPage({ id }: { id: string }) {
   const meeting = await findMeeting(id);
-  if (!meeting) return <LoadFailed id={id} />;
-  const start = Date.parse(meeting.start);
-  const minutes = (Date.parse(meeting.end) - start) / calendar.MINUTE;
+  if (!meeting)
+    return (
+      <StudentShell narrow help>
+        <MeetingFailed href={routes.meetingDone(id)} />
+      </StudentShell>
+    );
   return (
     <StudentShell narrow garden="joined" help>
       <BookingSteps current="Pronto" paid={false} />
@@ -23,50 +23,30 @@ export async function SessionConfirmedPage({ id }: { id: string }) {
           <>
             <CheckMark arrival={id} />
             <PageTitle>Está marcado</PageTitle>
-            <Subtitle>Guarde o endereço desta página: é por ela que você entra na sala.</Subtitle>
+            {meeting.emailed ? (
+              <>
+                <Subtitle>Enviamos os detalhes para o seu e-mail.</Subtitle>
+                <Hint>Não encontrou? Confira também a caixa de spam.</Hint>
+              </>
+            ) : (
+              <Subtitle>
+                Não conseguimos enviar o e-mail. Guarde o endereço desta página: é por ela que você
+                entra na sala.
+              </Subtitle>
+            )}
           </>
         }
         panel={
-          <MeetingFacts
-            meeting={{ kind: 'free', price: 0, start, minutes }}
-            where={<Room link={meeting.meetLink} />}
-          />
+          <>
+            <SessionFacts meeting={meeting} />
+            <Row>
+              <Button as={Link} href={routes.meeting(id)}>
+                Mudar ou cancelar
+              </Button>
+            </Row>
+          </>
         }
       />
     </StudentShell>
   );
 }
-
-const Room = ({ link }: { link: string | null }) =>
-  link ? (
-    <a href={link} target="_blank" rel="noopener noreferrer">
-      Entrar na sala do Google Meet
-    </a>
-  ) : (
-    'Google Meet. O link ainda não ficou pronto e vai aparecer aqui.'
-  );
-
-/* Nulo quando a API não responde. Um encontro que não existe leva ao início. */
-async function findMeeting(id: string): Promise<Meeting | null> {
-  try {
-    return await request(`/meetings/${encodeURIComponent(id)}`, MeetingSchema);
-  } catch (error) {
-    unstable_rethrow(error);
-    if (error instanceof ApiError && error.status < 500) redirect(routes.home);
-    console.error('O encontro não carregou.', error);
-    return null;
-  }
-}
-
-const LoadFailed = ({ id }: { id: string }) => (
-  <StudentShell narrow help>
-    <ArtPanel art="tangle">
-      <PageTitle>Não foi possível carregar o encontro</PageTitle>
-      <p>Ele continua marcado. Espere alguns segundos e tente de novo.</p>
-      {/* Recarrega a página inteira, para buscar de novo. */}
-      <Button as="a" variant="primary" href={routes.meetingDone(id)}>
-        Tentar de novo
-      </Button>
-    </ArtPanel>
-  </StudentShell>
-);

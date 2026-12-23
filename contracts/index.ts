@@ -47,5 +47,6 @@ export {
   SessionAnswersSchema,
   SOURCES,
   StudentEmailSchema,
+  StudentNameSchema,
 } from './src/meetings';
 export type { BookRefusal, BookSession, Meeting, SessionAnswers } from './src/meetings';

@@ -4,5 +4,8 @@ Object.assign(process.env, {
   MENTOR_EMAIL: 'api-test@example.com',
   GOOGLE_CLIENT_ID: 'test-client',
   GOOGLE_CLIENT_SECRET: 'test-secret',
+  RESEND_API_KEY: 're_test',
+  // Ninguém atende aqui: nenhum teste manda e-mail de verdade.
+  RESEND_URL: 'http://127.0.0.1:1',
   ENCRYPTION_KEY: Buffer.alloc(32, 'k').toString('base64'),
 });

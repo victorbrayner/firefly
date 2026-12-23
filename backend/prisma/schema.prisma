@@ -66,6 +66,8 @@ model Meeting {
   answers    Json
   // Nulo enquanto o Google não cria a sala.
   meetLink   String?     @map("meet_link")
+  // Quando a confirmação saiu para o aluno; nulo se o envio falhou.
+  emailedAt  DateTime?   @map("emailed_at") @db.Timestamptz(3)
   // Marcada pelo mentor depois do encontro; nula até lá.
   attendance Attendance?
   createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)

@@ -7,6 +7,7 @@ describe('loadEnv', () => {
     GOOGLE_CLIENT_ID: 'client',
     GOOGLE_CLIENT_SECRET: 'secret',
     ENCRYPTION_KEY: Buffer.alloc(32).toString('base64'),
+    RESEND_API_KEY: 're_key',
   };
 
   it('applies defaults for optional variables', () => {
@@ -23,6 +24,9 @@ describe('loadEnv', () => {
       GOOGLE_TOKEN_URL: 'https://oauth2.googleapis.com/token',
       GOOGLE_CALENDAR_URL: 'https://www.googleapis.com/calendar/v3',
       ENCRYPTION_KEY: Buffer.alloc(32),
+      RESEND_API_KEY: 're_key',
+      RESEND_URL: 'https://api.resend.com',
+      EMAIL_FROM: 'Firefly <firefly@brayner.dev>',
     });
   });
 
