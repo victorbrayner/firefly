@@ -114,6 +114,10 @@ sem justificar em ADR.
   último mês liberado. Os horários são calculados a cada visita
   (`backend/src/openings/`), e a API não diz por que um deles falta. Se o Google não
   responder em 4 segundos, vale o que o Firefly já sabe.
+- Mentoria marcada fica na tabela `meetings`, e o próprio banco recusa encontros que
+  se cruzam. O pedido leva um id sorteado no navegador: repetir o envio não marca duas
+  vezes, e quem tem o id abre a página do encontro, onde está o link da sala. A API
+  pública nunca devolve nome, e-mail ou respostas.
 - Google para login do mentor, agenda e sala do Meet (ADR 0012). Só eventos
   "Ocupado" da agenda principal, inclusive de dia inteiro, tiram horários. O
   Firefly é a fonte de verdade: mudar o evento no Google não muda o encontro, só

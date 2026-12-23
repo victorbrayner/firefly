@@ -23,3 +23,12 @@ it('accepts a complete form', () => {
 it.each(['ana', 'ana@', 'ana@example', 'a b@example.com'])('refuses the e-mail "%s"', (email) => {
   expect(validateForm('aula', { ...person, email, topic: 'x' })).toHaveProperty('email');
 });
+
+it('says when a text is longer than what fits', () => {
+  const long = { ...person, name: 'a'.repeat(121), motivation: 'b'.repeat(1001) };
+  const answers = { stage: 'Júnior', firstTime: 'Sim', source: 'YouTube' };
+  expect(Object.keys(validateForm('mentoria', { ...long, ...answers }))).toEqual([
+    'name',
+    'motivation',
+  ]);
+});

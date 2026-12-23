@@ -27,6 +27,8 @@ type Draft = {
   service: Service;
   hours: number;
   slot: Choice | null;
+  // Id do pedido para este horário: repetir o envio não marca duas vezes.
+  sessionId: string | null;
   filter: KindFilter;
   // Mostra horários grátis só a partir desta data.
   freeFrom: number;
@@ -41,6 +43,7 @@ const empty: Draft = {
   service: 'mentoria',
   hours: 1,
   slot: null,
+  sessionId: null,
   filter: 'all',
   freeFrom: 0,
   form: {},
@@ -91,9 +94,9 @@ export const bookingActions = {
   },
   quick: (service: Service, slot: Choice) => {
     bookingActions.start(service);
-    set({ slot, hours: 1 });
+    set({ slot, sessionId: null, hours: 1 });
   },
-  choose: (slot: Choice | null) => set({ slot }),
+  choose: (slot: Choice | null) => set({ slot, sessionId: null }),
   setHours: (hours: number) => set({ hours, slot: null }),
   setFilter: (filter: KindFilter) =>
     set({
@@ -103,6 +106,15 @@ export const bookingActions = {
   write: (field: keyof BookingForm, value: string) =>
     set({ form: { ...draft.form, [field]: value } }),
 
+  /* Mentoria: quem confirma é a API. */
+  sessionId(): string {
+    const id = draft.sessionId ?? crypto.randomUUID();
+    set({ sessionId: id });
+    return id;
+  },
+  finish: () => set({ done: true }),
+
+  /* Aula: ainda de demonstração. */
   submit(): SubmitResult | null {
     const { form, service, slot } = draft;
     if (!slot) return null;

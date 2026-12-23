@@ -10,7 +10,7 @@ export const routes = {
   pix: '/agendar/pix',
   notice: '/agendar/aviso',
   meeting: (id: number) => `/encontro/${id}`,
-  meetingDone: (id: number) => `/encontro/${id}/pronto`,
+  meetingDone: (id: number | string) => `/encontro/${id}/pronto`,
   meetingMove: (id: number) => `/encontro/${id}/horario`,
   meetingEmail: (id: number) => `/encontro/${id}/email`,
   mentor: '/mentor',

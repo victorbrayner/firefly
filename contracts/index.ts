@@ -34,3 +34,15 @@ export type { Release } from './src/releases';
 
 export { MIN_ADVANCE_HOURS, OpeningsSchema, SESSION_MINUTES } from './src/openings';
 export type { Openings } from './src/openings';
+
+export {
+  BookSessionSchema,
+  CAREER_STAGES,
+  MeetingSchema,
+  MOTIVATION_MAX,
+  NAME_MAX,
+  SessionAnswersSchema,
+  SOURCES,
+  StudentEmailSchema,
+} from './src/meetings';
+export type { BookSession, Meeting, SessionAnswers } from './src/meetings';

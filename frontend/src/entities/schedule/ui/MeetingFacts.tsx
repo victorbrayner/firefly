@@ -1,8 +1,13 @@
+import type { ReactNode } from 'react';
 import { Facts } from 'design-system';
 import { calendar, formatDay, formatMoney, formatTime } from '@/shared/lib';
 import { KIND_NAMES, type Meeting } from '../model/meeting';
 
-type Props = { meeting: Meeting; where?: string; struck?: boolean };
+type Props = {
+  meeting: Pick<Meeting, 'kind' | 'start' | 'minutes' | 'price'>;
+  where?: ReactNode;
+  struck?: boolean;
+};
 
 export function MeetingFacts({
   meeting: { kind, start, minutes, price },

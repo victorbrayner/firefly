@@ -1,3 +1,4 @@
+import { MOTIVATION_MAX, NAME_MAX, StudentEmailSchema } from 'contracts';
 import type { Service } from '@/entities/schedule';
 import type { BookingForm } from './draft';
 
@@ -7,7 +8,8 @@ export type FormErrors = Partial<Record<keyof BookingForm, string>>;
 export function validateForm(service: Service, form: BookingForm): FormErrors {
   const errors: FormErrors = {};
   if (!form.name?.trim()) errors.name = 'Escreva o seu nome.';
-  if (!/^\S+@\S+\.\S+$/.test((form.email ?? '').trim()))
+  else if (form.name.trim().length > NAME_MAX) errors.name = `Use até ${NAME_MAX} letras.`;
+  if (!StudentEmailSchema.safeParse(form.email ?? '').success)
     errors.email = 'Confira o e-mail. Exemplo: nome@email.com';
   if (service === 'aula') {
     if (!form.topic?.trim()) errors.topic = 'Conte o que você quer aprender.';
@@ -16,5 +18,7 @@ export function validateForm(service: Service, form: BookingForm): FormErrors {
   if (!form.stage) errors.stage = 'Escolha uma opção.';
   if (!form.firstTime) errors.firstTime = 'Escolha sim ou não.';
   if (!form.source) errors.source = 'Escolha uma opção.';
+  if ((form.motivation ?? '').trim().length > MOTIVATION_MAX)
+    errors.motivation = `Resuma um pouco: cabem até ${MOTIVATION_MAX} letras.`;
   return errors;
 }

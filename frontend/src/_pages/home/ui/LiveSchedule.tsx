@@ -93,6 +93,8 @@ export function NextSlots() {
     ({ start }) => start < schedule.now + 7 * calendar.DAY
   ).length;
   const book = (service: Service, slot: Slot) => {
+    // Estes horários ainda são de demonstração: a mentoria é escolhida entre os reais.
+    if (service === 'mentoria') return router.push(routes.pick(service));
     bookingActions.quick(service, slot);
     router.push(routes.form);
   };

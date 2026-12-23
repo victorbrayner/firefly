@@ -1,11 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, useTransition, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { CAREER_STAGES, SOURCES } from 'contracts';
 import {
   Button,
   Hint,
+  Note,
   RadioField,
   SelectField,
   TextAreaField,
@@ -28,9 +30,8 @@ import {
 import { routes } from '@/shared/config';
 import { useRedirect } from '@/shared/lib';
 import { PageTitle, StudentShell } from '@/shared/ui';
-
-const STAGES = ['Estudante', 'Em transição', 'Júnior', 'Pleno ou mais'];
-const SOURCES = ['LinkedIn', 'Instagram', 'YouTube', 'Indicação de alguém', 'Outro'];
+import { bookSessionAction, type BookResult } from '../api/book-session-action';
+import { sessionOf } from '../model/session';
 
 export function BookingFormPage() {
   const router = useRouter();
@@ -38,6 +39,8 @@ export function BookingFormPage() {
   const draft = useDraft();
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<FormErrors>({});
+  const [result, setResult] = useState<BookResult | null>(null);
+  const [sending, startSending] = useTransition();
   const [ready] = useState(Boolean(draft.slot) && !draft.done);
   useRedirect(!ready, routes.home);
   // Voltou do Pix: a reserva é solta, e os dados continuam.
@@ -46,8 +49,21 @@ export function BookingFormPage() {
   const { service, slot, form } = draft;
   if (!schedule || !ready || !slot) return <StudentShell>{null}</StudentShell>;
 
+  const bookSession = () => {
+    const session = sessionOf(bookingActions.sessionId(), slot.start, form);
+    setResult(null);
+    startSending(async () => {
+      // Sem internet, nem chega ao servidor.
+      const answer = await bookSessionAction(session).catch(() => 'failed' as const);
+      setResult(answer);
+      if (answer !== 'booked') return;
+      bookingActions.finish();
+      router.replace(routes.meetingDone(session.id));
+    });
+  };
   const submit = (event: FormEvent) => {
     event.preventDefault();
+    if (sending || result === 'booked') return;
     const found = validateForm(service, form);
     setErrors(found);
     const [first] = Object.keys(found);
@@ -59,10 +75,10 @@ export function BookingFormPage() {
       )?.focus();
       return;
     }
-    const result = bookingActions.submit();
-    if (result?.next === 'done') router.replace(routes.meetingDone(result.meetingId));
-    if (result?.next === 'pix') router.push(routes.pix);
-    if (result?.next === 'refused') router.push(routes.notice);
+    if (service === 'mentoria') return bookSession();
+    const next = bookingActions.submit()?.next;
+    if (next === 'pix') router.push(routes.pix);
+    if (next === 'refused') router.push(routes.notice);
   };
   const field = (name: keyof BookingForm) => ({
     name,
@@ -104,7 +120,7 @@ export function BookingFormPage() {
             <>
               <RadioField
                 label="Em que momento da carreira você está?"
-                options={STAGES}
+                options={CAREER_STAGES}
                 {...radio('stage')}
               />
               <RadioField
@@ -129,9 +145,33 @@ export function BookingFormPage() {
               />
             </>
           )}
-          <Button type="submit" variant="primary" wide>
-            {slot.kind === 'free' ? 'Confirmar mentoria' : 'Ir para o Pix'}
-          </Button>
+          <div role="alert">
+            {result === 'taken' && (
+              <Note>
+                <strong>Esse horário acabou de ser ocupado.</strong> O que você escreveu continua
+                aqui. Escolha outro horário para confirmar.
+              </Note>
+            )}
+            {result === 'failed' && (
+              <Note>
+                <strong>Não foi possível confirmar agora.</strong> O que você escreveu continua
+                aqui. Espere alguns segundos e tente de novo.
+              </Note>
+            )}
+          </div>
+          {result === 'taken' ? (
+            <Button as={Link} variant="primary" wide href={routes.pick(service)}>
+              Escolher outro horário
+            </Button>
+          ) : (
+            <Button type="submit" variant="primary" wide aria-disabled={sending}>
+              {sending
+                ? 'Confirmando…'
+                : service === 'aula'
+                  ? 'Ir para o Pix'
+                  : 'Confirmar mentoria'}
+            </Button>
+          )}
         </form>
         <BookingSummary
           kind={slot.kind}

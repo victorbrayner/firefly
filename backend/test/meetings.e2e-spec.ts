@@ -1,0 +1,150 @@
+import { randomUUID } from 'node:crypto';
+import type { INestApplication } from '@nestjs/common';
+import { MeetingSchema, OpeningsSchema } from 'contracts';
+import * as request from 'supertest';
+import { Calendar, CalendarUnavailable } from '../src/calendar/calendar';
+import { addMonths, instantInBrasilia, monthInBrasilia } from '../src/common/brasilia';
+import { PrismaService } from '../src/prisma/prisma.service';
+import { createMentorApp } from './mentor-app';
+
+// Requer Postgres com migrations aplicadas.
+describe('Booking a session (e2e)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+  let restore: () => Promise<void>;
+  const busy = jest.fn();
+  const create = jest.fn();
+  const meetLink = 'https://meet.google.com/abc-defg-hij';
+  const month = addMonths(monthInBrasilia(new Date()), 1);
+  const at = (clock: string) => instantInBrasilia(`${month}-10`, clock).toISOString();
+
+  const session = (change: object = {}) => ({
+    id: randomUUID() as string,
+    start: at('09:00'),
+    name: ' Ana Souza ',
+    email: 'Ana@Example.com',
+    answers: { stage: 'Júnior', firstTime: true, source: 'LinkedIn' },
+    ...change,
+  });
+  const post = (body: object) => request(app.getHttpServer()).post('/meetings').send(body);
+  const get = (id: string) => request(app.getHttpServer()).get(`/meetings/${id}`);
+  const clean = async () => {
+    await prisma.meeting.deleteMany();
+    await prisma.availabilityDay.deleteMany();
+    await prisma.blockedDay.deleteMany();
+    await prisma.releasedMonth.deleteMany();
+  };
+
+  beforeAll(async () => {
+    app = await createMentorApp((builder) =>
+      builder.overrideProvider(Calendar).useValue({ busy, create }),
+    );
+    prisma = app.get(PrismaService);
+    const [meetings, days, blocks, months] = await Promise.all([
+      prisma.meeting.findMany(),
+      prisma.availabilityDay.findMany(),
+      prisma.blockedDay.findMany(),
+      prisma.releasedMonth.findMany(),
+    ]);
+    // Devolve ao banco local o que já estava lá.
+    restore = async () => {
+      await prisma.meeting.createMany({
+        data: meetings.map((row) => ({ ...row, answers: row.answers as object })),
+      });
+      await prisma.availabilityDay.createMany({
+        data: days.map(({ weekday, ranges }) => ({ weekday, ranges: ranges as object[] })),
+      });
+      await prisma.blockedDay.createMany({ data: blocks });
+      await prisma.releasedMonth.createMany({ data: months });
+    };
+  });
+  beforeEach(async () => {
+    await clean();
+    busy.mockReset().mockResolvedValue([]);
+    create.mockReset().mockResolvedValue({ meetLink });
+    await prisma.releasedMonth.create({ data: { month } });
+    await prisma.availabilityDay.createMany({
+      data: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
+        weekday,
+        ranges: [{ start: '09:00', end: '10:00' }],
+      })),
+    });
+  });
+  afterAll(async () => {
+    await clean();
+    await restore();
+    await app.close();
+  });
+
+  it('saves the meeting, creates the event and takes the time off the schedule', async () => {
+    const body = session();
+    const booked = MeetingSchema.parse((await post(body).expect(201)).body);
+    expect(booked).toEqual({ id: body.id, start: at('09:00'), end: at('09:30'), meetLink });
+    expect(await prisma.meeting.findUnique({ where: { id: body.id } })).toMatchObject({
+      name: 'Ana Souza',
+      email: 'ana@example.com',
+      answers: body.answers,
+      meetLink,
+    });
+    expect(create).toHaveBeenCalledWith(
+      expect.objectContaining({ id: body.id, title: 'Mentoria com Ana Souza' }),
+    );
+    // Só o que a página do aluno mostra: nem nome, nem e-mail, nem respostas.
+    expect((await get(body.id).expect(200)).body).toEqual(booked);
+
+    const openings = await request(app.getHttpServer()).get('/openings').expect(200);
+    const { starts } = OpeningsSchema.parse(openings.body);
+    expect(starts).not.toContain(at('09:00'));
+    expect(starts).toContain(at('09:30'));
+  });
+
+  it('accepts only one of several simultaneous requests for the same time', async () => {
+    const answers = await Promise.all([1, 2, 3, 4, 5].map(() => post(session())));
+    expect(answers.map(({ status }) => status).sort()).toEqual([201, 409, 409, 409, 409]);
+    expect(await prisma.meeting.count()).toBe(1);
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it('refuses, in the database itself, meetings that overlap', async () => {
+    await post(session()).expect(201);
+    const row = { name: 'B', email: 'b@example.com', answers: {} };
+    const save = (start: string, end: string) =>
+      prisma.meeting.create({ data: { ...row, id: randomUUID(), start: at(start), end: at(end) } });
+    await expect(save('09:15', '09:45')).rejects.toThrow();
+    await expect(save('09:30', '10:00')).resolves.toBeDefined();
+  });
+
+  it('answers a repeated request with the same meeting', async () => {
+    const body = session();
+    const first = await post(body).expect(201);
+    expect((await post(body).expect(201)).body).toEqual(first.body);
+    // O id sozinho não basta para confundir uma pessoa com outra.
+    await post({ ...body, email: 'bruno@example.com' }).expect(409);
+    expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it('confirms even when Google fails, leaving the link for later', async () => {
+    create.mockRejectedValue(new CalendarUnavailable('failed'));
+    const body = session();
+    expect((await post(body).expect(201)).body).toMatchObject({ id: body.id, meetLink: null });
+    expect((await get(body.id).expect(200)).body).toMatchObject({ meetLink: null });
+  });
+
+  it('refuses times that are not open', async () => {
+    await post(session({ start: at('15:00') })).expect(409);
+    await post(session({ start: at('09:10') })).expect(409);
+    busy.mockResolvedValue([{ start: new Date(at('09:00')), end: new Date(at('09:30')) }]);
+    await post(session()).expect(409);
+    expect(await prisma.meeting.count()).toBe(0);
+  });
+
+  it('refuses incomplete data, saying where', async () => {
+    const { body } = await post(session({ name: ' ', email: 'ana' })).expect(400);
+    expect(body.issues.map(({ path }: { path: string[] }) => path[0])).toEqual(['name', 'email']);
+  });
+
+  it('does not find a meeting that does not exist', async () => {
+    await get(randomUUID()).expect(404);
+    await get('1').expect(400);
+  });
+});

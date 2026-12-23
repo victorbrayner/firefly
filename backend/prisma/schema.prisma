@@ -52,3 +52,22 @@ model ReleasedMonth {
 
   @@map("released_months")
 }
+
+// Encontros marcados. O id é secreto: abre a página do encontro para o aluno. A
+// migration impede no banco que dois encontros se cruzem (meetings_no_overlap),
+// regra que o Prisma não sabe descrever.
+model Meeting {
+  id        String   @id @db.Uuid
+  start     DateTime @map("starts_at") @db.Timestamptz(3)
+  end       DateTime @map("ends_at") @db.Timestamptz(3)
+  name      String
+  email     String
+  // Respostas do formulário, no formato do contrato.
+  answers   Json
+  // Nulo enquanto o Google não cria a sala.
+  meetLink  String?  @map("meet_link")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([email])
+  @@map("meetings")
+}
