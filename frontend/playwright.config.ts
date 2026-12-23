@@ -1,5 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
+// Tira uma permissão da conta do mentor, que é a mesma em todos os testes: roda depois deles.
+const ALONE = '**/backups.spec.ts';
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -18,6 +21,13 @@ export default defineConfig({
   projects: [
     {
       name: 'chromium',
+      testIgnore: ALONE,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'alone',
+      testMatch: ALONE,
+      dependencies: ['chromium'],
       use: { ...devices['Desktop Chrome'] },
     },
   ],
