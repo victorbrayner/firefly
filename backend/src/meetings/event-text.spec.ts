@@ -5,7 +5,7 @@ const person = { name: 'Ana', email: 'ana@example.com' };
 
 it('gives the mentor what the student wrote', () => {
   expect(eventText({ ...person, answers })).toEqual({
-    title: 'Mentoria com Ana',
+    title: 'Carreira em TI: Ana e Victor Brayner',
     description:
       'E-mail: ana@example.com\nMomento: Júnior\nPrimeira vez: Sim\nComo ficou sabendo: YouTube',
   });

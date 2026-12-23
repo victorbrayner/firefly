@@ -87,7 +87,7 @@ describe('Booking a session (e2e)', () => {
       meetLink,
     });
     expect(create).toHaveBeenCalledWith(
-      expect.objectContaining({ id: body.id, title: 'Mentoria com Ana Souza' }),
+      expect.objectContaining({ id: body.id, title: 'Carreira em TI: Ana Souza e Victor Brayner' }),
     );
     // Só o que a página do aluno mostra: nem nome, nem e-mail, nem respostas.
     expect((await get(body.id).expect(200)).body).toEqual(booked);

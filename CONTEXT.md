@@ -141,6 +141,8 @@ sem justificar em ADR.
   Google do mentor conta como compromisso.
 - Na etapa 1 o site só agenda mentoria grátis; aula aparece como "combine por
   e-mail" e premium não aparece.
+- O evento da mentoria se chama "Carreira em TI: {aluno} e Victor Brayner", o mesmo nome
+  na agenda do mentor e no arquivo de agenda do aluno.
 - O aluno não é convidado no evento do Google: recebe o link por e-mail e o mentor
   o deixa entrar na sala.
 - Repositório público: segredos, dados de alunos, plano de entregas e
