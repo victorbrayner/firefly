@@ -14,22 +14,27 @@ test('shows a booked session, warns when its event is deleted, and cancels it', 
   page,
   request,
 }) => {
+  const { starts } = await (await request.get(`${apiUrl}/openings`)).json();
+  const book = async (id: string, name: string, email: string, start: string) => {
+    const answers = {
+      stage: 'Júnior',
+      firstTime: true,
+      source: 'YouTube',
+      motivation: 'Virar dev',
+    };
+    const headers = { 'x-student-ip': id };
+    const data = { id, name, email, start, answers };
+    const booked = await request.post(`${apiUrl}/meetings`, { headers, data });
+    expect(booked.ok()).toBeTruthy();
+  };
+  // Os últimos horários livres: os outros testes usam os primeiros de cada dia. Com um encontro
+  // antes, o deste teste aparece sempre na lista, nunca no destaque.
+  const before = randomUUID();
+  await book(before, 'Caio Antes', `caio.${before}@example.com`, starts.at(-2));
   const id = randomUUID();
   const name = `Bia ${id.replace(/[^a-f]/g, '')}`;
   const email = `bia.${id}@example.com`;
-  const { starts } = await (await request.get(`${apiUrl}/openings`)).json();
-  // O último horário livre: os outros testes usam os primeiros de cada dia.
-  const booked = await request.post(`${apiUrl}/meetings`, {
-    headers: { 'x-student-ip': id },
-    data: {
-      id,
-      name,
-      email,
-      start: starts.at(-1),
-      answers: { stage: 'Júnior', firstTime: true, source: 'YouTube', motivation: 'Virar dev' },
-    },
-  });
-  expect(booked.ok()).toBeTruthy();
+  await book(id, name, email, starts.at(-1));
 
   await signIn(page);
   const cancel = page.getByRole('button', { name: `Cancelar o encontro com ${name}` });
@@ -55,4 +60,5 @@ test('shows a booked session, warns when its event is deleted, and cancels it', 
   await expect(page.getByText('precisei cancelar o nosso encontro')).toBeVisible();
   await page.goto(`/encontro/${id}`);
   await expect(page.getByRole('heading', { name: 'Encontro cancelado' })).toBeVisible();
+  await request.delete(`${apiUrl}/meetings/${before}`);
 });
