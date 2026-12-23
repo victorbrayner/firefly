@@ -32,12 +32,23 @@ export class EventService {
       .then((moved) => (moved && meetLink ? meetLink : this.createAndSave(event)))
       .then((link) => ({ link }));
     const result = await this.attempt('mudar', work);
+    await this.mark(id, result === null);
     return { updated: result !== null, meetLink: result?.link ?? meetLink };
   }
 
   async remove(id: string): Promise<boolean> {
     const work = this.calendar.remove(id).then(() => true);
-    return (await this.attempt('apagar', work)) ?? false;
+    const removed = (await this.attempt('apagar', work)) ?? false;
+    await this.mark(id, !removed);
+    return removed;
+  }
+
+  /* O que ficou pendente é tentado de novo (retries.service.ts). */
+  private async mark(id: string, eventPending: boolean): Promise<void> {
+    await this.prisma.meeting.updateMany({
+      where: { id, eventPending: !eventPending },
+      data: { eventPending },
+    });
   }
 
   /* Onde cada evento está no Google: nulo se não está mais lá, ausente se não deu para ver. */
@@ -54,8 +65,12 @@ export class EventService {
 
   private async createAndSave(event: NewEvent): Promise<string | null> {
     const { meetLink } = await this.calendar.create(event);
+    // Com uma sala nova, o aluno ainda precisa receber o link.
     if (meetLink)
-      await this.prisma.meeting.updateMany({ where: { id: event.id }, data: { meetLink } });
+      await this.prisma.meeting.updateMany({
+        where: { id: event.id },
+        data: { meetLink, emailedAt: null },
+      });
     return meetLink;
   }
 

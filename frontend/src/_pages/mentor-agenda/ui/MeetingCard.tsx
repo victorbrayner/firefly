@@ -48,7 +48,7 @@ function EventWarning({ meeting: { event, meetLink } }: { meeting: AgendaMeeting
     <div className={css.warning}>
       <Note>
         {!event ? (
-          'O Google ainda não criou a sala deste encontro.'
+          'O Google ainda não criou a sala deste encontro. O Firefly tenta de novo a cada 30 minutos e, quando conseguir, envia o link ao aluno.'
         ) : moved ? (
           <>
             <strong>O evento mudou de lugar na sua Google Agenda.</strong> Lá está em{' '}

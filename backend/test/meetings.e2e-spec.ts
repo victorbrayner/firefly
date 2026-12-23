@@ -32,6 +32,7 @@ describe('Booking a session (e2e)', () => {
   const move = jest.fn();
   const remove = jest.fn();
   const locate = jest.fn();
+  const ping = jest.fn();
   const meetLink = 'https://meet.google.com/abc-defg-hij';
   const month = addMonths(monthInBrasilia(new Date()), 1);
   const at = (clock: string) => instantInBrasilia(`${month}-10`, clock).toISOString();
@@ -70,7 +71,7 @@ describe('Booking a session (e2e)', () => {
     app = await createMentorApp((builder) =>
       builder
         .overrideProvider(Calendar)
-        .useValue({ busy, create, move, remove, locate })
+        .useValue({ ping, busy, create, move, remove, locate })
         .overrideProvider(Mailer)
         .useValue({ send }),
     );
@@ -100,6 +101,7 @@ describe('Booking a session (e2e)', () => {
     send.mockReset().mockResolvedValue(undefined);
     move.mockReset().mockResolvedValue(true);
     remove.mockReset().mockResolvedValue(undefined);
+    ping.mockReset().mockResolvedValue(undefined);
     locate.mockReset().mockResolvedValue(new Map());
     await prisma.releasedMonth.create({ data: { month } });
     await prisma.availabilityDay.createMany({
@@ -533,6 +535,130 @@ describe('Booking a session (e2e)', () => {
       await mark(id, 'noshow').expect(409);
       await mark(randomUUID(), 'attended').expect(404);
       await mark(id, 'late').expect(400);
+    });
+  });
+
+  describe('trying again', () => {
+    const run = () => request(app.getHttpServer()).post('/tasks/run').expect(204);
+    /* Faz de conta que a última mudança foi há mais de dois minutos. */
+    const settle = () =>
+      prisma.$executeRaw`UPDATE meetings SET updated_at = now() - interval '3 minutes'`;
+    const booked = async () => {
+      const body = session();
+      await post(body).expect(201);
+      await settle();
+      send.mockClear();
+      return body.id;
+    };
+    const failed = new CalendarUnavailable('failed');
+    /* Encontro sem sala, daqui a tantos minutos. */
+    const soon = async (minutes: number, change: object = {}) => {
+      const start = new Date(Date.now() + minutes * 60_000);
+      const end = new Date(+start + 1_800_000);
+      const email = 'ana@example.com';
+      const data = { ...session(), email, start, end, emailedAt: new Date(), ...change };
+      return (await prisma.meeting.create({ data })).id;
+    };
+
+    it('creates the missing room and sends the link only once', async () => {
+      create.mockRejectedValueOnce(failed);
+      move.mockResolvedValue(false);
+      const id = await booked();
+      await run();
+      expect((await get(id)).body).toMatchObject({ meetLink, emailed: true });
+      expect(send).toHaveBeenCalledTimes(1);
+      const [[email]] = send.mock.calls;
+      expect(email).toMatchObject({ to: 'ana@example.com', key: `${id}/link/0` });
+      expect(email.text).toContain(meetLink);
+      await settle();
+      await run();
+      expect(send).toHaveBeenCalledTimes(1);
+    });
+
+    it('keeps trying while Google or the e-mail fails', async () => {
+      create.mockRejectedValue(failed);
+      move.mockResolvedValue(false);
+      const id = await booked();
+      await run();
+      expect(send).not.toHaveBeenCalled();
+      create.mockResolvedValue({ meetLink });
+      send.mockRejectedValueOnce(new Error('Resend: 500'));
+      await settle();
+      await run();
+      expect((await get(id)).body).toMatchObject({ meetLink, emailed: false });
+      await settle();
+      await run();
+      expect((await get(id)).body).toMatchObject({ emailed: true });
+      expect(send).toHaveBeenCalledTimes(2);
+    });
+
+    it('sends the confirmation that failed', async () => {
+      send.mockRejectedValueOnce(new Error('Resend: 429'));
+      const id = await booked();
+      await run();
+      expect(send.mock.calls.map(([{ to }]) => to)).toEqual(['ana@example.com']);
+      expect((await get(id)).body).toMatchObject({ emailed: true });
+    });
+
+    it('leaves alone a meeting that another request may be handling', async () => {
+      create.mockRejectedValueOnce(failed);
+      await post(session()).expect(201);
+      send.mockClear();
+      await run();
+      expect(move).not.toHaveBeenCalled();
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it('takes to Google the move and the cancellation that failed', async () => {
+      const id = await booked();
+      move.mockRejectedValueOnce(failed);
+      const server = request(app.getHttpServer());
+      await server
+        .patch(`/meetings/${id}`)
+        .send({ start: at('09:30') })
+        .expect(200);
+      await settle();
+      send.mockClear();
+      await run();
+      const when = { start: new Date(at('09:30')), end: new Date(at('10:00')) };
+      expect(move).toHaveBeenLastCalledWith(id, when);
+      expect(move).toHaveBeenCalledTimes(2);
+      expect(send).not.toHaveBeenCalled();
+
+      remove.mockRejectedValueOnce(failed);
+      await server.delete(`/meetings/${id}`).expect(200);
+      await settle();
+      send.mockClear();
+      await run();
+      await settle();
+      await run();
+      expect(remove).toHaveBeenCalledTimes(2);
+      expect(move).toHaveBeenCalledTimes(2);
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it('warns the mentor once when the room is still missing near the time', async () => {
+      ping.mockRejectedValue(new CalendarUnavailable('disconnected'));
+      await soon(149);
+      await soon(240, { email: 'b@example.com' });
+      await soon(200, { email: 'c@example.com', meetLink });
+      await soon(60, { email: 'd@example.com', canceledAt: new Date() });
+      await run();
+      await run();
+      expect(send).toHaveBeenCalledTimes(1);
+      const [[email]] = send.mock.calls;
+      expect(email).toMatchObject({ to: 'api-test@example.com', replyTo: 'ana@example.com' });
+      expect(email.text).toContain('perdeu o acesso');
+      expect(create).not.toHaveBeenCalled();
+    });
+
+    it('tries the warning again when it does not go out', async () => {
+      ping.mockRejectedValue(failed);
+      await soon(100);
+      send.mockRejectedValueOnce(new Error('Resend: 500'));
+      await run();
+      await run();
+      expect(send).toHaveBeenCalledTimes(2);
     });
   });
 

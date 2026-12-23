@@ -138,3 +138,7 @@
     padding: var(--s5) var(--s4) calc(var(--section) + 72px + env(safe-area-inset-bottom));
   }
 }
+
+.alert > div {
+  margin: 0 0 var(--s6);
+}

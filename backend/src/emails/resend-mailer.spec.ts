@@ -43,3 +43,11 @@ it('fails with the short reason, without the address of the student', async () =
   );
   await expect(mailer.send(email)).rejects.toThrow('Resend: 429, daily_quota_exceeded');
 });
+
+it('counts as sent what an earlier attempt already delivered', async () => {
+  const reply = (name: string) => Response.json({ name }, { status: 409 });
+  fetchMock.mockResolvedValueOnce(reply('invalid_idempotent_request'));
+  await expect(mailer.send(email)).resolves.toBeUndefined();
+  fetchMock.mockResolvedValueOnce(reply('concurrent_idempotent_requests'));
+  await expect(mailer.send(email)).rejects.toThrow('concurrent_idempotent_requests');
+});

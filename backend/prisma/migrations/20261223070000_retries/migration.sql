@@ -1,0 +1,4 @@
+-- AlterTable
+ALTER TABLE "meetings" ADD COLUMN     "event_pending" BOOLEAN NOT NULL DEFAULT false,
+ADD COLUMN     "link_warned_at" TIMESTAMPTZ(3),
+ADD COLUMN     "updated_at" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP;

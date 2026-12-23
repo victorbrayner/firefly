@@ -30,11 +30,11 @@ export function MentorAgenda({ agenda: { meetings, google }, attendance, now }: 
         {toMark ? ` e ${plural(toMark, 'presença', 'presenças')} para marcar` : ''}.
       </Subtitle>
       <CancelMeeting meeting={canceling} onClose={() => setCanceling(null)} />
-      {google !== 'ok' && (
+      {/* Sem autorização, quem avisa é o aviso geral da área do mentor. */}
+      {google === 'failed' && (
         <Note>
-          {google === 'disconnected'
-            ? 'O Firefly perdeu o acesso à sua Google Agenda. Clique em Sair e entre de novo para religar.'
-            : 'A Google Agenda não respondeu agora, então não deu para conferir se os eventos estão certos por lá.'}
+          A Google Agenda não respondeu agora, então não deu para conferir se os eventos estão
+          certos por lá.
         </Note>
       )}
       {next ? (

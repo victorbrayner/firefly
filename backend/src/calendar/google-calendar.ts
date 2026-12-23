@@ -51,6 +51,11 @@ export class GoogleCalendar extends Calendar {
     super();
   }
 
+  /* Basta o Google renovar o acesso. */
+  async ping(): Promise<void> {
+    await this.access.token();
+  }
+
   async busy(when: Period): Promise<Period[]> {
     return (await this.list(when)).filter(isBusy).flatMap(toPeriod);
   }

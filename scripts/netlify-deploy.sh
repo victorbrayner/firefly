@@ -68,6 +68,8 @@ check /api/health 401
 check /BUILD_ID 404
 # A API monta de verdade (configuração completa) e a área do mentor está fechada.
 check /api/health 200 -H "x-api-key: ${api_key}"
+# As tarefas de horário rodam uma vez agora: a prévia não tem agendamento próprio.
+check /api/tasks/run 204 -X POST -H "x-api-key: ${api_key}"
 check /api/auth/session 401 -H "x-api-key: ${api_key}"
 check /mentor/entrar 200
 check /mentor 307

@@ -49,7 +49,7 @@ export class ChangesService {
     const { updated, meetLink } = await this.event.move(toSession(row), row.meetLink);
     const session = { ...toSession(row), meetLink };
     const emailedAt = await this.notices.send(
-      id,
+      session,
       movedStudentEmail(session, { siteUrl: this.env.SITE_URL }),
       movedMentorEmail(session, before.start, {
         mentor: this.env.MENTOR_EMAIL,
@@ -67,7 +67,7 @@ export class ChangesService {
     if (!first) return toMeeting(row);
     const session = toSession(row);
     const emailedAt = await this.notices.send(
-      id,
+      session,
       canceledStudentEmail(session, { siteUrl: this.env.SITE_URL }),
       canceledMentorEmail(session, { mentor: this.env.MENTOR_EMAIL, eventUpdated }),
     );
@@ -111,7 +111,7 @@ export class ChangesService {
     try {
       const { count } = await this.prisma.meeting.updateMany({
         where: { id, revision, canceledAt: null },
-        data: { start, end, revision: revision + 1, emailedAt: null },
+        data: { start, end, revision: revision + 1, emailedAt: null, linkWarnedAt: null },
       });
       // Outra mudança passou na frente, em outra aba.
       return count ? null : { reason: 'taken' };

@@ -47,7 +47,7 @@ export class AgendaService {
     const { row, eventUpdated, first } = await this.changes.close(id);
     if (!first) return { emailed: true, eventRemoved: true };
     const email = canceledByMentorEmail(toSession(row), { siteUrl: this.env.SITE_URL });
-    const emailedAt = await this.notices.send(id, email);
+    const emailedAt = await this.notices.send(row, email);
     return { emailed: emailedAt !== null, eventRemoved: eventUpdated };
   }
 }

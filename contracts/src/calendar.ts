@@ -12,8 +12,12 @@ export const CalendarEventSchema = z.object({
   meetLink: z.url().nullable(),
 });
 
+// `disconnected`: só um novo login do mentor resolve. `failed`: vale tentar de novo.
+export const CalendarStatusSchema = z.object({ google: z.enum(['ok', 'disconnected', 'failed']) });
+
 export const MoveEventSchema = z.object({ start: instant });
 
 export type BusyList = z.infer<typeof BusyListSchema>;
 export type CalendarEvent = z.infer<typeof CalendarEventSchema>;
+export type CalendarStatus = z.infer<typeof CalendarStatusSchema>;
 export type MoveEvent = z.infer<typeof MoveEventSchema>;

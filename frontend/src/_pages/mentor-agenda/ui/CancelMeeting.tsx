@@ -49,7 +49,7 @@ export function CancelMeeting({ meeting, onClose }: Props) {
             </>
           )}
           {!result.eventRemoved &&
-            ' O evento não pôde ser apagado da sua Google Agenda: apague-o por lá.'}
+            ' O evento ainda está na sua Google Agenda. O Firefly tenta apagar de novo a cada 30 minutos.'}
         </>
       );
     });

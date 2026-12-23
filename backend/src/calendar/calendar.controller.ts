@@ -12,10 +12,17 @@ import {
   Post,
   UseGuards,
 } from '@nestjs/common';
-import { MoveEventSchema, type BusyList, type CalendarEvent, type MoveEvent } from 'contracts';
+import {
+  MoveEventSchema,
+  type BusyList,
+  type CalendarEvent,
+  type CalendarStatus,
+  type MoveEvent,
+} from 'contracts';
 import { MentorGuard } from '../auth/mentor.guard';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
-import { Calendar } from './calendar';
+import { withPatience } from '../common/patience';
+import { Calendar, CalendarUnavailable } from './calendar';
 
 const HOUR = 3_600_000;
 const halfHour = (start: Date) => ({ start, end: new Date(+start + HOUR / 2) });
@@ -25,6 +32,17 @@ const halfHour = (start: Date) => ({ start, end: new Date(+start + HOUR / 2) });
 @UseGuards(MentorGuard)
 export class CalendarController {
   constructor(private readonly calendar: Calendar) {}
+
+  /* Para avisar em toda a área do mentor. Sem resposta rápida, fica como falha passageira. */
+  @Get('status')
+  async status(): Promise<CalendarStatus> {
+    try {
+      await withPatience(this.calendar.ping(), 4000);
+      return { google: 'ok' };
+    } catch (error) {
+      return { google: error instanceof CalendarUnavailable ? error.reason : 'failed' };
+    }
+  }
 
   @Get('busy')
   async busy(): Promise<BusyList> {

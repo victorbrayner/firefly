@@ -125,7 +125,7 @@ sem justificar em ADR.
 - Pelo link do e-mail, o aluno muda o horário ou cancela até 24 horas antes. O horário
   antigo só é solto quando o novo é confirmado, e o novo segue as mesmas regras de um
   agendamento. Encontro cancelado continua guardado, libera o horário e não conta para
-  os 15 dias. Se o Google falhar, a mudança vale assim mesmo e o e-mail do mentor avisa.
+  os 15 dias. Se o Google falhar, a mudança vale assim mesmo, e o e-mail do mentor avisa.
 - O mentor cancela a qualquer momento, até o encontro terminar, e só o aluno recebe e-mail.
   A Agenda do mentor confere, a cada visita, se os eventos continuam no lugar no Google
   e avisa quando um foi movido ou apagado; sem resposta em 4 segundos, abre assim mesmo.
@@ -133,6 +133,10 @@ sem justificar em ADR.
   o menu conta quantas faltam. Dá para desfazer por 7 dias. Liberar um aluno em pausa zera a
   conta: as faltas antigas ficam no histórico, e só outras 2 pausam de novo. A pausa não
   cancela um encontro já marcado.
+- A cada 30 minutos (`backend/src/meetings/retries.service.ts`), o Firefly cria as salas que
+  faltam e envia o link, reenvia ao aluno a confirmação que falhou e leva ao Google mudanças
+  e cancelamentos que não chegaram lá. Sem sala perto das 2 horas finais, o mentor recebe um
+  e-mail. Autorização do Google perdida aparece em toda a área do mentor, com o botão de religar.
 - Cada conexão faz até 10 pedidos de agendamento por hora. O banco guarda só um código
   derivado do endereço IP, apagado depois disso.
 - Google para login do mentor, agenda e sala do Meet (ADR 0012). Só eventos

@@ -1,5 +1,5 @@
 import { INestApplication } from '@nestjs/common';
-import { BusyListSchema, CalendarEventSchema } from 'contracts';
+import { BusyListSchema, CalendarEventSchema, CalendarStatusSchema } from 'contracts';
 import * as request from 'supertest';
 import { Calendar, CalendarUnavailable } from '../src/calendar/calendar';
 import { asMentor, createMentorApp } from './mentor-app';
@@ -7,7 +7,13 @@ import { asMentor, createMentorApp } from './mentor-app';
 // O Google é coberto em src/calendar; aqui, as rotas e quem pode usá-las.
 describe('Calendar check (e2e)', () => {
   let app: INestApplication;
-  const calendar = { busy: jest.fn(), create: jest.fn(), move: jest.fn(), remove: jest.fn() };
+  const calendar = {
+    ping: jest.fn(),
+    busy: jest.fn(),
+    create: jest.fn(),
+    move: jest.fn(),
+    remove: jest.fn(),
+  };
   const id = '7f1b2c3d-0000-4000-8000-0123456789ab';
 
   beforeAll(async () => {
@@ -17,6 +23,7 @@ describe('Calendar check (e2e)', () => {
   afterAll(() => app.close());
 
   it.each([
+    ['get', '/calendar/status'],
     ['get', '/calendar/busy'],
     ['post', '/calendar/test'],
     ['patch', `/calendar/test/${id}`],
@@ -54,6 +61,20 @@ describe('Calendar check (e2e)', () => {
     await move().expect(404);
     await request(http).delete(path).set(asMentor).expect(204);
     expect(calendar.remove).toHaveBeenCalledWith(event.id);
+  });
+
+  it('says whether Google can be used', async () => {
+    const status = async () => {
+      const http = request(app.getHttpServer());
+      const { body } = await http.get('/calendar/status').set(asMentor).expect(200);
+      return CalendarStatusSchema.parse(body).google;
+    };
+    calendar.ping.mockResolvedValueOnce(undefined);
+    expect(await status()).toBe('ok');
+    for (const reason of ['disconnected', 'failed'] as const) {
+      calendar.ping.mockRejectedValueOnce(new CalendarUnavailable(reason));
+      expect(await status()).toBe(reason);
+    }
   });
 
   it('tells a lost authorization from a passing failure', async () => {

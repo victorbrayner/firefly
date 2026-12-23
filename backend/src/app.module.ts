@@ -9,6 +9,7 @@ import { MeetingsModule } from './meetings/meetings.module';
 import { OpeningsModule } from './openings/openings.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { ReleasesModule } from './releases/releases.module';
+import { TasksModule } from './tasks/tasks.module';
 
 @Module({
   imports: [
@@ -22,6 +23,7 @@ import { ReleasesModule } from './releases/releases.module';
     MeetingsModule,
     OpeningsModule,
     ReleasesModule,
+    TasksModule,
   ],
 })
 export class AppModule {}

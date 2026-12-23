@@ -9,8 +9,13 @@ export {
 } from './src/auth';
 export type { LoginFinish, LoginResult, LoginStart, MentorSession } from './src/auth';
 
-export { BusyListSchema, CalendarEventSchema, MoveEventSchema } from './src/calendar';
-export type { BusyList, CalendarEvent, MoveEvent } from './src/calendar';
+export {
+  BusyListSchema,
+  CalendarEventSchema,
+  CalendarStatusSchema,
+  MoveEventSchema,
+} from './src/calendar';
+export type { BusyList, CalendarEvent, CalendarStatus, MoveEvent } from './src/calendar';
 
 export {
   DayPlanSchema,

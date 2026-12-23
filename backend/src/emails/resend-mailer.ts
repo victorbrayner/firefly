@@ -40,6 +40,8 @@ export class ResendMailer extends Mailer {
     if (response.ok) return;
     // Só o motivo curto: a mensagem completa pode citar o endereço do aluno.
     const body = ErrorSchema.safeParse(await response.json().catch(() => null));
+    // A chave já foi usada: a mensagem saiu antes, só com outra hora no arquivo de agenda.
+    if (response.status === 409 && body.data?.name === 'invalid_idempotent_request') return;
     throw new Error(`Resend: ${response.status}, ${body.data?.name ?? 'sem detalhe'}`);
   }
 }

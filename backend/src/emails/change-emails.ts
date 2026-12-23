@@ -13,12 +13,14 @@ import type { Email } from './mailer';
 type Site = { siteUrl: string };
 type ForMentor = {
   mentor: string;
-  // Falso quando o Google não respondeu: o mentor precisa ajustar o evento.
+  // Falso quando o Google não respondeu: o evento ficou para trás.
   eventUpdated: boolean;
 };
 
 const adjustEvent = {
-  p: ['O evento na sua Google Agenda não pôde ser atualizado. Ajuste por lá.'],
+  p: [
+    'O evento na sua Google Agenda ainda não pôde ser atualizado. O Firefly tenta de novo a cada 30 minutos; se tiver pressa, ajuste por lá.',
+  ],
 };
 
 export function movedStudentEmail(session: BookedSession, { siteUrl }: Site): Email {

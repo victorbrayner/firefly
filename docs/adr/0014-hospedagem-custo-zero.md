@@ -11,6 +11,8 @@ contêineres sempre ligados.
 - PostgreSQL no Neon e e-mails pela API do Resend, ambos no plano grátis.
 - Tarefas de horário (lembretes, novas tentativas do Google) rodam a cada 30
   minutos, para o banco poder dormir entre elas e caber no plano grátis.
+  Quem as chama é a função `tick`, que o Netlify só agenda em produção e interrompe
+  aos 30 segundos; na prévia, o script de publicação a chama uma vez.
 - O backend é juntado em um arquivo único com esbuild (`bundle:netlify`) a partir
   do `dist`, e a função só o carrega. O empacotador do Netlify descarta sem avisar
   dependências instaladas pelo pnpm, e o esbuild sozinho não gera os metadados
@@ -50,4 +52,9 @@ Alternativas consideradas:
     Next.js, o que elimina uma das duas funções a acordar.
   - Nada pode depender de memória ou de processo contínuo no backend; prazos,
     como o da reserva, são verificados na leitura.
+  - As tarefas de horário gastam cerca de 30 das 100 horas de computação mensais do
+    Neon (estimativa de 23/12/2026): 48 vezes por dia, 5 minutos até o banco dormir
+    de novo, com 0,25 CU. As visitas somam a isso, e a prévia divide o mesmo limite.
+    Se as 100 horas acabarem, o banco para até o mês seguinte. No Netlify, supondo 3
+    segundos e 1 GB por execução, são cerca de 12 dos 300 créditos mensais.
   - O Neon grátis só restaura 6 horas, daí a cópia diária própria.

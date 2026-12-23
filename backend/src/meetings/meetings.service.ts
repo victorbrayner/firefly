@@ -45,7 +45,7 @@ export class MeetingsService {
     const meetLink = await this.event.create(toSession(row));
     const booked = { ...toSession(row), meetLink };
     const emailedAt = await this.notices.send(
-      id,
+      booked,
       studentEmail(booked, this.env.SITE_URL),
       mentorEmail(booked, this.env.MENTOR_EMAIL),
     );
