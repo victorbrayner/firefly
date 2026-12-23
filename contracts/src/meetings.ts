@@ -8,6 +8,10 @@ export const SOURCES = [
   'Indicação de alguém',
   'Outro',
 ] as const;
+// Mentoria grátis: uma marcada por vez, com intervalo, e pausa depois das faltas.
+export const FREE_INTERVAL_DAYS = 15;
+export const MAX_NO_SHOWS = 2;
+
 export const NAME_MAX = 120;
 export const MOTIVATION_MAX = 1000;
 
@@ -39,6 +43,18 @@ export const MeetingSchema = z.object({
   meetLink: z.url({ protocol: /^https$/ }).nullable(),
 });
 
+// Por que o encontro não foi marcado. Fala só de quem pediu e nunca traz dados de um
+// encontro: qualquer um pode digitar o e-mail de outra pessoa.
+export const BookRefusalSchema = z.discriminatedUnion('reason', [
+  z.object({ reason: z.literal('taken') }),
+  z.object({ reason: z.literal('alreadyBooked') }),
+  // Primeiro dia, no calendário de Brasília, em que volta a ser possível.
+  z.object({ reason: z.literal('tooSoon'), from: z.iso.date() }),
+  z.object({ reason: z.literal('paused') }),
+  z.object({ reason: z.literal('tooManyAttempts') }),
+]);
+
+export type BookRefusal = z.infer<typeof BookRefusalSchema>;
 export type SessionAnswers = z.infer<typeof SessionAnswersSchema>;
 export type BookSession = z.infer<typeof BookSessionSchema>;
 export type Meeting = z.infer<typeof MeetingSchema>;

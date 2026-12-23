@@ -4,7 +4,15 @@ import { openSchedule } from './open-schedule';
 // Os horários da mentoria vêm da API; a aula ainda é de demonstração e
 // vive na memória da página.
 test.beforeAll(({ browser }) => openSchedule(browser));
-test.use({ contextOptions: { reducedMotion: 'reduce' } });
+test.use({
+  contextOptions: { reducedMotion: 'reduce' },
+  // Cada teste vem de uma conexão, para não esbarrar no limite de tentativas.
+  extraHTTPHeaders: async ({}, provide) => provide({ 'x-forwarded-for': randomIp() }),
+});
+const random = (max: number) => Math.floor(Math.random() * max);
+const randomIp = () => `10.${random(256)}.${random(256)}.${random(256)}`;
+// O aluno só pode ter uma mentoria marcada, então cada teste usa um e-mail novo.
+const newEmail = () => `maria.${Date.now()}.${random(1e6)}@example.com`;
 
 const button = (page: Page, name: string | RegExp) => page.getByRole('button', { name });
 
@@ -13,9 +21,9 @@ async function chooseFirstSlot(page: Page) {
     .first()
     .click();
 }
-async function fillPerson(page: Page) {
+async function fillPerson(page: Page, email = newEmail()) {
   await page.getByLabel('Nome').fill('Maria Teste');
-  await page.getByLabel('E-mail', { exact: true }).fill('maria@example.com');
+  await page.getByLabel('E-mail', { exact: true }).fill(email);
 }
 
 /* Um horário dos últimos dias livres, contados do fim. Cada teste usa o seu dia, porque rodam
@@ -81,6 +89,21 @@ test('invites the slower of two students to pick again, keeping the answers', as
   await expect(page.getByRole('radio', { name: 'Júnior' })).toBeChecked();
   await button(page, 'Confirmar mentoria').click();
   await expect(page.getByRole('heading', { name: 'Está marcado' })).toBeVisible();
+});
+
+test('refuses a second free session and says why', async ({ page }) => {
+  const email = newEmail();
+  for (const outcome of ['Está marcado', 'Você já tem uma mentoria grátis marcada']) {
+    await page.goto('/agendar/mentoria');
+    await chooseLateSlot(page, 5);
+    await button(page, 'Continuar').click();
+    await fillPerson(page, email);
+    await answerSession(page);
+    await button(page, 'Confirmar mentoria').click();
+    await expect(page.getByRole('heading', { name: outcome })).toBeVisible();
+  }
+  await page.getByRole('link', { name: 'Voltar ao início' }).click();
+  await expect(page).toHaveURL('/');
 });
 
 test('books a lesson with Pix', async ({ page }) => {

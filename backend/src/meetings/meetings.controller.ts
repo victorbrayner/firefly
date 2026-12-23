@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, ParseUUIDPipe, Post } from '@nestjs/common';
+import { Body, Controller, Get, Headers, Param, ParseUUIDPipe, Post } from '@nestjs/common';
 import { BookSessionSchema, type BookSession, type Meeting } from 'contracts';
 import { ZodValidationPipe } from '../common/zod-validation.pipe';
 import { MeetingsService } from './meetings.service';
@@ -9,8 +9,12 @@ export class MeetingsController {
   constructor(private readonly meetings: MeetingsService) {}
 
   @Post()
-  book(@Body(new ZodValidationPipe(BookSessionSchema)) session: BookSession): Promise<Meeting> {
-    return this.meetings.book(session);
+  book(
+    @Body(new ZodValidationPipe(BookSessionSchema)) session: BookSession,
+    // Enviado pelo servidor do frontend, o único que fala com a API.
+    @Headers('x-student-ip') ip: string | undefined,
+  ): Promise<Meeting> {
+    return this.meetings.book(session, ip);
   }
 
   @Get(':id')

@@ -1,9 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
-import { MeetingSchema, OpeningsSchema } from 'contracts';
+import { BookRefusalSchema, MeetingSchema, OpeningsSchema } from 'contracts';
 import * as request from 'supertest';
 import { Calendar, CalendarUnavailable } from '../src/calendar/calendar';
-import { addMonths, instantInBrasilia, monthInBrasilia } from '../src/common/brasilia';
+import {
+  addDays,
+  addMonths,
+  dayInBrasilia,
+  instantInBrasilia,
+  monthInBrasilia,
+} from '../src/common/brasilia';
 import { PrismaService } from '../src/prisma/prisma.service';
 import { createMentorApp } from './mentor-app';
 
@@ -26,10 +32,21 @@ describe('Booking a session (e2e)', () => {
     answers: { stage: 'Júnior', firstTime: true, source: 'LinkedIn' },
     ...change,
   });
-  const post = (body: object) => request(app.getHttpServer()).post('/meetings').send(body);
+  const post = (body: object, ip = '203.0.113.1') =>
+    request(app.getHttpServer()).post('/meetings').set('x-student-ip', ip).send(body);
+  const reasonFor = async (body: object, status = 409, ip?: string) =>
+    BookRefusalSchema.parse((await post(body, ip).expect(status)).body);
+  /* Uma mentoria de alguns dias atrás, ao meio-dia. */
+  const past = (days: number, attendance: 'attended' | 'noshow' | null = null) => {
+    const day = addDays(dayInBrasilia(new Date()), -days);
+    const [start, end] = ['12:00', '12:30'].map((clock) => instantInBrasilia(day, clock));
+    const person = { name: 'Ana', email: 'ana@example.com', answers: {} };
+    return prisma.meeting.create({ data: { id: randomUUID(), start, end, attendance, ...person } });
+  };
   const get = (id: string) => request(app.getHttpServer()).get(`/meetings/${id}`);
   const clean = async () => {
     await prisma.meeting.deleteMany();
+    await prisma.bookingAttempt.deleteMany();
     await prisma.availabilityDay.deleteMany();
     await prisma.blockedDay.deleteMany();
     await prisma.releasedMonth.deleteMany();
@@ -99,10 +116,64 @@ describe('Booking a session (e2e)', () => {
   });
 
   it('accepts only one of several simultaneous requests for the same time', async () => {
-    const answers = await Promise.all([1, 2, 3, 4, 5].map(() => post(session())));
+    const answers = await Promise.all(
+      [1, 2, 3, 4, 5].map((n) => post(session({ email: `a${n}@example.com` }))),
+    );
     expect(answers.map(({ status }) => status).sort()).toEqual([201, 409, 409, 409, 409]);
     expect(await prisma.meeting.count()).toBe(1);
     expect(create).toHaveBeenCalledTimes(1);
+  });
+
+  it('accepts only one of several simultaneous requests from the same student', async () => {
+    const days = ['10', '11', '12', '13'].map((day) =>
+      instantInBrasilia(`${month}-${day}`, '09:00'),
+    );
+    const answers = await Promise.all(days.map((start) => post(session({ start }))));
+    expect(answers.map(({ status }) => status).sort()).toEqual([201, 409, 409, 409]);
+    expect(await prisma.meeting.count()).toBe(1);
+  });
+
+  it('allows one free session at a time, telling nothing about the one booked', async () => {
+    await post(session()).expect(201);
+    const { body } = await post(session({ start: at('09:30'), email: ' ANA@example.com' })).expect(
+      409,
+    );
+    expect(body).toEqual({ reason: 'alreadyBooked' });
+    await post(session({ start: at('09:30'), email: 'bruno@example.com' })).expect(201);
+  });
+
+  it('says when the student can book again', async () => {
+    const thisMonth = monthInBrasilia(new Date());
+    await prisma.releasedMonth.create({ data: { month: thisMonth } });
+    const openings = await request(app.getHttpServer()).get('/openings').expect(200);
+    const { starts } = OpeningsSchema.parse(openings.body);
+    const from = addDays(dayInBrasilia(new Date()), 14);
+    const firstFrom = starts.find((start) => dayInBrasilia(new Date(start)) >= from);
+
+    await past(1, 'attended');
+    expect(await reasonFor(session({ start: starts[0] }))).toEqual({ reason: 'tooSoon', from });
+    await post(session({ start: firstFrom })).expect(201);
+  });
+
+  it('pauses the student after two missed sessions', async () => {
+    await past(60, 'noshow');
+    await past(40, 'noshow');
+    expect(await reasonFor(session())).toEqual({ reason: 'paused' });
+  });
+
+  it('limits the attempts of one connection, without keeping its address', async () => {
+    const closed = () => session({ start: at('15:00') });
+    for (let i = 0; i < 10; i++) expect(await reasonFor(closed())).toEqual({ reason: 'taken' });
+    expect(await reasonFor(session(), 429)).toEqual({ reason: 'tooManyAttempts' });
+    expect(create).not.toHaveBeenCalled();
+    await post(session(), '198.51.100.9').expect(201);
+    expect(JSON.stringify(await prisma.bookingAttempt.findMany())).not.toContain('203.0.113.1');
+
+    // Uma hora depois, a conexão volta a poder agendar, e o registro some.
+    const old = new Date(Date.now() - 3_601_000);
+    await prisma.bookingAttempt.updateMany({ data: { createdAt: old } });
+    expect(await reasonFor(closed())).toEqual({ reason: 'taken' });
+    expect(await prisma.bookingAttempt.count()).toBe(1);
   });
 
   it('refuses, in the database itself, meetings that overlap', async () => {

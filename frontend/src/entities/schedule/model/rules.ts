@@ -6,6 +6,5 @@ export const RULES = {
   // Depois deste limite não dá para mudar, e cancelar não devolve o valor.
   changeLimit: 24 * calendar.HOUR,
   pixHold: 5 * calendar.MINUTE,
-  freeEvery: 15 * calendar.DAY,
   maxNoShows: 2,
 };

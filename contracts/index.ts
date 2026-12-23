@@ -36,8 +36,11 @@ export { MIN_ADVANCE_HOURS, OpeningsSchema, SESSION_MINUTES } from './src/openin
 export type { Openings } from './src/openings';
 
 export {
+  BookRefusalSchema,
   BookSessionSchema,
   CAREER_STAGES,
+  FREE_INTERVAL_DAYS,
+  MAX_NO_SHOWS,
   MeetingSchema,
   MOTIVATION_MAX,
   NAME_MAX,
@@ -45,4 +48,4 @@ export {
   SOURCES,
   StudentEmailSchema,
 } from './src/meetings';
-export type { BookSession, Meeting, SessionAnswers } from './src/meetings';
+export type { BookRefusal, BookSession, Meeting, SessionAnswers } from './src/meetings';

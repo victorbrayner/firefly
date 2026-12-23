@@ -118,6 +118,12 @@ sem justificar em ADR.
   se cruzam. O pedido leva um id sorteado no navegador: repetir o envio não marca duas
   vezes, e quem tem o id abre a página do encontro, onde está o link da sala. A API
   pública nunca devolve nome, e-mail ou respostas.
+- Regras da mentoria grátis, por e-mail (`backend/src/meetings/free-rules.ts`): uma
+  marcada por vez; 15 dias entre uma e outra, contados em dias inteiros desde a última
+  que aconteceu (sem presença marcada, conta como feita; falta não conta); com 2 faltas,
+  pausa. A recusa diz o motivo e a data, nunca dados do encontro.
+- Cada conexão faz até 10 pedidos de agendamento por hora. O banco guarda só um código
+  derivado do endereço IP, apagado depois disso.
 - Google para login do mentor, agenda e sala do Meet (ADR 0012). Só eventos
   "Ocupado" da agenda principal, inclusive de dia inteiro, tiram horários. O
   Firefly é a fonte de verdade: mudar o evento no Google não muda o encontro, só

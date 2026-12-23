@@ -57,17 +57,37 @@ model ReleasedMonth {
 // migration impede no banco que dois encontros se cruzem (meetings_no_overlap),
 // regra que o Prisma não sabe descrever.
 model Meeting {
-  id        String   @id @db.Uuid
-  start     DateTime @map("starts_at") @db.Timestamptz(3)
-  end       DateTime @map("ends_at") @db.Timestamptz(3)
-  name      String
-  email     String
+  id         String      @id @db.Uuid
+  start      DateTime    @map("starts_at") @db.Timestamptz(3)
+  end        DateTime    @map("ends_at") @db.Timestamptz(3)
+  name       String
+  email      String
   // Respostas do formulário, no formato do contrato.
-  answers   Json
+  answers    Json
   // Nulo enquanto o Google não cria a sala.
-  meetLink  String?  @map("meet_link")
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  meetLink   String?     @map("meet_link")
+  // Marcada pelo mentor depois do encontro; nula até lá.
+  attendance Attendance?
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
 
   @@index([email])
   @@map("meetings")
+}
+
+enum Attendance {
+  attended
+  noshow
+
+  @@map("attendance")
+}
+
+// Tentativas recentes de agendar, para limitar abusos. `origin` é um resumo do
+// endereço IP, que não dá para desfazer sem a chave.
+model BookingAttempt {
+  id        String   @id @default(uuid()) @db.Uuid
+  origin    String   @db.Char(64)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+
+  @@index([origin, createdAt])
+  @@map("booking_attempts")
 }

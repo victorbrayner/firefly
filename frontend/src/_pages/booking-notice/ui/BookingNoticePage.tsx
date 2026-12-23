@@ -3,29 +3,28 @@
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { FREE_INTERVAL_DAYS, MAX_NO_SHOWS } from 'contracts';
 import { ArtPanel, Button, Row, type TrailArtName } from 'design-system';
-import { RULES, useSchedule, type FreeRefusal } from '@/entities/schedule';
-import { bookingActions, useDraft } from '@/features/book-meeting';
-import { routes } from '@/shared/config';
-import { formatDate, formatMoney, formatShortDate, useRedirect } from '@/shared/lib';
+import { bookingActions, useDraft, type PersonRefusal } from '@/features/book-meeting';
+import { CONTACT_EMAIL, routes } from '@/shared/config';
+import { calendar, formatDate, formatShortDate, useRedirect } from '@/shared/lib';
 import { PageTitle, StudentShell } from '@/shared/ui';
 
 type Copy = { art: TrailArtName; title: string; text: string; actions: ReactNode };
 
+/* A pessoa não pode ter uma mentoria grátis agora: por quê, e a partir de quando pode. */
 export function BookingNoticePage() {
   const router = useRouter();
-  const schedule = useSchedule();
   const { refusal } = useDraft();
   const [ready] = useState(Boolean(refusal));
   useRedirect(!ready, routes.home);
-  if (!schedule || !refusal) return <StudentShell narrow>{null}</StudentShell>;
+  if (!refusal) return <StudentShell narrow>{null}</StudentShell>;
 
-  const look = (filter: 'free' | 'premium', from?: number) => {
-    bookingActions.lookFor(filter, from);
+  const lookFrom = (from: number) => {
+    bookingActions.lookFrom(from);
     router.push(routes.pick('mentoria'));
   };
-  const premium = formatMoney(schedule.prices.premium);
-  const { art, title, text, actions } = describe(refusal, premium, look);
+  const { art, title, text, actions } = describe(refusal, lookFrom);
   return (
     <StudentShell narrow>
       <ArtPanel art={art}>
@@ -37,14 +36,15 @@ export function BookingNoticePage() {
   );
 }
 
-function describe(
-  refusal: FreeRefusal,
-  premium: string,
-  look: (filter: 'free' | 'premium', from?: number) => void
-): Copy {
-  const seePremium = (
-    <Button variant="primary" onClick={() => look('premium')}>
-      Ver horários premium
+function describe(refusal: PersonRefusal, lookFrom: (from: number) => void): Copy {
+  const home = (
+    <Button as={Link} href={routes.home}>
+      Voltar ao início
+    </Button>
+  );
+  const write = (
+    <Button as="a" variant="primary" href={`mailto:${CONTACT_EMAIL}`}>
+      Escrever para mim
     </Button>
   );
   switch (refusal.reason) {
@@ -52,36 +52,41 @@ function describe(
       return {
         art: 'pause',
         title: 'Os horários grátis estão pausados para você',
-        text: `Foram ${RULES.maxNoShows} faltas em mentorias grátis. Você ainda pode agendar um horário premium por ${premium}. Se houve um engano, responda a qualquer e-mail que enviamos.`,
-        actions: seePremium,
+        text: `Foram ${MAX_NO_SHOWS} faltas em mentorias grátis. Se houve um engano, ou se você quer outra chance, escreva para mim.`,
+        actions: (
+          <>
+            {write}
+            {home}
+          </>
+        ),
       };
     case 'alreadyBooked':
       return {
         art: 'calendar',
         title: 'Você já tem uma mentoria grátis marcada',
-        text: `Os detalhes estão no seu e-mail. Dá para ter uma grátis por vez. Para conversar antes, escolha um horário premium por ${premium}.`,
+        text: `Dá para ter uma por vez, com ${FREE_INTERVAL_DAYS} dias entre uma e outra. Depois que ela acontecer, você pode marcar a próxima. Se não foi você quem marcou, escreva para mim.`,
         actions: (
           <>
-            {seePremium}
-            <Button as={Link} href={routes.meetingEmail(refusal.meetingId)}>
-              Reenviar o link por e-mail
-            </Button>
+            {write}
+            {home}
           </>
         ),
       };
-    case 'tooSoon':
+    case 'tooSoon': {
+      const from = calendar.fromDateInput(refusal.from);
       return {
         art: 'clock',
-        title: 'Ainda não deu o intervalo de 15 dias',
-        text: `É uma mentoria grátis a cada 15 dias. A sua próxima pode ser a partir de ${formatDate(refusal.from)}, ou antes disso em horário premium, por ${premium}.`,
+        title: `Ainda não deu o intervalo de ${FREE_INTERVAL_DAYS} dias`,
+        text: `É uma mentoria grátis a cada ${FREE_INTERVAL_DAYS} dias. A sua próxima pode ser a partir de ${formatDate(from)}.`,
         actions: (
           <>
-            <Button variant="primary" onClick={() => look('free', refusal.from)}>
-              Ver grátis a partir de {formatShortDate(refusal.from)}
+            <Button variant="primary" onClick={() => lookFrom(from)}>
+              Ver horários a partir de {formatShortDate(from)}
             </Button>
-            <Button onClick={() => look('premium')}>Ver horários premium</Button>
+            {home}
           </>
         ),
       };
+    }
   }
 }

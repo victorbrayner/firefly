@@ -13,14 +13,7 @@ export {
 export { RULES } from './model/rules';
 export { findSlots, type Slot } from './model/slots';
 export { refundsOnCancel, scheduleActions, useSchedule, type ScheduleState } from './model/store';
-export {
-  isPaused,
-  meetingsOf,
-  normalizeEmail,
-  refuseFree,
-  upcomingOf,
-  type FreeRefusal,
-} from './model/student';
+export { isPaused, meetingsOf, normalizeEmail, upcomingOf } from './model/student';
 export { useMeeting } from './model/useMeeting';
 export { KindTag } from './ui/KindTag';
 export { MeetingFacts } from './ui/MeetingFacts';

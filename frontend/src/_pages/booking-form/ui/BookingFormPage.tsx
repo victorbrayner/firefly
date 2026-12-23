@@ -27,10 +27,10 @@ import {
   type BookingForm,
   type FormErrors,
 } from '@/features/book-meeting';
-import { routes } from '@/shared/config';
+import { CONTACT_EMAIL, routes } from '@/shared/config';
 import { useRedirect } from '@/shared/lib';
 import { PageTitle, StudentShell } from '@/shared/ui';
-import { bookSessionAction, type BookResult } from '../api/book-session-action';
+import { bookSessionAction, type BookProblem } from '../api/book-session-action';
 import { sessionOf } from '../model/session';
 
 export function BookingFormPage() {
@@ -39,7 +39,7 @@ export function BookingFormPage() {
   const draft = useDraft();
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<FormErrors>({});
-  const [result, setResult] = useState<BookResult | null>(null);
+  const [problem, setProblem] = useState<BookProblem | null>(null);
   const [sending, startSending] = useTransition();
   const [ready] = useState(Boolean(draft.slot) && !draft.done);
   useRedirect(!ready, routes.home);
@@ -51,19 +51,27 @@ export function BookingFormPage() {
 
   const bookSession = () => {
     const session = sessionOf(bookingActions.sessionId(), slot.start, form);
-    setResult(null);
+    setProblem(null);
     startSending(async () => {
       // Sem internet, nem chega ao servidor.
-      const answer = await bookSessionAction(session).catch(() => 'failed' as const);
-      setResult(answer);
-      if (answer !== 'booked') return;
-      bookingActions.finish();
-      router.replace(routes.meetingDone(session.id));
+      const found = await bookSessionAction(session).catch(() => ({ reason: 'failed' as const }));
+      switch (found?.reason) {
+        case undefined:
+          bookingActions.finish();
+          return router.replace(routes.meetingDone(session.id));
+        case 'alreadyBooked':
+        case 'tooSoon':
+        case 'paused':
+          bookingActions.refuse(found);
+          return router.push(routes.notice);
+        default:
+          setProblem(found);
+      }
     });
   };
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (sending || result === 'booked') return;
+    if (sending || draft.done) return;
     const found = validateForm(service, form);
     setErrors(found);
     const [first] = Object.keys(found);
@@ -76,9 +84,7 @@ export function BookingFormPage() {
       return;
     }
     if (service === 'mentoria') return bookSession();
-    const next = bookingActions.submit()?.next;
-    if (next === 'pix') router.push(routes.pix);
-    if (next === 'refused') router.push(routes.notice);
+    if (bookingActions.submit()?.next === 'pix') router.push(routes.pix);
   };
   const field = (name: keyof BookingForm) => ({
     name,
@@ -146,20 +152,27 @@ export function BookingFormPage() {
             </>
           )}
           <div role="alert">
-            {result === 'taken' && (
+            {problem?.reason === 'taken' && (
               <Note>
                 <strong>Esse horário acabou de ser ocupado.</strong> O que você escreveu continua
                 aqui. Escolha outro horário para confirmar.
               </Note>
             )}
-            {result === 'failed' && (
+            {problem?.reason === 'tooManyAttempts' && (
+              <Note>
+                <strong>Foram muitas tentativas pela sua conexão.</strong> O que você escreveu
+                continua aqui. Tente de novo em uma hora ou, se preferir,{' '}
+                <a href={`mailto:${CONTACT_EMAIL}`}>escreva para mim</a>.
+              </Note>
+            )}
+            {problem?.reason === 'failed' && (
               <Note>
                 <strong>Não foi possível confirmar agora.</strong> O que você escreveu continua
                 aqui. Espere alguns segundos e tente de novo.
               </Note>
             )}
           </div>
-          {result === 'taken' ? (
+          {problem?.reason === 'taken' ? (
             <Button as={Link} variant="primary" wide href={routes.pick(service)}>
               Escolher outro horário
             </Button>

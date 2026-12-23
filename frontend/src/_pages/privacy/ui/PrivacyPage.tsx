@@ -34,6 +34,11 @@ export function PrivacyPage() {
               <strong>Os seus encontros:</strong> dia, hora, mudanças, cancelamentos e se você
               compareceu.
             </li>
+            <li>
+              <strong>Tentativas de agendar:</strong> um código criado a partir do endereço IP da
+              sua conexão, para limitar pedidos repetidos. Não guardo o endereço. O código vale por
+              uma hora e é apagado no próximo pedido de agendamento que chegar depois disso.
+            </li>
           </ul>
           <p>
             Você não cria conta nem senha. O que você digita só é enviado quando você confirma o
@@ -54,6 +59,7 @@ export function PrivacyPage() {
             <li>Marcar o encontro e enviar a confirmação, o link e os lembretes por e-mail.</li>
             <li>Me preparar para a nossa conversa.</li>
             <li>Aplicar as regras da mentoria grátis, como o intervalo de 15 dias e as faltas.</li>
+            <li>Evitar que alguém ocupe a agenda com pedidos em massa.</li>
             <li>Contar quantos encontros aconteceram e como as pessoas chegaram até aqui.</li>
           </ul>
           <p>

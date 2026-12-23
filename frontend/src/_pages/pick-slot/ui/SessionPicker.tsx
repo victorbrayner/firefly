@@ -9,6 +9,7 @@ import { bookingActions, LeaveGuard, MyMeetings, useDraft } from '@/features/boo
 import { routes } from '@/shared/config';
 import { formatDate, formatDay, formatTime } from '@/shared/lib';
 import { openingSlots } from '../model/openings';
+import { ClosedSchedule } from './ClosedSchedule';
 import { SlotPicker } from './SlotPicker';
 
 type Props = { openings: Openings; today: string };
@@ -36,16 +37,20 @@ export function SessionPicker({ openings, today }: Props) {
         </Note>
       )}
       {schedule && <MyMeetings schedule={schedule} />}
-      <SlotPicker
-        now={now}
-        lastMonth={lastMonth}
-        slots={slots}
-        mine={mine}
-        minutes={30}
-        chosen={slot}
-        onChoose={bookingActions.choose}
-        legend={mine.length ? [{ mark: 'own', label: 'Seu encontro' }] : []}
-      />
+      {slots.length ? (
+        <SlotPicker
+          now={now}
+          lastMonth={lastMonth}
+          slots={slots}
+          mine={mine}
+          minutes={30}
+          chosen={slot}
+          onChoose={bookingActions.choose}
+          legend={mine.length ? [{ mark: 'own', label: 'Seu encontro' }] : []}
+        />
+      ) : (
+        <ClosedSchedule />
+      )}
       {slot && (
         <SelectionBar
           title={`${formatDay(slot.start)}, ${formatTime(slot.start)}`}

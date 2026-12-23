@@ -4,7 +4,7 @@ export {
   useDraft,
   type BookingForm,
   type Choice,
-  type KindFilter,
+  type PersonRefusal,
 } from './model/draft';
 export { validateForm, type FormErrors } from './model/validate';
 export { BookingSteps } from './ui/BookingSteps';

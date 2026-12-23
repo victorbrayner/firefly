@@ -1,20 +1,23 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import type { BookRefusal } from 'contracts';
 import {
   priceOf,
-  refuseFree,
   RULES,
   scheduleActions,
   type Answers,
-  type FreeRefusal,
   type Kind,
   type NewMeeting,
   type Service,
 } from '@/entities/schedule';
 
 export type Choice = { start: number; kind: Kind };
-export type KindFilter = 'all' | 'free' | 'premium';
+/* Recusas que dependem de quem pede, não do horário. */
+export type PersonRefusal = Extract<
+  BookRefusal,
+  { reason: 'alreadyBooked' | 'tooSoon' | 'paused' }
+>;
 export type BookingForm = { name?: string; email?: string } & Answers;
 /* Horário reservado enquanto o Pix não chega. */
 export type Hold = {
@@ -29,12 +32,11 @@ type Draft = {
   slot: Choice | null;
   // Id do pedido para este horário: repetir o envio não marca duas vezes.
   sessionId: string | null;
-  filter: KindFilter;
   // Mostra horários grátis só a partir desta data.
   freeFrom: number;
   form: BookingForm;
   hold: Hold | null;
-  refusal: FreeRefusal | null;
+  refusal: PersonRefusal | null;
   // Já virou encontro: o próximo agendamento começa do zero.
   done: boolean;
 };
@@ -44,7 +46,6 @@ const empty: Draft = {
   hours: 1,
   slot: null,
   sessionId: null,
-  filter: 'all',
   freeFrom: 0,
   form: {},
   hold: null,
@@ -74,8 +75,7 @@ export const useDraft = () =>
 export const minutesOf = ({ service, hours }: Pick<Draft, 'service' | 'hours'>) =>
   service === 'aula' ? hours * 60 : 30;
 
-export type SubmitResult =
-  { next: 'done'; meetingId: number } | { next: 'pix' } | { next: 'refused' };
+export type SubmitResult = { next: 'done'; meetingId: number } | { next: 'pix' };
 
 const confirm = (meeting: NewMeeting) => {
   const meetingId = scheduleActions.book(meeting);
@@ -98,11 +98,6 @@ export const bookingActions = {
   },
   choose: (slot: Choice | null) => set({ slot, sessionId: null }),
   setHours: (hours: number) => set({ hours, slot: null }),
-  setFilter: (filter: KindFilter) =>
-    set({
-      filter,
-      slot: filter === 'all' || draft.slot?.kind === filter ? draft.slot : null,
-    }),
   write: (field: keyof BookingForm, value: string) =>
     set({ form: { ...draft.form, [field]: value } }),
 
@@ -113,6 +108,7 @@ export const bookingActions = {
     return id;
   },
   finish: () => set({ done: true }),
+  refuse: (refusal: PersonRefusal) => set({ refusal }),
 
   /* Aula: ainda de demonstração. */
   submit(): SubmitResult | null {
@@ -121,12 +117,6 @@ export const bookingActions = {
     const schedule = scheduleActions.read();
     const { name = '', email = '', ...answers } = form;
     const minutes = minutesOf(draft);
-    const refusal =
-      slot.kind === 'free' ? refuseFree({ ...schedule, now: Date.now() }, email, slot.start) : null;
-    if (refusal) {
-      set({ refusal });
-      return { next: 'refused' };
-    }
     const meeting: NewMeeting = {
       service,
       kind: slot.kind,
@@ -153,5 +143,5 @@ export const bookingActions = {
   releaseHold: () => set({ hold: null }),
 
   /* Depois de uma recusa */
-  lookFor: (filter: 'free' | 'premium', freeFrom = 0) => set({ slot: null, filter, freeFrom }),
+  lookFrom: (freeFrom: number) => set({ slot: null, freeFrom }),
 };
