@@ -8,7 +8,7 @@
   "scripts": {
     "dev": "nest start --watch",
     "build": "nest build",
-    "bundle:netlify": "esbuild dist/serverless.js --bundle --platform=node --target=node24 --keep-names --outfile=dist/netlify/server.cjs --banner:js=\"// deploy $DEPLOY_STAMP\" --external:@nestjs/microservices --external:@nestjs/websockets --external:class-transformer --external:class-validator --external:pg-native",
+    "bundle:netlify": "esbuild dist/serverless.js --bundle --platform=node --target=node24 --keep-names --outfile=dist/netlify/server.cjs --footer:js=\"globalThis.DEPLOY_STAMP='$DEPLOY_STAMP';\" --external:@nestjs/microservices --external:@nestjs/websockets --external:class-transformer --external:class-validator --external:pg-native",
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "start": "nest start",

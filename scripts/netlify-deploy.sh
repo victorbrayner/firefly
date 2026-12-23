@@ -24,7 +24,8 @@ esac
 api_key="$(node -p "require('node:crypto').randomBytes(32).toString('hex')")"
 
 # O Netlify reaproveita, com as variáveis antigas, a função cujo conteúdo não mudou.
-# Esta marca entra no pacote da API para ela subir sempre com a chave nova.
+# Esta marca entra no código da API (comentários são descartados) para ela subir
+# sempre com a chave nova.
 export DEPLOY_STAMP="$(date -u +%Y%m%dT%H%M%SZ)-$RANDOM"
 
 # Os registros do GitHub Actions são públicos: esconde o que não é um secret dele.
