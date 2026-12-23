@@ -1,10 +1,10 @@
 import { redirect } from 'next/navigation';
 import { Subtitle } from 'design-system';
 import { findMeeting, MeetingFailed, stageOf } from '@/entities/student-meeting';
+import { findOpenings } from '@/entities/opening';
 import { routes } from '@/shared/config';
 import { calendar, formatDay, formatTime } from '@/shared/lib';
 import { PageTitle, StudentShell } from '@/shared/ui';
-import { findOpenings } from '../api/find-openings';
 import { ClosedSchedule, OpeningsFailed } from './ClosedSchedule';
 import { MoveSession } from './MoveSession';
 

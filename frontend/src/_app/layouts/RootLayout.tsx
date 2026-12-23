@@ -16,9 +16,13 @@ const lexend = Lexend({
 });
 
 export const metadata: Metadata = {
-  title: { default: 'Firefly: mentoria de carreira em TI', template: '%s | Firefly' },
+  // Endereço completo da imagem de compartilhamento (app/opengraph-image.png).
+  metadataBase: process.env.SITE_URL ? new URL(process.env.SITE_URL) : null,
+  title: { default: 'Firefly: mentoria grátis de carreira em TI', template: '%s | Firefly' },
   description: 'Converse por 30 minutos, de graça, sobre a sua carreira em TI. Tudo online.',
-  // Sai no lançamento: por enquanto a agenda é de demonstração.
+  openGraph: { type: 'website', locale: 'pt_BR', siteName: 'Firefly' },
+  twitter: { card: 'summary_large_image' },
+  // Sai no lançamento.
   robots: { index: false, follow: false },
 };
 

@@ -1,8 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { openSchedule } from './open-schedule';
 
-// Os horários da mentoria vêm da API; a aula ainda é de demonstração e
-// vive na memória da página.
 test.beforeAll(({ browser }) => openSchedule(browser));
 test.use({
   contextOptions: { reducedMotion: 'reduce' },
@@ -162,24 +160,6 @@ test('refuses a second free session and says why', async ({ page }) => {
   }
   await page.getByRole('link', { name: 'Voltar ao início' }).click();
   await expect(page).toHaveURL('/');
-});
-
-test('books a lesson with Pix', async ({ page }) => {
-  await page.goto('/agendar/aula');
-  await button(page, /^2h/).click();
-  await chooseFirstSlot(page);
-  await button(page, 'Continuar').click();
-  await fillPerson(page);
-  await page.getByLabel('O que você quer aprender nesta aula?').fill('React');
-  await button(page, 'Ir para o Pix').click();
-  await expect(page.getByRole('heading', { name: 'Pague com Pix para confirmar' })).toBeVisible();
-  await button(page, /Simular pagamento/).click();
-  await expect(page.getByRole('heading', { name: 'Está marcado' })).toBeVisible();
-
-  await page.getByRole('link', { name: 'Mudar ou cancelar' }).click();
-  await button(page, 'Cancelar encontro').click();
-  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar encontro' }).click();
-  await expect(page.getByRole('link', { name: 'Agendar outro horário' })).toBeVisible();
 });
 
 test('has no sideways scroll on a small phone', async ({ page }) => {

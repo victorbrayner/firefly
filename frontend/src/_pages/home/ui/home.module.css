@@ -22,6 +22,11 @@
   color: var(--soft);
 }
 
+.notice {
+  margin-bottom: var(--s5);
+  color: var(--soft);
+}
+
 .left strong {
   color: var(--accent-ink);
   font-weight: 600;

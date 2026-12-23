@@ -160,6 +160,9 @@ sem justificar em ADR.
   Google do mentor conta como compromisso.
 - Na etapa 1 o site só agenda mentoria grátis; aula aparece como "combine por
   e-mail" e premium não aparece.
+- A página inicial mostra o primeiro horário livre de cada um dos próximos dias, com até um
+  minuto de atraso: no Netlify, uma cópia da página atende as visitas desse minuto. As telas
+  de aula e de Pix continuam no código, sem endereço, até a etapa 2.
 - O evento da mentoria se chama "Carreira em TI: {aluno} e Victor Brayner", o mesmo nome
   na agenda do mentor e no arquivo de agenda do aluno.
 - O aluno não é convidado no evento do Google: recebe o link por e-mail e o mentor

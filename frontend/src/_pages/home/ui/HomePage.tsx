@@ -4,7 +4,7 @@ import { Button, FinalStop, FireflyMark, TrailArt, type TrailArtName } from 'des
 import { CONTACT_EMAIL, routes } from '@/shared/config';
 import { GardenHero, HomeShell, Lead } from '@/shared/ui';
 import css from './home.module.css';
-import { ClosingCall, LessonPrice, NextSlots, PremiumPrice } from './LiveSchedule';
+import { ClosingCall, NextSlots } from './NextSlots';
 import photo from './victor.jpg';
 
 /* Uma palavra por elemento: na troca de tema, cada uma muda quando o céu passa por ela. */
@@ -24,10 +24,12 @@ const AUDIENCE: [text: string, art: TrailArtName][] = [
 ];
 
 const HOW_IT_WORKS = [
-  ['Escolha o horário', 'Você vê na hora o que está livre, grátis ou premium.'],
+  ['Escolha o horário', 'Você vê na hora o que está livre.'],
   ['Conte sobre você', 'Um formulário curto, sem criar conta nem senha.'],
   ['Receba o link', 'A confirmação e o link do Google Meet chegam por e-mail.'],
 ];
+
+const LESSON_MAIL = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent('Aula particular')}`;
 
 const EmailLink = ({ children }: { children: string }) => (
   <a href={`mailto:${CONTACT_EMAIL}`}>{children}</a>
@@ -39,23 +41,14 @@ const QUESTIONS = [
     answer: 'Sim. Você pode ter uma mentoria grátis marcada por vez, e uma a cada 15 dias.',
   },
   {
-    question: 'O que é o horário premium?',
-    answer: (
-      <>
-        É a mesma mentoria de 30 minutos, em horários mais disputados. Custa <PremiumPrice />.
-      </>
-    ),
-  },
-  {
     question: 'Posso cancelar ou mudar o horário?',
-    answer:
-      'Pode, até 24 horas antes. Se você pagou, o valor volta inteiro por Pix. Depois desse prazo, não há reembolso nem troca de horário.',
+    answer: 'Pode, até 24 horas antes, pelo link que vai no e-mail de confirmação.',
   },
   {
     question: 'Também tem encontro presencial?',
     answer: (
       <>
-        Tem, mas não por aqui: este site agenda só encontros online. Para combinar um presencial,
+        Tem, mas não por aqui: este site só agenda encontros online. Para combinar um presencial,
         escreva para <EmailLink>{CONTACT_EMAIL}</EmailLink>.
       </>
     ),
@@ -83,15 +76,15 @@ export function HomePage() {
               <FinalStop />
             </h1>
             <Lead>
-              Converse comigo por 30 minutos, de graça, ou marque uma aula particular. Tudo online,
-              sem criar conta.
+              Converse comigo por 30 minutos, de graça, sobre a área, os estudos e os próximos
+              passos. Tudo online, sem criar conta.
             </Lead>
             <div className={css.actions}>
               <Button as={Link} variant="primary" href={routes.pick('mentoria')}>
                 Agendar mentoria grátis
               </Button>
-              <Button as={Link} href={routes.pick('aula')}>
-                Agendar aula
+              <Button as="a" href={LESSON_MAIL}>
+                Combinar uma aula
               </Button>
             </div>
           </>
@@ -137,10 +130,8 @@ export function HomePage() {
               <dd>Grátis</dd>
             </div>
             <div>
-              <dt>Horário premium</dt>
-              <dd>
-                <PremiumPrice />
-              </dd>
+              <dt>Onde</dt>
+              <dd>Google Meet</dd>
             </div>
           </dl>
           <Button as={Link} variant="primary" href={routes.pick('mentoria')}>
@@ -151,8 +142,8 @@ export function HomePage() {
           <div>
             <h3>Aula particular</h3>
             <p>
-              Você escolhe o tema e a gente estuda junto, no seu ritmo. Prefere presencial?{' '}
-              <EmailLink>Combine por e-mail</EmailLink>.
+              Você escolhe o tema e a gente estuda junto, no seu ritmo, online ou presencial. O
+              horário e o valor a gente combina por e-mail.
             </p>
           </div>
           <dl>
@@ -162,17 +153,11 @@ export function HomePage() {
             </div>
             <div>
               <dt>Preço</dt>
-              <dd>
-                <LessonPrice /> por hora
-              </dd>
-            </div>
-            <div>
-              <dt>Pagamento</dt>
-              <dd>Pix</dd>
+              <dd>A combinar</dd>
             </div>
           </dl>
-          <Button as={Link} href={routes.pick('aula')}>
-            Ver horários da aula
+          <Button as="a" href={LESSON_MAIL}>
+            Combine por e-mail
           </Button>
         </article>
       </section>

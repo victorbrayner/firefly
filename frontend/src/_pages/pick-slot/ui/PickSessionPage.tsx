@@ -1,10 +1,10 @@
 import { Suspense } from 'react';
 import { Muted, Subtitle } from 'design-system';
 import { BookingSteps } from '@/features/book-meeting';
+import { findOpenings } from '@/entities/opening';
 import { routes } from '@/shared/config';
 import { calendar } from '@/shared/lib';
 import { PageTitle, StudentShell } from '@/shared/ui';
-import { findOpenings } from '../api/find-openings';
 import { ClosedSchedule, OpeningsFailed } from './ClosedSchedule';
 import { SessionPicker } from './SessionPicker';
 
