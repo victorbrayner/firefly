@@ -7,7 +7,7 @@ export type BookedSession = {
   id: string;
   start: Date;
   end: Date;
-  createdAt: Date;
+  revision: number;
   name: string;
   email: string;
   answers: SessionAnswers;
@@ -31,25 +31,41 @@ function fullDate(date: Date): string {
   return `${day[0].toUpperCase()}${day.slice(1)}, ${dayAndMonth(date).replace(/^1 /, '1º ')}`;
 }
 
-const when = ({ start, end }: BookedSession) => [
+export const when = ({ start, end }: BookedSession) => [
   { label: 'Data', value: fullDate(start) },
   { label: 'Horário', value: `${clock(start)} às ${clock(end)} (Brasília)` },
 ];
-const short = ({ start }: BookedSession) => `${shortDate(start)} às ${clock(start)}`;
+export const short = ({ start }: { start: Date }) => `${shortDate(start)} às ${clock(start)}`;
 
 /* Quem digita o e-mail pode não ser o dono dele: só um nome comum entra na saudação. */
-function greeting(name: string): string {
+export function greeting(name: string): string {
   const first = name.trim().split(/\s+/)[0];
   return /^[\p{L}\p{M}'’-]{1,30}$/u.test(first) ? `Oi, ${first}!` : 'Oi!';
 }
 
+export const roomOf = ({ meetLink }: BookedSession): string | Link =>
+  meetLink ? { text: 'Entrar na sala do Google Meet', href: meetLink } : 'Google Meet';
+
+export const pageOf = ({ id }: BookedSession, siteUrl: string) => `${siteUrl}/encontro/${id}`;
+
+export const calendarAttachment = (session: BookedSession, page: string) => {
+  const { id, start, end, revision, title, meetLink } = session;
+  const description = [
+    meetLink ? `Sala: ${meetLink}` : 'O link da sala chega por e-mail.',
+    `Mudar ou cancelar: ${page}`,
+  ].join('\n');
+  const location = meetLink ?? 'Google Meet';
+  const changedAt = new Date();
+  return {
+    filename: 'encontro.ics',
+    content: calendarFile({ id, start, end, revision, title, description, location, changedAt }),
+  };
+};
+
 /* Confirmação para o aluno, com o arquivo de agenda. */
 export function studentEmail(session: BookedSession, siteUrl: string): Email {
-  const { id, meetLink, email, start, end, createdAt, title } = session;
-  const page = `${siteUrl}/encontro/${id}`;
-  const room: string | Link = meetLink
-    ? { text: 'Entrar na sala do Google Meet', href: meetLink }
-    : 'Google Meet';
+  const { id, meetLink, email } = session;
+  const page = pageOf(session, siteUrl);
   return {
     key: `${id}/confirmation`,
     to: email,
@@ -67,7 +83,7 @@ export function studentEmail(session: BookedSession, siteUrl: string): Email {
         facts: [
           { label: 'Encontro', value: 'Mentoria grátis' },
           ...when(session),
-          { label: 'Onde', value: room },
+          { label: 'Onde', value: roomOf(session) },
         ],
       },
       {
@@ -78,17 +94,7 @@ export function studentEmail(session: BookedSession, siteUrl: string): Email {
         note: 'Você recebeu esta mensagem porque alguém agendou uma mentoria com este e-mail. Se não foi você, responda avisando.',
       },
     ]),
-    attachment: {
-      filename: 'encontro.ics',
-      content: calendarFile({
-        ...{ id, start, end, createdAt, title },
-        description: [
-          meetLink ? `Sala: ${meetLink}` : 'O link da sala chega por e-mail.',
-          `Mudar ou cancelar: ${page}`,
-        ].join('\n'),
-        location: meetLink ?? 'Google Meet',
-      }),
-    },
+    attachment: calendarAttachment(session, page),
   };
 }
 

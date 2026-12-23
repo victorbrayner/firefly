@@ -37,7 +37,7 @@ export class OpeningsService {
     const end = instantInBrasilia(`${addMonths(last, 1)}-01`, '00:00');
     const [meetings, commitments] = await Promise.all([
       this.prisma.meeting.findMany({
-        where: { start: { lt: end }, end: { gt: now } },
+        where: { canceledAt: null, start: { lt: end }, end: { gt: now } },
         select: { start: true, end: true },
       }),
       this.commitments({ start: now, end }),

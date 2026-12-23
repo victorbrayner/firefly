@@ -2,7 +2,9 @@ type CalendarEvent = {
   id: string;
   start: Date;
   end: Date;
-  createdAt: Date;
+  changedAt: Date;
+  // Aumenta a cada mudança: o programa de agenda atualiza o evento que já tinha.
+  revision: number;
   title: string;
   description: string;
   location: string;
@@ -35,8 +37,8 @@ export const calendarFile = (event: CalendarEvent): string =>
     'METHOD:PUBLISH',
     'BEGIN:VEVENT',
     `UID:${event.id}@firefly`,
-    'SEQUENCE:0',
-    `DTSTAMP:${stamp(event.createdAt)}`,
+    `SEQUENCE:${event.revision}`,
+    `DTSTAMP:${stamp(event.changedAt)}`,
     `DTSTART:${stamp(event.start)}`,
     `DTEND:${stamp(event.end)}`,
     `SUMMARY:${escape(event.title)}`,

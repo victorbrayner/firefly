@@ -11,6 +11,8 @@ export const SOURCES = [
 // Mentoria grátis: uma marcada por vez, com intervalo, e pausa depois das faltas.
 export const FREE_INTERVAL_DAYS = 15;
 export const MAX_NO_SHOWS = 2;
+// O aluno muda ou cancela sozinho até este prazo.
+export const CHANGE_LIMIT_HOURS = 24;
 
 export const NAME_MAX = 120;
 export const MOTIVATION_MAX = 1000;
@@ -50,8 +52,10 @@ export const MeetingSchema = z.object({
   start: z.iso.datetime(),
   end: z.iso.datetime(),
   meetLink: z.url({ protocol: /^https$/ }).nullable(),
-  // Se a confirmação saiu para o e-mail do aluno.
+  // Se o último aviso (confirmação, mudança ou cancelamento) saiu para o aluno.
   emailed: z.boolean(),
+  moved: z.boolean(),
+  canceled: z.boolean(),
 });
 
 // Por que o encontro não foi marcado. Fala só de quem pediu e nunca traz dados de um
@@ -65,6 +69,19 @@ export const BookRefusalSchema = z.discriminatedUnion('reason', [
   z.object({ reason: z.literal('tooManyAttempts') }),
 ]);
 
+export const MoveSessionSchema = z.object({ start: z.iso.datetime() });
+
+// Por que a mudança ou o cancelamento não foi feito.
+export const ChangeRefusalSchema = z.discriminatedUnion('reason', [
+  z.object({ reason: z.literal('taken') }),
+  z.object({ reason: z.literal('tooSoon'), from: z.iso.date() }),
+  z.object({ reason: z.literal('tooLate') }),
+  z.object({ reason: z.literal('canceled') }),
+  z.object({ reason: z.literal('tooManyAttempts') }),
+]);
+
+export type MoveSession = z.infer<typeof MoveSessionSchema>;
+export type ChangeRefusal = z.infer<typeof ChangeRefusalSchema>;
 export type BookRefusal = z.infer<typeof BookRefusalSchema>;
 export type SessionAnswers = z.infer<typeof SessionAnswersSchema>;
 export type BookSession = z.infer<typeof BookSessionSchema>;

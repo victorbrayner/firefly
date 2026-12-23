@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
 import { Button, CheckMark, Hint, Row, Subtitle } from 'design-system';
 import { findMeeting, MeetingFailed, SessionFacts } from '@/entities/student-meeting';
 import { BookingSteps } from '@/features/book-meeting';
@@ -14,15 +15,17 @@ export async function SessionConfirmedPage({ id }: { id: string }) {
         <MeetingFailed href={routes.meetingDone(id)} />
       </StudentShell>
     );
+  if (meeting.canceled) redirect(routes.meeting(id));
+  const { moved } = meeting;
   return (
     <StudentShell narrow garden="joined" help>
-      <BookingSteps current="Pronto" paid={false} />
+      {!moved && <BookingSteps current="Pronto" paid={false} />}
       <GardenHero
         arrival
         text={
           <>
-            <CheckMark arrival={id} />
-            <PageTitle>Está marcado</PageTitle>
+            <CheckMark arrival={`${id} ${meeting.start}`} />
+            <PageTitle>{moved ? 'Horário alterado' : 'Está marcado'}</PageTitle>
             {meeting.emailed ? (
               <>
                 <Subtitle>Enviamos os detalhes para o seu e-mail.</Subtitle>

@@ -39,14 +39,24 @@ export {
   BookRefusalSchema,
   BookSessionSchema,
   CAREER_STAGES,
+  CHANGE_LIMIT_HOURS,
+  ChangeRefusalSchema,
   FREE_INTERVAL_DAYS,
   MAX_NO_SHOWS,
   MeetingSchema,
   MOTIVATION_MAX,
+  MoveSessionSchema,
   NAME_MAX,
   SessionAnswersSchema,
   SOURCES,
   StudentEmailSchema,
   StudentNameSchema,
 } from './src/meetings';
-export type { BookRefusal, BookSession, Meeting, SessionAnswers } from './src/meetings';
+export type {
+  BookRefusal,
+  BookSession,
+  ChangeRefusal,
+  Meeting,
+  MoveSession,
+  SessionAnswers,
+} from './src/meetings';

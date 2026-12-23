@@ -54,7 +54,7 @@ model ReleasedMonth {
 }
 
 // Encontros marcados. O id é secreto: abre a página do encontro para o aluno. A
-// migration impede no banco que dois encontros se cruzem (meetings_no_overlap),
+// migration impede no banco que dois encontros não cancelados se cruzem (meetings_no_overlap),
 // regra que o Prisma não sabe descrever.
 model Meeting {
   id         String      @id @db.Uuid
@@ -66,8 +66,11 @@ model Meeting {
   answers    Json
   // Nulo enquanto o Google não cria a sala.
   meetLink   String?     @map("meet_link")
-  // Quando a confirmação saiu para o aluno; nulo se o envio falhou.
+  // Quando o último aviso saiu para o aluno; nulo se o envio falhou.
   emailedAt  DateTime?   @map("emailed_at") @db.Timestamptz(3)
+  // Quantas vezes mudou de horário.
+  revision   Int         @default(0)
+  canceledAt DateTime?   @map("canceled_at") @db.Timestamptz(3)
   // Marcada pelo mentor depois do encontro; nula até lá.
   attendance Attendance?
   createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)

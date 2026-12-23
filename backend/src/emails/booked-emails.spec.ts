@@ -4,7 +4,7 @@ const session: BookedSession = {
   id: '7f1b2c3d-0000-4000-8000-0123456789ab',
   start: new Date('2027-01-01T12:00:00.000Z'),
   end: new Date('2027-01-01T12:30:00.000Z'),
-  createdAt: new Date('2026-12-23T10:00:00.000Z'),
+  revision: 0,
   name: 'Ana Souza',
   email: 'ana@example.com',
   answers: { stage: 'Júnior', firstTime: true, source: 'YouTube', motivation: 'Mudar\nde <área>' },

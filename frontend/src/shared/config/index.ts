@@ -11,7 +11,7 @@ export const routes = {
   notice: '/agendar/aviso',
   meeting: (id: number | string) => `/encontro/${id}`,
   meetingDone: (id: number | string) => `/encontro/${id}/pronto`,
-  meetingMove: (id: number) => `/encontro/${id}/horario`,
+  meetingMove: (id: number | string) => `/encontro/${id}/horario`,
   meetingEmail: (id: number) => `/encontro/${id}/email`,
   mentor: '/mentor',
   mentorLogin: '/mentor/entrar',

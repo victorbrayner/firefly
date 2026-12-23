@@ -69,6 +69,31 @@ test('books a free session, starting from the home page', async ({ page }) => {
   await expect(page.getByRole('link', { name: 'Entrar na sala do Google Meet' })).toBeVisible();
   await page.getByRole('link', { name: 'Mude ou cancele' }).click();
   await expect(page.getByRole('heading', { name: 'Seu encontro' })).toBeVisible();
+
+  // Muda o horário: o antigo volta para a agenda, e o e-mail novo vale para os dois.
+  const facts = page.locator('[data-ui=facts]');
+  await expect(facts).toContainText('Entrar na sala do Google Meet');
+  const before = await facts.innerText();
+  await page.getByRole('link', { name: 'Mudar horário' }).click();
+  await chooseLateSlot(page, 1);
+  await button(page, 'Confirmar novo horário').click();
+  await expect(page.getByRole('heading', { name: 'Horário alterado' })).toBeVisible();
+  await expect(facts).toContainText('Entrar na sala do Google Meet');
+  expect(await facts.innerText()).not.toBe(before);
+  await page.goto(`http://localhost:9000/emails?to=${encodeURIComponent(email)}`);
+  await expect(page.getByText('O horário do nosso encontro mudou.')).toBeVisible();
+
+  // Cancela: manter é a opção em destaque.
+  await page.getByRole('link', { name: 'Mude ou cancele' }).click();
+  await button(page, 'Cancelar encontro').click();
+  await expect(page.getByRole('dialog').getByText('Manter encontro')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('heading', { name: 'Seu encontro' })).toBeVisible();
+  await button(page, 'Cancelar encontro').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Cancelar encontro' }).click();
+  await expect(page.getByRole('heading', { name: 'Encontro cancelado' })).toBeVisible();
+  await page.goto(`http://localhost:9000/emails?to=${encodeURIComponent(email)}`);
+  await expect(page.getByText('Nosso encontro foi cancelado')).toBeVisible();
 });
 
 test('invites the slower of two students to pick again, keeping the answers', async ({

@@ -122,6 +122,10 @@ sem justificar em ADR.
   marcada por vez; 15 dias entre uma e outra, contados em dias inteiros desde a última
   que aconteceu (sem presença marcada, conta como feita; falta não conta); com 2 faltas,
   pausa. A recusa diz o motivo e a data, nunca dados do encontro.
+- Pelo link do e-mail, o aluno muda o horário ou cancela até 24 horas antes. O horário
+  antigo só é solto quando o novo é confirmado, e o novo segue as mesmas regras de um
+  agendamento. Encontro cancelado continua guardado, libera o horário e não conta para
+  os 15 dias. Se o Google falhar, a mudança vale assim mesmo e o e-mail do mentor avisa.
 - Cada conexão faz até 10 pedidos de agendamento por hora. O banco guarda só um código
   derivado do endereço IP, apagado depois disso.
 - Google para login do mentor, agenda e sala do Meet (ADR 0012). Só eventos

@@ -1,0 +1,56 @@
+import { Injectable, Logger } from '@nestjs/common';
+import { Calendar, type NewEvent } from '../calendar/calendar';
+import { withPatience } from '../common/patience';
+import { PrismaService } from '../prisma/prisma.service';
+
+// O aluno não espera mais que isto pelo Google.
+const GOOGLE_PATIENCE = 8000;
+
+/* O evento de cada encontro na agenda do mentor. O encontro vale mesmo sem ele: aqui,
+   falha do Google vira nulo ou falso, nunca erro. */
+@Injectable()
+export class EventService {
+  private readonly logger = new Logger(EventService.name);
+
+  constructor(
+    private readonly calendar: Calendar,
+    private readonly prisma: PrismaService,
+  ) {}
+
+  /* O link da sala, ou nulo enquanto ela não existe. */
+  create(event: NewEvent): Promise<string | null> {
+    return this.attempt('criar', this.createAndSave(event));
+  }
+
+  /* Leva o evento para o novo horário; cria um se ele nunca existiu. */
+  async move(event: NewEvent, meetLink: string | null) {
+    const { id, start, end } = event;
+    const work = this.calendar
+      .move(id, { start, end })
+      .then((moved) => (moved && meetLink ? meetLink : this.createAndSave(event)))
+      .then((link) => ({ link }));
+    const result = await this.attempt('mudar', work);
+    return { updated: result !== null, meetLink: result?.link ?? meetLink };
+  }
+
+  async remove(id: string): Promise<boolean> {
+    const work = this.calendar.remove(id).then(() => true);
+    return (await this.attempt('apagar', work)) ?? false;
+  }
+
+  private async createAndSave(event: NewEvent): Promise<string | null> {
+    const { meetLink } = await this.calendar.create(event);
+    if (meetLink)
+      await this.prisma.meeting.updateMany({ where: { id: event.id }, data: { meetLink } });
+    return meetLink;
+  }
+
+  private async attempt<T>(action: string, work: Promise<T>): Promise<T | null> {
+    try {
+      return await withPatience(work, GOOGLE_PATIENCE);
+    } catch (error) {
+      this.logger.warn(`Não deu para ${action} o evento: ${(error as Error).message}`);
+      return null;
+    }
+  }
+}

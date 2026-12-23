@@ -1,5 +1,5 @@
 import { ArtPanel, Button, Row } from 'design-system';
-import { INSTAGRAM_URL, LINKEDIN_URL, routes } from '@/shared/config';
+import { INSTAGRAM_URL, LINKEDIN_URL } from '@/shared/config';
 
 export const ClosedSchedule = () => (
   <ArtPanel art="moon">
@@ -16,12 +16,12 @@ export const ClosedSchedule = () => (
   </ArtPanel>
 );
 
-export const OpeningsFailed = () => (
+export const OpeningsFailed = ({ href }: { href: string }) => (
   <ArtPanel art="tangle">
     <h2>Não foi possível carregar os horários</h2>
     <p>O servidor não respondeu. Espere alguns segundos e tente de novo.</p>
     {/* Recarrega a página inteira, para buscar de novo. */}
-    <Button as="a" variant="primary" href={routes.pick('mentoria')}>
+    <Button as="a" variant="primary" href={href}>
       Tentar de novo
     </Button>
   </ArtPanel>

@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
-import { MoveMeetingPage } from '@/_pages/pick-slot';
+import { MoveMeetingPage, MoveSessionPage } from '@/_pages/pick-slot';
 
-export const metadata: Metadata = { title: 'Escolha o novo horário' };
+export const metadata: Metadata = { title: 'Escolha o novo horário', robots: { index: false } };
 
 export default async function Page({ params }: PageProps<'/encontro/[id]/horario'>) {
-  return <MoveMeetingPage id={Number((await params).id)} />;
+  const { id } = await params;
+  // Só os encontros de demonstração têm número; os da API têm um id secreto.
+  return /^\d+$/.test(id) ? <MoveMeetingPage id={Number(id)} /> : <MoveSessionPage id={id} />;
 }

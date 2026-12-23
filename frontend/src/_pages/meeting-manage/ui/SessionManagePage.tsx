@@ -1,9 +1,14 @@
-import { Button, Panel } from 'design-system';
-import { findMeeting, MeetingFailed, SessionFacts } from '@/entities/student-meeting';
+import type { ReactNode } from 'react';
+import Link from 'next/link';
+import type { Meeting } from 'contracts';
+import { Button, Note, Panel, Row } from 'design-system';
+import { findMeeting, MeetingFailed, SessionFacts, stageOf } from '@/entities/student-meeting';
 import { CONTACT_EMAIL, routes } from '@/shared/config';
+import { formatDay, formatTime } from '@/shared/lib';
 import { PageTitle, StudentShell } from '@/shared/ui';
+import { CancelSession } from './CancelSession';
 
-/* Mentoria aberta pelo link do e-mail. Mudar e cancelar ainda são feitos por mensagem. */
+/* Mentoria aberta pelo link do e-mail: ver, mudar o horário ou cancelar. */
 export async function SessionManagePage({ id }: { id: string }) {
   const meeting = await findMeeting(id);
   if (!meeting)
@@ -12,16 +17,60 @@ export async function SessionManagePage({ id }: { id: string }) {
         <MeetingFailed href={routes.meeting(id)} />
       </StudentShell>
     );
+  const { canceled } = meeting;
   return (
     <StudentShell narrow help>
-      <PageTitle>Seu encontro</PageTitle>
-      <Panel as="div" tone="night">
+      <PageTitle key={String(canceled)}>
+        {canceled ? 'Encontro cancelado' : 'Seu encontro'}
+      </PageTitle>
+      <Panel as="div" tone={canceled ? undefined : 'night'}>
         <SessionFacts meeting={meeting} />
       </Panel>
-      <p>Para mudar ou cancelar, escreva para mim até 24 horas antes.</p>
-      <Button as="a" variant="primary" href={`mailto:${CONTACT_EMAIL}`}>
-        Escrever para mim
-      </Button>
+      {nextStep(meeting)}
     </StudentShell>
   );
+}
+
+const Again = ({ children }: { children: ReactNode }) => (
+  <>
+    <p>{children}</p>
+    <Button as={Link} variant="primary" href={routes.pick('mentoria')}>
+      Agendar outro horário
+    </Button>
+  </>
+);
+
+function nextStep(meeting: Meeting) {
+  const { id, emailed } = meeting;
+  const start = Date.parse(meeting.start);
+  switch (stageOf(meeting)) {
+    case 'canceled':
+      return (
+        <Again>Nada foi cobrado.{emailed && ' Enviamos a confirmação para o seu e-mail.'}</Again>
+      );
+    case 'over':
+      return <Again>Este encontro já aconteceu.</Again>;
+    case 'late':
+      return (
+        <>
+          <Note>
+            Faltam menos de 24 horas, então não dá mais para mudar nem cancelar por aqui: não
+            haveria tempo de oferecer o horário a outra pessoa. Se surgiu um imprevisto, escreva
+            para mim.
+          </Note>
+          <Button as="a" variant="primary" href={`mailto:${CONTACT_EMAIL}`}>
+            Escrever para mim
+          </Button>
+        </>
+      );
+    case 'open':
+      return (
+        <Row>
+          <Button as={Link} variant="primary" href={routes.meetingMove(id)}>
+            Mudar horário
+          </Button>
+          <CancelSession id={id} when={`${formatDay(start)}, às ${formatTime(start)}`} />
+        </Row>
+      );
+  }
 }

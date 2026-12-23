@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { INestApplication } from '@nestjs/common';
-import { BookRefusalSchema, MeetingSchema, OpeningsSchema } from 'contracts';
+import { BookRefusalSchema, ChangeRefusalSchema, MeetingSchema, OpeningsSchema } from 'contracts';
 import * as request from 'supertest';
 import { Calendar, CalendarUnavailable } from '../src/calendar/calendar';
 import {
@@ -22,9 +22,13 @@ describe('Booking a session (e2e)', () => {
   const busy = jest.fn();
   const create = jest.fn();
   const send = jest.fn();
+  const move = jest.fn();
+  const remove = jest.fn();
   const meetLink = 'https://meet.google.com/abc-defg-hij';
   const month = addMonths(monthInBrasilia(new Date()), 1);
   const at = (clock: string) => instantInBrasilia(`${month}-10`, clock).toISOString();
+
+  const fresh = { emailed: true, moved: false, canceled: false };
 
   const session = (change: object = {}) => ({
     id: randomUUID() as string,
@@ -58,7 +62,7 @@ describe('Booking a session (e2e)', () => {
     app = await createMentorApp((builder) =>
       builder
         .overrideProvider(Calendar)
-        .useValue({ busy, create })
+        .useValue({ busy, create, move, remove })
         .overrideProvider(Mailer)
         .useValue({ send }),
     );
@@ -86,6 +90,8 @@ describe('Booking a session (e2e)', () => {
     busy.mockReset().mockResolvedValue([]);
     create.mockReset().mockResolvedValue({ meetLink });
     send.mockReset().mockResolvedValue(undefined);
+    move.mockReset().mockResolvedValue(true);
+    remove.mockReset().mockResolvedValue(undefined);
     await prisma.releasedMonth.create({ data: { month } });
     await prisma.availabilityDay.createMany({
       data: [0, 1, 2, 3, 4, 5, 6].map((weekday) => ({
@@ -103,7 +109,7 @@ describe('Booking a session (e2e)', () => {
   it('saves the meeting, creates the event and takes the time off the schedule', async () => {
     const body = session();
     const booked = MeetingSchema.parse((await post(body).expect(201)).body);
-    const expected = { id: body.id, start: at('09:00'), end: at('09:30'), meetLink, emailed: true };
+    const expected = { id: body.id, start: at('09:00'), end: at('09:30'), meetLink, ...fresh };
     expect(booked).toEqual(expected);
     expect(await prisma.meeting.findUnique({ where: { id: body.id } })).toMatchObject({
       name: 'Ana Souza',
@@ -243,6 +249,118 @@ describe('Booking a session (e2e)', () => {
   it('refuses incomplete data, saying where', async () => {
     const { body } = await post(session({ name: ' ', email: 'ana' })).expect(400);
     expect(body.issues.map(({ path }: { path: string[] }) => path[0])).toEqual(['name', 'email']);
+  });
+
+  describe('changing', () => {
+    const patch = (id: string, start: string, ip = '203.0.113.1') =>
+      request(app.getHttpServer()).patch(`/meetings/${id}`).set('x-student-ip', ip).send({ start });
+    const cancel = (id: string) => request(app.getHttpServer()).delete(`/meetings/${id}`);
+    const refusalOf = ({ body }: { body: unknown }) => ChangeRefusalSchema.parse(body);
+    const openStarts = async () => {
+      const { body } = await request(app.getHttpServer()).get('/openings').expect(200);
+      return OpeningsSchema.parse(body).starts;
+    };
+    const booked = async (change: object = {}) => {
+      const body = session(change);
+      await post(body).expect(201);
+      send.mockClear();
+      return body.id;
+    };
+    /* Encontro a tantas horas de agora, gravado direto no banco. */
+    const inHours = async (hours: number) => {
+      const start = new Date(Date.now() + hours * 3_600_000);
+      const end = new Date(+start + 1_800_000);
+      const { answers } = session();
+      const person = { name: 'Ana', email: 'ana@example.com', answers };
+      return prisma.meeting.create({ data: { id: randomUUID(), start, end, ...person } });
+    };
+
+    it('moves the meeting and its event, frees the old time and tells both', async () => {
+      const id = await booked();
+      const moved = MeetingSchema.parse((await patch(id, at('09:30')).expect(200)).body);
+      const expected = { start: at('09:30'), end: at('10:00'), meetLink, ...fresh, moved: true };
+      expect(moved).toEqual({ id, ...expected });
+      expect((await get(id).expect(200)).body).toEqual(moved);
+      const when = { start: new Date(at('09:30')), end: new Date(at('10:00')) };
+      expect(move).toHaveBeenCalledWith(id, when);
+      const starts = await openStarts();
+      expect(starts).toContain(at('09:00'));
+      expect(starts).not.toContain(at('09:30'));
+
+      const [[toStudent], [toMentor]] = send.mock.calls;
+      expect(toStudent.subject).toBe(`Novo horário: 10/${month.slice(5)} às 09:30`);
+      expect(toStudent.attachment.content).toContain('SEQUENCE:1');
+      expect(toMentor.text).toContain(`Antes: 10/${month.slice(5)} às 09:00`);
+
+      // Repetir não avisa de novo.
+      await patch(id, at('09:30')).expect(200);
+      expect(send).toHaveBeenCalledTimes(2);
+    });
+
+    it('keeps the current time when the new one is taken', async () => {
+      const id = await booked();
+      await post(session({ start: at('09:30'), email: 'b@example.com' })).expect(201);
+      expect(refusalOf(await patch(id, at('09:30')).expect(409))).toEqual({ reason: 'taken' });
+      expect((await get(id).expect(200)).body).toMatchObject({ start: at('09:00'), moved: false });
+      expect(move).not.toHaveBeenCalled();
+    });
+
+    it('gives a time to only one of several students moving at once', async () => {
+      await prisma.availabilityDay.updateMany({
+        data: { ranges: [{ start: '09:00', end: '12:00' }] },
+      });
+      const clocks = ['09:00', '09:30', '10:00', '10:30'];
+      const ids = await Promise.all(
+        clocks.map((clock, i) => booked({ start: at(clock), email: `a${i}@example.com` })),
+      );
+      const answers = await Promise.all(ids.map((id) => patch(id, at('11:00'))));
+      expect(answers.map(({ status }) => status).sort()).toEqual([200, 409, 409, 409]);
+      expect(await prisma.meeting.count()).toBe(4);
+    });
+
+    it('cancels the meeting and its event, frees the time and tells both', async () => {
+      const id = await booked();
+      const { body } = await cancel(id).expect(200);
+      expect(body).toMatchObject({ id, canceled: true, emailed: true });
+      expect(remove).toHaveBeenCalledWith(id);
+      expect(await openStarts()).toContain(at('09:00'));
+      expect(send.mock.calls.map(([email]) => email.subject)).toEqual([
+        `Encontro cancelado: 10/${month.slice(5)} às 09:00`,
+        `Cancelado: Ana Souza, 10/${month.slice(5)} às 09:00`,
+      ]);
+
+      await cancel(id).expect(200);
+      expect(send).toHaveBeenCalledTimes(2);
+      expect(refusalOf(await patch(id, at('09:30')).expect(409))).toEqual({ reason: 'canceled' });
+      // Cancelar não gasta a mentoria: dá para marcar outra, até no mesmo horário.
+      await post(session()).expect(201);
+    });
+
+    it('is closed in the last 24 hours', async () => {
+      const { id } = await inHours(23.9);
+      expect(refusalOf(await patch(id, at('09:00')).expect(409))).toEqual({ reason: 'tooLate' });
+      expect(refusalOf(await cancel(id).expect(409))).toEqual({ reason: 'tooLate' });
+      expect(send).not.toHaveBeenCalled();
+      await prisma.meeting.deleteMany();
+      await cancel((await inHours(24.1)).id).expect(200);
+    });
+
+    it('goes ahead without Google, and asks the mentor to fix the event', async () => {
+      const id = await booked();
+      move.mockRejectedValue(new CalendarUnavailable('failed'));
+      remove.mockRejectedValue(new CalendarUnavailable('failed'));
+      await patch(id, at('09:30')).expect(200);
+      await cancel(id).expect(200);
+      const mentorTexts = [send.mock.calls[1][0].text, send.mock.calls[3][0].text];
+      for (const text of mentorTexts) expect(text).toContain('não pôde ser atualizado');
+    });
+
+    it('creates the event that was missing, with the room', async () => {
+      create.mockRejectedValueOnce(new CalendarUnavailable('failed'));
+      const id = await booked();
+      move.mockResolvedValue(false);
+      expect((await patch(id, at('09:30')).expect(200)).body).toMatchObject({ meetLink });
+    });
   });
 
   it('does not find a meeting that does not exist', async () => {
