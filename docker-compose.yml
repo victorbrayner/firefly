@@ -47,6 +47,7 @@ services:
       GOOGLE_AUTH_URL: http://localhost:9000/auth
       GOOGLE_TOKEN_URL: http://fake-google:9000/token
       GOOGLE_CALENDAR_URL: http://fake-google:9000
+      GOOGLE_DRIVE_URL: http://fake-google:9000
       # E-mails guardados pelo mesmo serviço, em http://localhost:9000/emails.
       RESEND_API_KEY: fake-key
       RESEND_URL: http://fake-google:9000

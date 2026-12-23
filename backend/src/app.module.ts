@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { AuthModule } from './auth/auth.module';
 import { AvailabilityModule } from './availability/availability.module';
+import { BackupsModule } from './backups/backups.module';
 import { BlocksModule } from './blocks/blocks.module';
 import { CalendarModule } from './calendar/calendar.module';
 import { ConfigModule } from './config/config.module';
@@ -17,6 +18,7 @@ import { TasksModule } from './tasks/tasks.module';
     PrismaModule,
     AuthModule,
     AvailabilityModule,
+    BackupsModule,
     BlocksModule,
     CalendarModule,
     HealthModule,

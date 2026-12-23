@@ -9,6 +9,6 @@ import { GoogleCalendar } from './google-calendar';
   imports: [AuthModule],
   controllers: [CalendarController],
   providers: [GoogleAccess, { provide: Calendar, useClass: GoogleCalendar }],
-  exports: [Calendar],
+  exports: [Calendar, GoogleAccess],
 })
 export class CalendarModule {}

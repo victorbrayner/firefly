@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from 'react';
+import { BackupAlert } from './BackupAlert';
 import { GoogleAlert } from './GoogleAlert';
 import { MentorMenu } from './MentorMenu';
 import { ToMark } from './ToMark';
@@ -17,6 +18,9 @@ export function MentorLayout({ children }: { children: ReactNode }) {
       <main>
         <Suspense fallback={null}>
           <GoogleAlert />
+        </Suspense>
+        <Suspense fallback={null}>
+          <BackupAlert />
         </Suspense>
         {children}
       </main>

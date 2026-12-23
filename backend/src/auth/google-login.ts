@@ -4,6 +4,8 @@ import { ENV, type Env } from '../config/env';
 
 // Ver, criar e apagar eventos só nas agendas do próprio mentor.
 export const CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.events.owned';
+// Ver e mexer só nos arquivos do Google Drive criados pelo próprio Firefly.
+export const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 
 const TokenResponseSchema = z.object({
   id_token: z.string(),
@@ -26,6 +28,7 @@ export type GoogleIdentity = {
   emailVerified: boolean;
   refreshToken?: string;
   canUseCalendar: boolean;
+  canUseDrive: boolean;
 };
 
 @Injectable()
@@ -43,7 +46,7 @@ export class GoogleLogin {
       client_id: this.env.GOOGLE_CLIENT_ID,
       redirect_uri: this.redirectUri,
       response_type: 'code',
-      scope: `openid email ${CALENDAR_SCOPE}`,
+      scope: `openid email ${CALENDAR_SCOPE} ${DRIVE_SCOPE}`,
       access_type: 'offline',
       prompt: options.askConsent ? 'consent' : 'select_account',
       state: options.state,
@@ -73,11 +76,13 @@ export class GoogleLogin {
     if (claims.aud !== GOOGLE_CLIENT_ID || claims.nonce !== nonce || claims.exp * 1000 < Date.now())
       this.fail('identidade não confere');
 
+    const scopes = tokens.data.scope.split(' ');
     return {
       email: claims.email.toLowerCase(),
       emailVerified: claims.email_verified,
       refreshToken: tokens.data.refresh_token,
-      canUseCalendar: tokens.data.scope.split(' ').includes(CALENDAR_SCOPE),
+      canUseCalendar: scopes.includes(CALENDAR_SCOPE),
+      canUseDrive: scopes.includes(DRIVE_SCOPE),
     };
   }
 

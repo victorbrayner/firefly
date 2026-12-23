@@ -22,19 +22,18 @@ export class AuthService {
   async start(): Promise<LoginStart> {
     const account = await this.prisma.googleAccount.findUnique({
       where: { email: this.env.MENTOR_EMAIL },
-      select: { email: true },
+      select: { canBackup: true },
     });
     const [state, nonce] = [random(), random()];
-    // Sem autorização guardada, só a tela de consentimento devolve uma.
-    const url = this.google.authorizationUrl({ state, nonce, askConsent: !account });
+    // Só a tela de consentimento devolve uma autorização nova: sem nenhuma guardada, ou com uma
+    // que não vale para as cópias de segurança, é preciso passar por ela.
+    const url = this.google.authorizationUrl({ state, nonce, askConsent: !account?.canBackup });
     return { url, state, nonce };
   }
 
   async finish({ code, nonce }: LoginFinish): Promise<LoginResult> {
-    const { email, emailVerified, refreshToken, canUseCalendar } = await this.google.exchange(
-      code,
-      nonce,
-    );
+    const { email, emailVerified, refreshToken, canUseCalendar, canUseDrive } =
+      await this.google.exchange(code, nonce);
     if (!emailVerified || email !== this.env.MENTOR_EMAIL)
       return { status: 'refused', reason: 'wrongAccount' };
     if (!canUseCalendar) {
@@ -43,11 +42,15 @@ export class AuthService {
       return { status: 'refused', reason: 'missingCalendar' };
     }
     if (refreshToken) {
-      const sealed = seal(refreshToken, this.env.ENCRYPTION_KEY, email);
+      // Sem o Drive, o mentor entra assim mesmo, e a área dele mostra o que falta.
+      const data = {
+        refreshToken: seal(refreshToken, this.env.ENCRYPTION_KEY, email),
+        canBackup: canUseDrive,
+      };
       await this.prisma.googleAccount.upsert({
         where: { email },
-        create: { email, refreshToken: sealed },
-        update: { refreshToken: sealed },
+        create: { email, ...data },
+        update: data,
       });
     }
 

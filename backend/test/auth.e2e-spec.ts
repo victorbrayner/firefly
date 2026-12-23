@@ -3,7 +3,7 @@ import { Test } from '@nestjs/testing';
 import { LoginResultSchema, LoginStartSchema, MentorSessionSchema } from 'contracts';
 import * as request from 'supertest';
 import { AppModule } from '../src/app.module';
-import { CALENDAR_SCOPE } from '../src/auth/google-login';
+import { CALENDAR_SCOPE, DRIVE_SCOPE } from '../src/auth/google-login';
 import { open } from '../src/auth/secret-box';
 import { ENV, type Env } from '../src/config/env';
 import { PrismaService } from '../src/prisma/prisma.service';
@@ -15,7 +15,9 @@ describe('Mentor login (e2e)', () => {
   const mentor = 'api-test@example.com';
   const day = 86_400_000;
 
-  const googleAnswers = (email: string, scope = CALENDAR_SCOPE, refresh_token?: string) => {
+  const everything = `${CALENDAR_SCOPE} ${DRIVE_SCOPE}`;
+
+  const googleAnswers = (email: string, scope = everything, refresh_token?: string) => {
     const claims = {
       iss: 'https://accounts.google.com',
       aud: 'test-client',
@@ -37,7 +39,7 @@ describe('Mentor login (e2e)', () => {
     return LoginResultSchema.parse(response.body);
   };
   const signIn = async () => {
-    googleAnswers(mentor, CALENDAR_SCOPE, 'google-refresh');
+    googleAnswers(mentor, everything, 'google-refresh');
     const result = await finish();
     if (result.status !== 'ok') throw new Error('login refused');
     return result;
@@ -98,6 +100,14 @@ describe('Mentor login (e2e)', () => {
     googleAnswers(mentor, 'openid email');
     expect(await finish()).toEqual({ status: 'refused', reason: 'missingCalendar' });
     expect(await prompt()).toBe('consent');
+  });
+
+  it('lets the mentor in without Google Drive, and asks for it at the next login', async () => {
+    googleAnswers(mentor, CALENDAR_SCOPE, 'google-refresh');
+    expect((await finish()).status).toBe('ok');
+    expect(await prompt()).toBe('consent');
+    await signIn();
+    expect(await prompt()).toBe('select_account');
   });
 
   it('keeps the stored authorization when Google does not send a new one', async () => {

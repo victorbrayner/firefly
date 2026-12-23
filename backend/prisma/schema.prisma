@@ -25,9 +25,22 @@ model MentorSession {
 model GoogleAccount {
   email        String   @id
   refreshToken String   @map("refresh_token")
+  // Se a autorização também vale para guardar cópias no Google Drive.
+  canBackup    Boolean  @default(false) @map("can_backup")
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   @@map("google_accounts")
+}
+
+// Cópia de segurança de cada dia, no calendário de Brasília.
+model Backup {
+  day      DateTime  @id @db.Date
+  // Nulo enquanto a cópia do dia não dá certo.
+  savedAt  DateTime? @map("saved_at") @db.Timestamptz(3)
+  // Quando o mentor foi avisado da falha.
+  warnedAt DateTime? @map("warned_at") @db.Timestamptz(3)
+
+  @@map("backups")
 }
 
 // Faixas de atendimento de cada dia da semana (0 é domingo), no formato do contrato.

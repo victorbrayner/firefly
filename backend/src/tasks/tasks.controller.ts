@@ -1,4 +1,5 @@
 import { Controller, HttpCode, Post } from '@nestjs/common';
+import { BackupsService } from '../backups/backups.service';
 import { RemindersService } from '../meetings/reminders.service';
 import { RetriesService } from '../meetings/retries.service';
 
@@ -9,16 +10,23 @@ export class TasksController {
   constructor(
     private readonly retries: RetriesService,
     private readonly reminders: RemindersService,
+    private readonly backups: BackupsService,
   ) {}
 
   @Post('run')
   @HttpCode(204)
   async run(): Promise<void> {
-    // Primeiro as salas que faltam, para o lembrete já levar o link. Uma falha ali não o impede.
+    const began = Date.now();
+    // Primeiro as salas que faltam, para o lembrete já levar o link. Uma falha não impede as
+    // tarefas seguintes.
     try {
       await this.retries.run();
     } finally {
-      await this.reminders.run();
+      try {
+        await this.reminders.run();
+      } finally {
+        await this.backups.run(began);
+      }
     }
   }
 }

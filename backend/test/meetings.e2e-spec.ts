@@ -9,6 +9,7 @@ import {
   OpeningsSchema,
 } from 'contracts';
 import * as request from 'supertest';
+import { BackupsService } from '../src/backups/backups.service';
 import { Calendar, CalendarUnavailable } from '../src/calendar/calendar';
 import {
   addDays,
@@ -73,7 +74,9 @@ describe('Booking a session (e2e)', () => {
         .overrideProvider(Calendar)
         .useValue({ ping, busy, create, move, remove, locate })
         .overrideProvider(Mailer)
-        .useValue({ send }),
+        .useValue({ send })
+        .overrideProvider(BackupsService)
+        .useValue({ run: jest.fn() }),
     );
     prisma = app.get(PrismaService);
     const [meetings, days, blocks, months] = await Promise.all([

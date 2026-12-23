@@ -140,6 +140,10 @@ sem justificar em ADR.
 - A mesma tarefa envia os lembretes (`backend/src/meetings/reminders.service.ts`), um a cada
   prazo. O de 24 horas não sai para quem recebeu outro e-mail do encontro nas últimas 12, e um
   lembrete atrasado é deixado de lado. Mudar o horário recomeça os dois.
+- Uma vez por dia, a mesma tarefa guarda uma cópia do banco no Google Drive do mentor
+  (`backend/src/backups/`, ADR 0018) e apaga as de mais de 30 dias. A cópia não leva sessões,
+  a autorização do Google nem os códigos de conexão. Se ela falhar, o mentor recebe um e-mail
+  por dia, e a área dele avisa. O passo a passo para restaurar está em `docs/restauracao.md`.
 - Cada conexão faz até 10 pedidos de agendamento por hora. O banco guarda só um código
   derivado do endereço IP, apagado depois disso.
 - Google para login do mentor, agenda e sala do Meet (ADR 0012). Só eventos

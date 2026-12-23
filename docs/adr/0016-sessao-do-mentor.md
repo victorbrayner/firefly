@@ -9,7 +9,9 @@ funciona com o site e a API em funções separadas, sem memória entre requisiç
 - O backend conversa com o Google e decide quem entra: só a conta de
   `MENTOR_EMAIL`, com e-mail confirmado e com a permissão da agenda concedida.
 - O login pede de uma vez a identidade e o acesso `calendar.events.owned`, que vê
-  e cria eventos só nas agendas do próprio mentor.
+  e cria eventos só nas agendas do próprio mentor, e o `drive.file`, que só alcança os
+  arquivos criados pelo Firefly (ADR 0018). Sem a agenda ninguém entra; sem o Drive o
+  mentor entra, e um aviso pede a permissão.
 - A sessão é um token aleatório de 30 dias. O navegador o guarda em um cookie que
   a página não lê (`httpOnly`), e o banco guarda só o resumo dele. Sair apaga a
   sessão no banco.

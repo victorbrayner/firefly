@@ -1,9 +1,10 @@
 // Google de mentira para o desenvolvimento e os testes: a tela de escolha de
-// conta, a troca do código (que já leva a escolha) e uma agenda em memória. Também
+// conta, a troca do código (que já leva a escolha), uma agenda e um Drive em memória. Também
 // guarda os e-mails que iriam pelo Resend: /emails?to=<endereço> mostra o último.
 import { createServer } from 'node:http';
 
 const CALENDAR = 'https://www.googleapis.com/auth/calendar.events.owned';
+const DRIVE = 'https://www.googleapis.com/auth/drive.file';
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
 const decode = (value) => JSON.parse(Buffer.from(value, 'base64url').toString('utf8'));
 
@@ -11,6 +12,12 @@ const PEOPLE = [
   { label: 'Entrar como mentor', email: 'mentor@example.com', calendar: true },
   { label: 'Entrar com outra conta', email: 'outra@example.com', calendar: true },
   { label: 'Entrar sem liberar a agenda', email: 'mentor@example.com', calendar: false },
+  {
+    label: 'Entrar sem liberar o Drive',
+    email: 'mentor@example.com',
+    calendar: true,
+    drive: false,
+  },
 ];
 
 function chooser(query) {
@@ -19,10 +26,11 @@ function chooser(query) {
     url.search = new URLSearchParams({ ...params, state: query.get('state') }).toString();
     return url.href.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
   };
-  const links = PEOPLE.map(({ label, email, calendar }) => {
+  const links = PEOPLE.map(({ label, email, calendar, drive = true }) => {
     const code = encode({
       email,
       calendar,
+      drive,
       nonce: query.get('nonce'),
       aud: query.get('client_id'),
       consent: query.get('prompt') === 'consent',
@@ -61,6 +69,35 @@ function calendar(method, id, body) {
   return method === 'DELETE' ? [204, null] : [200, event];
 }
 
+const files = [];
+/* Devolve [status, corpo]. As buscas só entendem as que o Firefly faz. */
+function drive(method, { pathname, searchParams }, body) {
+  if (method === 'DELETE') {
+    const index = files.findIndex(({ id }) => pathname.endsWith(`/${id}`));
+    if (index < 0) return [404, {}];
+    files.splice(index, 1);
+    return [204, null];
+  }
+  if (method === 'POST') {
+    const upload = pathname.startsWith('/upload/');
+    // O corpo do envio tem duas partes: a descrição e o arquivo.
+    const start = body.indexOf('{');
+    const about = JSON.parse(
+      body.subarray(start, upload ? body.indexOf('\r\n--', start) : undefined)
+    );
+    const content = body.subarray(body.lastIndexOf('\r\n\r\n') + 4, body.lastIndexOf('\r\n--'));
+    const file = { ...about, id: `file${Date.now()}${files.length}` };
+    files.push(upload ? { ...file, size: String(content.length) } : file);
+    return [200, files.at(-1)];
+  }
+  const q = searchParams.get('q') ?? '';
+  const parent = /'(\w+)' in parents/.exec(q)?.[1];
+  const found = files.filter(({ parents }) =>
+    q ? (parent ? parents?.[0] === parent : !parents) : true
+  );
+  return [200, { files: found }];
+}
+
 const emails = [];
 /* Devolve [status, tipo, corpo]. */
 function mailbox(method, to, email) {
@@ -78,7 +115,7 @@ function exchange(form) {
   if (form.get('grant_type') === 'refresh_token') {
     return { access_token: 'fake-access', expires_in: 3600 };
   }
-  const { email, calendar, nonce, aud, consent } = decode(form.get('code'));
+  const { email, calendar, drive, nonce, aud, consent } = decode(form.get('code'));
   const claims = {
     iss: 'https://accounts.google.com',
     aud,
@@ -90,7 +127,7 @@ function exchange(form) {
   return {
     access_token: 'fake-access',
     id_token: `${encode({ alg: 'none' })}.${encode(claims)}.`,
-    scope: ['openid', 'email', calendar && CALENDAR].filter(Boolean).join(' '),
+    scope: ['openid', 'email', calendar && CALENDAR, drive && DRIVE].filter(Boolean).join(' '),
     ...(consent && { refresh_token: 'fake-refresh' }),
   };
 }
@@ -105,7 +142,8 @@ createServer(async (request, response) => {
     }
     const chunks = [];
     for await (const chunk of request) chunks.push(chunk);
-    const text = Buffer.concat(chunks).toString();
+    const raw = Buffer.concat(chunks);
+    const text = raw.toString();
     if (url.pathname === '/token' && request.method === 'POST') {
       const body = exchange(new URLSearchParams(text));
       return send(200, 'application/json', JSON.stringify(body));
@@ -113,6 +151,10 @@ createServer(async (request, response) => {
     if (url.pathname === '/emails') {
       const email = text ? JSON.parse(text) : null;
       return send(...mailbox(request.method, url.searchParams.get('to'), email));
+    }
+    if (/^\/(upload\/)?drive\//.test(url.pathname)) {
+      const [status, body] = drive(request.method, url, raw);
+      return send(status, 'application/json', body ? JSON.stringify(body) : undefined);
     }
     const [, id] = /^\/calendars\/primary\/events(?:\/(\w+))?$/.exec(url.pathname) ?? [null];
     if (url.pathname.startsWith('/calendars/primary/events')) {

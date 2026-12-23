@@ -23,6 +23,7 @@ describe('loadEnv', () => {
       GOOGLE_AUTH_URL: 'https://accounts.google.com/o/oauth2/v2/auth',
       GOOGLE_TOKEN_URL: 'https://oauth2.googleapis.com/token',
       GOOGLE_CALENDAR_URL: 'https://www.googleapis.com/calendar/v3',
+      GOOGLE_DRIVE_URL: 'https://www.googleapis.com',
       ENCRYPTION_KEY: Buffer.alloc(32),
       RESEND_API_KEY: 're_key',
       RESEND_URL: 'https://api.resend.com',

@@ -90,12 +90,14 @@ export function PrivacyPage() {
           <p>Eles podem guardar dados fora do Brasil.</p>
         </Section>
 
-        <Section title="Acesso à Google Agenda">
+        <Section title="Acesso à minha conta do Google">
           <p>
             Só eu, o mentor, conecto uma conta do Google ao Firefly. O acesso serve para ver os meus
-            horários ocupados e para criar, mudar e apagar os encontros na minha agenda. O Firefly
-            não pede acesso à sua conta do Google, e os dados da agenda não são vendidos nem usados
-            para propaganda ou para treinar inteligência artificial.
+            horários ocupados e para criar, mudar e apagar os encontros na minha agenda. Serve
+            também para guardar as cópias de segurança no meu Google Drive, onde o Firefly só
+            alcança os arquivos que ele mesmo criou. O Firefly não pede acesso à sua conta do
+            Google, e os dados da minha não são vendidos nem usados para propaganda ou para treinar
+            inteligência artificial.
           </p>
         </Section>
 
@@ -125,7 +127,7 @@ export function PrivacyPage() {
 
         <Section title="Mudanças nesta página">
           <p>Se algo mudar no uso dos dados, eu atualizo o texto e a data abaixo.</p>
-          <Muted>Atualizado em 22 de dezembro de 2026.</Muted>
+          <Muted>Atualizado em 23 de dezembro de 2026.</Muted>
         </Section>
       </div>
     </StudentShell>

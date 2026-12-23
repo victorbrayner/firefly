@@ -9,6 +9,9 @@ export {
 } from './src/auth';
 export type { LoginFinish, LoginResult, LoginStart, MentorSession } from './src/auth';
 
+export { BackupStatusSchema } from './src/backups';
+export type { BackupStatus } from './src/backups';
+
 export {
   BusyListSchema,
   CalendarEventSchema,

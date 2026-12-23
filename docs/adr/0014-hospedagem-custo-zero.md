@@ -57,4 +57,4 @@ Alternativas consideradas:
     de novo, com 0,25 CU. As visitas somam a isso, e a prévia divide o mesmo limite.
     Se as 100 horas acabarem, o banco para até o mês seguinte. No Netlify, supondo 3
     segundos e 1 GB por execução, são cerca de 12 dos 300 créditos mensais.
-  - O Neon grátis só restaura 6 horas, daí a cópia diária própria.
+  - O Neon grátis só restaura 6 horas, daí a cópia diária própria (ADR 0018).

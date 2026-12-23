@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { loadEnv } from '../config/env';
-import { CALENDAR_SCOPE, GoogleLogin } from './google-login';
+import { CALENDAR_SCOPE, DRIVE_SCOPE, GoogleLogin } from './google-login';
 
 const env = loadEnv({
   DATABASE_URL: 'postgresql://localhost/unused',
@@ -31,14 +31,14 @@ const answer = (body: object, status = 200) =>
 
 beforeEach(() => jest.spyOn(Logger.prototype, 'warn').mockImplementation());
 
-it('sends the mentor to Google asking for lasting calendar access', () => {
+it('sends the mentor to Google asking for lasting calendar and backup access', () => {
   const url = new URL(google.authorizationUrl({ state: 's', nonce: 'n', askConsent: true }));
   expect(url.origin).toBe('https://accounts.google.com');
   expect(Object.fromEntries(url.searchParams)).toMatchObject({
     redirect_uri: 'https://firefly.test/mentor/entrar/retorno',
     access_type: 'offline',
     prompt: 'consent',
-    scope: `openid email ${CALENDAR_SCOPE}`,
+    scope: `openid email ${CALENDAR_SCOPE} ${DRIVE_SCOPE}`,
     state: 's',
     nonce: 'n',
   });
@@ -47,7 +47,7 @@ it('sends the mentor to Google asking for lasting calendar access', () => {
 it('reads who signed in and what was granted', async () => {
   answer({
     id_token: idToken(claims),
-    scope: `openid ${CALENDAR_SCOPE}`,
+    scope: `openid ${CALENDAR_SCOPE} ${DRIVE_SCOPE}`,
     refresh_token: 'refresh',
   });
   await expect(google.exchange('code', 'nonce')).resolves.toEqual({
@@ -55,12 +55,14 @@ it('reads who signed in and what was granted', async () => {
     emailVerified: true,
     refreshToken: 'refresh',
     canUseCalendar: true,
+    canUseDrive: true,
   });
 
   answer({ id_token: idToken({ ...claims, email_verified: 'false' }), scope: 'openid email' });
   await expect(google.exchange('code', 'nonce')).resolves.toMatchObject({
     emailVerified: false,
     canUseCalendar: false,
+    canUseDrive: false,
   });
 });
 
