@@ -20,7 +20,7 @@ const format = (options: Intl.DateTimeFormatOptions) => {
   const formatter = new Intl.DateTimeFormat('pt-BR', { ...options, timeZone: 'America/Sao_Paulo' });
   return (date: Date) => formatter.format(date);
 };
-const clock = format({ hour: '2-digit', minute: '2-digit' });
+export const clock = format({ hour: '2-digit', minute: '2-digit' });
 const shortDate = format({ day: '2-digit', month: '2-digit' });
 const weekday = format({ weekday: 'long' });
 const dayAndMonth = format({ day: 'numeric', month: 'long' });

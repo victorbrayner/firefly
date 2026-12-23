@@ -137,6 +137,9 @@ sem justificar em ADR.
   faltam e envia o link, reenvia ao aluno a confirmação que falhou e leva ao Google mudanças
   e cancelamentos que não chegaram lá. Sem sala perto das 2 horas finais, o mentor recebe um
   e-mail. Autorização do Google perdida aparece em toda a área do mentor, com o botão de religar.
+- A mesma tarefa envia os lembretes (`backend/src/meetings/reminders.service.ts`), um a cada
+  prazo. O de 24 horas não sai para quem recebeu outro e-mail do encontro nas últimas 12, e um
+  lembrete atrasado é deixado de lado. Mudar o horário recomeça os dois.
 - Cada conexão faz até 10 pedidos de agendamento por hora. O banco guarda só um código
   derivado do endereço IP, apagado depois disso.
 - Google para login do mentor, agenda e sala do Meet (ADR 0012). Só eventos

@@ -662,6 +662,78 @@ describe('Booking a session (e2e)', () => {
     });
   });
 
+  describe('reminders', () => {
+    const run = () => request(app.getHttpServer()).post('/tasks/run').expect(204);
+    const HOUR = 3_600_000;
+    /* Encontro daqui a tantas horas, com o último e-mail enviado há muito tempo. */
+    const inHours = async (hours: number, change: object = {}) => {
+      const start = new Date(Date.now() + hours * HOUR);
+      const end = new Date(+start + HOUR / 2);
+      const person = { email: 'ana@example.com', meetLink, emailedAt: new Date('2026-01-01') };
+      const data = { ...session(), start, end, ...person, ...change };
+      return (await prisma.meeting.create({ data })).id;
+    };
+    const keys = () => send.mock.calls.map(([{ key }]) => key);
+
+    it('sends each one a single time, even when the task repeats', async () => {
+      const day = await inHours(24);
+      const hour = await inHours(1);
+      await run();
+      await run();
+      expect(keys()).toEqual([`${hour}/reminder/hour/0`, `${day}/reminder/day/0`]);
+      expect(send.mock.calls[0][0]).toMatchObject({ to: 'ana@example.com' });
+      expect(send.mock.calls[0][0].text).toContain(meetLink);
+    });
+
+    it('sends both to the same meeting, each in its time', async () => {
+      const id = await inHours(24);
+      await run();
+      const [start, end] = [1, 1.5].map((hours) => new Date(Date.now() + hours * HOUR));
+      await prisma.meeting.update({ where: { id }, data: { start, end } });
+      await run();
+      expect(keys()).toEqual([`${id}/reminder/day/0`, `${id}/reminder/hour/0`]);
+    });
+
+    it('stays quiet out of time, for canceled meetings and for who was just told', async () => {
+      await inHours(25);
+      await inHours(19);
+      await inHours(2);
+      await inHours(0.1);
+      await inHours(1, { canceledAt: new Date() });
+      await inHours(23.9, { emailedAt: new Date(Date.now() - 11 * HOUR) });
+      await run();
+      expect(send).not.toHaveBeenCalled();
+    });
+
+    it('tries again when the e-mail fails', async () => {
+      await inHours(1);
+      send.mockRejectedValueOnce(new Error('Resend: 500'));
+      await run();
+      await run();
+      await run();
+      expect(send).toHaveBeenCalledTimes(2);
+    });
+
+    it('follows the new time of a meeting that moved', async () => {
+      const id = await inHours(24.05);
+      await run();
+      expect(keys()).toEqual([`${id}/reminder/day/0`]);
+      await request(app.getHttpServer())
+        .patch(`/meetings/${id}`)
+        .send({ start: at('09:00') })
+        .expect(200);
+      send.mockClear();
+      await run();
+      expect(send).not.toHaveBeenCalled();
+
+      const [start, end] = [24, 24.5].map((hours) => new Date(Date.now() + hours * HOUR));
+      const emailedAt = new Date('2026-01-01');
+      await prisma.meeting.update({ where: { id }, data: { start, end, emailedAt } });
+      await run();
+      expect(keys()).toEqual([`${id}/reminder/day/1`]);
+    });
+  });
+
   it('does not find a meeting that does not exist', async () => {
     await get(randomUUID()).expect(404);
     await get('1').expect(400);

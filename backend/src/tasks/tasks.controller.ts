@@ -1,15 +1,24 @@
 import { Controller, HttpCode, Post } from '@nestjs/common';
+import { RemindersService } from '../meetings/reminders.service';
 import { RetriesService } from '../meetings/retries.service';
 
 /* Chamada a cada 30 minutos por netlify/functions/tick.mjs. Não devolve dados e pode repetir;
    no Netlify, só quem tem a API_KEY chega até aqui. */
 @Controller('tasks')
 export class TasksController {
-  constructor(private readonly retries: RetriesService) {}
+  constructor(
+    private readonly retries: RetriesService,
+    private readonly reminders: RemindersService,
+  ) {}
 
   @Post('run')
   @HttpCode(204)
-  run(): Promise<void> {
-    return this.retries.run();
+  async run(): Promise<void> {
+    // Primeiro as salas que faltam, para o lembrete já levar o link. Uma falha ali não o impede.
+    try {
+      await this.retries.run();
+    } finally {
+      await this.reminders.run();
+    }
   }
 }

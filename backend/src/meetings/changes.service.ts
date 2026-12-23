@@ -111,7 +111,15 @@ export class ChangesService {
     try {
       const { count } = await this.prisma.meeting.updateMany({
         where: { id, revision, canceledAt: null },
-        data: { start, end, revision: revision + 1, emailedAt: null, linkWarnedAt: null },
+        data: {
+          start,
+          end,
+          revision: revision + 1,
+          emailedAt: null,
+          linkWarnedAt: null,
+          remindedDayAt: null,
+          remindedHourAt: null,
+        },
       });
       // Outra mudança passou na frente, em outra aba.
       return count ? null : { reason: 'taken' };

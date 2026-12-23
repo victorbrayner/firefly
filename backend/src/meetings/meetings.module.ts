@@ -13,6 +13,7 @@ import { EventService } from './event.service';
 import { MeetingsController } from './meetings.controller';
 import { MeetingsService } from './meetings.service';
 import { NoticesService } from './notices.service';
+import { RemindersService } from './reminders.service';
 import { RetriesService } from './retries.service';
 
 @Module({
@@ -26,8 +27,9 @@ import { RetriesService } from './retries.service';
     EventService,
     MeetingsService,
     NoticesService,
+    RemindersService,
     RetriesService,
   ],
-  exports: [RetriesService],
+  exports: [RemindersService, RetriesService],
 })
 export class MeetingsModule {}
