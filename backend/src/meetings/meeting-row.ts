@@ -31,4 +31,4 @@ export function toSession(row: MeetingRow): BookedSession & { description: strin
 }
 
 export const refused = (refusal: BookRefusal | ChangeRefusal) =>
-  new HttpException(refusal, refusal.reason === 'tooManyAttempts' ? 429 : 409);
+  new HttpException(refusal, ['tooManyAttempts', 'dayLimit'].includes(refusal.reason) ? 429 : 409);

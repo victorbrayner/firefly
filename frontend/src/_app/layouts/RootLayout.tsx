@@ -15,6 +15,9 @@ const lexend = Lexend({
   variable: '--font-lexend',
 });
 
+// A prévia e o desenvolvimento ficam fora dos buscadores.
+const isPublic = process.env.SITE_URL === 'https://firefly.brayner.dev';
+
 export const metadata: Metadata = {
   // Endereço completo da imagem de compartilhamento (app/opengraph-image.png).
   metadataBase: process.env.SITE_URL ? new URL(process.env.SITE_URL) : null,
@@ -22,8 +25,7 @@ export const metadata: Metadata = {
   description: 'Converse por 30 minutos, de graça, sobre a sua carreira em TI. Tudo online.',
   openGraph: { type: 'website', locale: 'pt_BR', siteName: 'Firefly' },
   twitter: { card: 'summary_large_image' },
-  // Sai no lançamento.
-  robots: { index: false, follow: false },
+  robots: { index: isPublic, follow: isPublic },
 };
 
 export function RootLayout({ children }: { children: ReactNode }) {

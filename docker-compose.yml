@@ -51,6 +51,8 @@ services:
       # E-mails guardados pelo mesmo serviço, em http://localhost:9000/emails.
       RESEND_API_KEY: fake-key
       RESEND_URL: http://fake-google:9000
+      # Os testes de navegador agendam muito mais que um dia normal.
+      DAY_LIMIT: 10000
       ENCRYPTION_KEY: ZGVzZW52b2x2aW1lbnRvLWxvY2FsLXNlbS1zZWdyZWQ=
     depends_on:
       migrate:

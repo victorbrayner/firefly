@@ -19,6 +19,7 @@
     "RESEND_API_KEY",
     "RESEND_URL",
     "EMAIL_FROM",
+    "DAY_LIMIT",
     "BASE_URL",
     "HOST_RULES",
     "CI"

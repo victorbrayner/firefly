@@ -146,6 +146,10 @@ sem justificar em ADR.
   por dia, e a área dele avisa. O passo a passo para restaurar está em `docs/restauracao.md`.
 - Cada conexão faz até 10 pedidos de agendamento por hora. O banco guarda só um código
   derivado do endereço IP, apagado depois disso.
+- Contra abusos, o site também recusa novos agendamentos de um e-mail que cancelou 3 vezes em
+  24 horas, ou quando agendamentos e cancelamentos do dia somam `DAY_LIMIT` (35), para não
+  esgotar os 100 e-mails diários do Resend. Um encontro muda de horário até 3 vezes. Cancelar
+  nunca é recusado.
 - Google para login do mentor, agenda e sala do Meet (ADR 0012). Só eventos
   "Ocupado" da agenda principal, inclusive de dia inteiro, tiram horários. O
   Firefly é a fonte de verdade: mudar o evento no Google não muda o encontro, só

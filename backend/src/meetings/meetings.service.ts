@@ -5,6 +5,7 @@ import { mentorEmail, studentEmail } from '../emails/booked-emails';
 import { OpeningsService } from '../openings/openings.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { AttemptsService } from './attempts.service';
+import { reachedDayLimit } from './day-limit';
 import { EventService } from './event.service';
 import { pastSessionFields, refuseFree } from './free-rules';
 import { refused, toMeeting, toSession, type MeetingRow } from './meeting-row';
@@ -67,6 +68,7 @@ export class MeetingsService {
       });
       const refusal = refuseFree(history, start, new Date());
       if (refusal) return refusal;
+      if (await reachedDayLimit(tx, email, this.env.DAY_LIMIT)) return { reason: 'dayLimit' };
       // Quem decide a disputa pelo horário é o banco: o segundo pedido não grava nada.
       const { count } = await tx.meeting.createMany({ data, skipDuplicates: true });
       return count ? null : { reason: 'taken' };

@@ -28,6 +28,7 @@ describe('loadEnv', () => {
       RESEND_API_KEY: 're_key',
       RESEND_URL: 'https://api.resend.com',
       EMAIL_FROM: 'Firefly <firefly@brayner.dev>',
+      DAY_LIMIT: 35,
     });
   });
 

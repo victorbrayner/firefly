@@ -167,6 +167,13 @@ export function BookingFormPage() {
                 <a href={`mailto:${CONTACT_EMAIL}`}>escreva para mim</a>.
               </Note>
             )}
+            {problem?.reason === 'dayLimit' && (
+              <Note>
+                <strong>Não dá para marcar mais encontros por hoje.</strong> O que você escreveu
+                continua aqui. Tente de novo amanhã ou, se preferir,{' '}
+                <a href={`mailto:${CONTACT_EMAIL}`}>escreva para mim</a>.
+              </Note>
+            )}
             {problem?.reason === 'failed' && (
               <Note>
                 <strong>Não foi possível confirmar agora.</strong> O que você escreveu continua

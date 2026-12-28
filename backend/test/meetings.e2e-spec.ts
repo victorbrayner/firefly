@@ -206,6 +206,44 @@ describe('Booking a session (e2e)', () => {
     expect(await prisma.bookingAttempt.count()).toBe(1);
   });
 
+  it('stops who keeps booking and canceling, without blocking other people', async () => {
+    const cycle = async () => {
+      const body = session();
+      await post(body).expect(201);
+      await request(app.getHttpServer()).delete(`/meetings/${body.id}`).expect(200);
+    };
+    for (let i = 0; i < 3; i++) await cycle();
+    send.mockClear();
+    expect(await reasonFor(session(), 429)).toEqual({ reason: 'dayLimit' });
+    expect(send).not.toHaveBeenCalled();
+    await post(session({ email: 'bruno@example.com' })).expect(201);
+    // No dia seguinte, volta a poder.
+    await prisma.meeting.updateMany({
+      where: { email: 'ana@example.com' },
+      data: { canceledAt: new Date(Date.now() - 86_401_000) },
+    });
+    await post(session({ start: at('09:30') })).expect(201);
+  });
+
+  it('has a daily limit for the whole site, counting cancellations', async () => {
+    const start = Date.UTC(2095, 0, 1);
+    const rows = (count: number, from: number, canceledAt: Date | null) =>
+      Array.from({ length: count }, (_, i) => ({
+        id: randomUUID(),
+        start: new Date(start + (from + i) * 3_600_000),
+        end: new Date(start + (from + i) * 3_600_000 + 1),
+        name: 'X',
+        email: `x${from + i}@example.com`,
+        answers: {},
+        canceledAt,
+      }));
+    // 14 marcados e cancelados, mais 6 marcados: 34 dos 35.
+    await prisma.meeting.createMany({ data: [...rows(14, 0, new Date()), ...rows(6, 20, null)] });
+    await post(session()).expect(201);
+    const late = session({ start: at('09:30'), email: 'bruno@example.com' });
+    expect(await reasonFor(late, 429)).toEqual({ reason: 'dayLimit' });
+  });
+
   it('refuses, in the database itself, meetings that overlap', async () => {
     await post(session()).expect(201);
     const row = { name: 'B', email: 'b@example.com', answers: {} };
@@ -311,6 +349,14 @@ describe('Booking a session (e2e)', () => {
       // Repetir não avisa de novo.
       await patch(id, at('09:30')).expect(200);
       expect(send).toHaveBeenCalledTimes(2);
+    });
+
+    it('allows three moves, and then asks to talk to the mentor', async () => {
+      const id = await booked();
+      for (const clock of ['09:30', '09:00', '09:30']) await patch(id, at(clock)).expect(200);
+      const refused = await patch(id, at('09:00')).expect(409);
+      expect(refusalOf(refused)).toEqual({ reason: 'tooManyMoves' });
+      expect((await get(id).expect(200)).body.start).toBe(at('09:30'));
     });
 
     it('keeps the current time when the new one is taken', async () => {

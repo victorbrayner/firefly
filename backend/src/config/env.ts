@@ -33,6 +33,9 @@ export const EnvSchema = z.object({
   RESEND_API_KEY: z.string().min(1),
   RESEND_URL: z.url().default('https://api.resend.com'),
   EMAIL_FROM: z.string().min(1).default('Firefly <firefly@brayner.dev>'),
+  // Agendamentos e cancelamentos que o site aceita em 24 horas: cada um manda 2 dos 100 e-mails
+  // diários do Resend. Sobra para lembretes e avisos.
+  DAY_LIMIT: z.coerce.number().int().positive().default(35),
   // Chave entre o servidor do frontend e a API. Obrigatória só na função do
   // Netlify, onde a API fica em um endereço público.
   API_KEY: z.preprocess((value) => value || undefined, z.string().min(32).optional()),

@@ -53,6 +53,7 @@ export {
   CHANGE_LIMIT_HOURS,
   ChangeRefusalSchema,
   FREE_INTERVAL_DAYS,
+  MAX_MOVES,
   MAX_NO_SHOWS,
   MeetingSchema,
   MOTIVATION_MAX,

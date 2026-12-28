@@ -14,6 +14,9 @@ export const MAX_NO_SHOWS = 2;
 // O aluno muda ou cancela sozinho até este prazo.
 export const CHANGE_LIMIT_HOURS = 24;
 
+// Cada mudança avisa os dois lados por e-mail: depois disto, só falando com o mentor.
+export const MAX_MOVES = 3;
+
 export const NAME_MAX = 120;
 export const MOTIVATION_MAX = 1000;
 
@@ -21,13 +24,13 @@ export const MOTIVATION_MAX = 1000;
 export const StudentEmailSchema = z.string().trim().toLowerCase().max(254).pipe(z.email());
 
 // O nome vai em mensagens para o e-mail digitado, que pode ser de outra pessoa: não leva
-// links nem quebras de linha.
+// links, endereços de site nem caracteres invisíveis.
 export const StudentNameSchema = z
   .string()
   .trim()
   .min(1)
   .max(NAME_MAX)
-  .refine((name) => !/[\n\r\t/\\:<>@]/.test(name));
+  .refine((name) => !/[\p{C}/\\:<>@]|[\p{L}\d-]{2,}\.\p{L}{2,}/u.test(name));
 
 export const SessionAnswersSchema = z.object({
   stage: z.enum(CAREER_STAGES),
@@ -67,6 +70,8 @@ export const BookRefusalSchema = z.discriminatedUnion('reason', [
   z.object({ reason: z.literal('tooSoon'), from: z.iso.date() }),
   z.object({ reason: z.literal('paused') }),
   z.object({ reason: z.literal('tooManyAttempts') }),
+  // Muitos encontros marcados e cancelados em 24 horas, por esta pessoa ou no site todo.
+  z.object({ reason: z.literal('dayLimit') }),
 ]);
 
 export const MoveSessionSchema = z.object({ start: z.iso.datetime() });
@@ -77,6 +82,7 @@ export const ChangeRefusalSchema = z.discriminatedUnion('reason', [
   z.object({ reason: z.literal('tooSoon'), from: z.iso.date() }),
   z.object({ reason: z.literal('tooLate') }),
   z.object({ reason: z.literal('canceled') }),
+  z.object({ reason: z.literal('tooManyMoves') }),
   z.object({ reason: z.literal('tooManyAttempts') }),
 ]);
 

@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Openings } from 'contracts';
+import { MAX_MOVES, type Openings } from 'contracts';
 import { Button, Note, SelectionBar } from 'design-system';
 import { LeaveGuard, type Choice } from '@/features/book-meeting';
 import { CONTACT_EMAIL, routes } from '@/shared/config';
@@ -96,6 +96,14 @@ function explain(problem: MoveProblem) {
         <>
           <strong>Esse dia é cedo demais.</strong> Entre uma mentoria grátis e outra são 15 dias.
           Escolha a partir de {formatDate(calendar.fromDateInput(problem.from))}.
+        </>
+      );
+    case 'tooManyMoves':
+      return (
+        <>
+          <strong>Este encontro já mudou de horário {MAX_MOVES} vezes.</strong> Ele continua como
+          estava. Se precisar mudar de novo,{' '}
+          <a href={`mailto:${CONTACT_EMAIL}`}>escreva para mim</a>.
         </>
       );
     case 'tooManyAttempts':

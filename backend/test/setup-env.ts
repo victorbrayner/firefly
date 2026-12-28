@@ -8,5 +8,6 @@ Object.assign(process.env, {
   // Ninguém atende aqui: nenhum teste manda e-mail de verdade.
   RESEND_URL: 'http://127.0.0.1:1',
   GOOGLE_DRIVE_URL: 'http://127.0.0.1:1',
+  DAY_LIMIT: '35',
   ENCRYPTION_KEY: Buffer.alloc(32, 'k').toString('base64'),
 });
