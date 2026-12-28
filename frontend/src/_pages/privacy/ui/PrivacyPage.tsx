@@ -104,8 +104,9 @@ export function PrivacyPage() {
         <Section title="Por quanto tempo">
           <p>
             Apago o seu nome, o seu e-mail e as suas respostas 12 meses depois do seu último
-            encontro, ou antes, se você pedir. Ficam só números que não identificam você. As cópias
-            de segurança somem em até 30 dias depois disso.
+            encontro, ou antes, se você pedir. Os eventos também saem da minha agenda. Para contar
+            os encontros, ficam só a data, se houve presença e como a pessoa soube da mentoria, sem
+            nada que identifique você. As cópias de segurança somem em até 30 dias depois disso.
           </p>
         </Section>
 
@@ -127,7 +128,7 @@ export function PrivacyPage() {
 
         <Section title="Mudanças nesta página">
           <p>Se algo mudar no uso dos dados, eu atualizo o texto e a data abaixo.</p>
-          <Muted>Atualizado em 23 de dezembro de 2026.</Muted>
+          <Muted>Atualizado em 28 de dezembro de 2026.</Muted>
         </Section>
       </div>
     </StudentShell>

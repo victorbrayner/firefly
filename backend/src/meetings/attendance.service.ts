@@ -23,6 +23,7 @@ export class AttendanceService {
       this.prisma.meeting.findMany({
         where: {
           canceledAt: null,
+          erasedAt: null,
           end: { lte: new Date(now) },
           OR: [{ attendance: null }, { attendanceAt: { gte: recently } }],
         },
@@ -46,10 +47,13 @@ export class AttendanceService {
   async mark(id: string, attendance: Attendance | null): Promise<MarkResult> {
     // Marcar de novo começa do zero: uma falta liberada e desfeita volta a contar.
     const { count } = await this.prisma.meeting.updateMany({
-      where: { id, canceledAt: null, end: { lte: new Date() } },
+      where: { id, canceledAt: null, erasedAt: null, end: { lte: new Date() } },
       data: { attendance, attendanceAt: attendance && new Date(), forgivenAt: null },
     });
-    const row = await this.prisma.meeting.findUnique({ where: { id }, select: { email: true } });
+    const row = await this.prisma.meeting.findFirst({
+      where: { id, erasedAt: null },
+      select: { email: true },
+    });
     if (!row) throw new NotFoundException();
     // Cancelado, ou ainda não terminou.
     if (!count) throw new ConflictException();
@@ -70,7 +74,7 @@ export class AttendanceService {
 
   private async paused(): Promise<PausedStudent[]> {
     const rows = await this.prisma.meeting.findMany({
-      where: { attendance: 'noshow', forgivenAt: null, canceledAt: null },
+      where: { attendance: 'noshow', forgivenAt: null, canceledAt: null, erasedAt: null },
       select: { ...pastSessionFields, email: true, name: true },
       orderBy: { start: 'asc' },
     });

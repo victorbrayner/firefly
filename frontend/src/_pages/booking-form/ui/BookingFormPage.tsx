@@ -7,6 +7,7 @@ import { CAREER_STAGES, SOURCES } from 'contracts';
 import {
   Button,
   Hint,
+  Muted,
   Note,
   RadioField,
   SelectField,
@@ -32,6 +33,7 @@ import { useRedirect } from '@/shared/lib';
 import { PageTitle, StudentShell } from '@/shared/ui';
 import { bookSessionAction, type BookProblem } from '../api/book-session-action';
 import { sessionOf } from '../model/session';
+import css from './booking-form.module.css';
 
 export function BookingFormPage() {
   const router = useRouter();
@@ -185,6 +187,15 @@ export function BookingFormPage() {
                   : 'Confirmar mentoria'}
             </Button>
           )}
+          <div className={css.privacy}>
+            <Muted>
+              Uso os seus dados só para o que está na{' '}
+              <a href={routes.privacy} target="_blank">
+                página de privacidade
+              </a>
+              , e você pode pedir que eu os apague.
+            </Muted>
+          </div>
         </form>
         <BookingSummary
           kind={slot.kind}

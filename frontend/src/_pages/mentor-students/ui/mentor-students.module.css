@@ -105,3 +105,21 @@
 .noshow {
   color: var(--bad);
 }
+
+.erase {
+  margin-top: var(--s5);
+  margin-bottom: var(--s7);
+}
+
+.eraseForm {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+  max-width: 420px;
+  margin-top: var(--s4);
+}
+
+.eraseForm > [data-ui='field'] {
+  width: 100%;
+  margin: 0;
+}

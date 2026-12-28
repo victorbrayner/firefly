@@ -4,6 +4,7 @@ import { withPatience } from '../common/patience';
 import { ENV, type Env } from '../config/env';
 import { linkStudentEmail, noLinkMentorEmail } from '../emails/retry-emails';
 import { PrismaService } from '../prisma/prisma.service';
+import { ErasureService } from './erasure.service';
 import { EventService } from './event.service';
 import { toSession } from './meeting-row';
 import { NoticesService } from './notices.service';
@@ -27,6 +28,7 @@ export class RetriesService {
     private readonly prisma: PrismaService,
     private readonly calendar: Calendar,
     private readonly event: EventService,
+    private readonly erasure: ErasureService,
     private readonly notices: NoticesService,
     @Inject(ENV) private readonly env: Env,
   ) {}
@@ -52,22 +54,29 @@ export class RetriesService {
     }
   }
 
-  /* Cria as salas que faltam e leva ao Google as mudanças e os cancelamentos que falharam. */
+  /* Cria as salas que faltam e leva ao Google as mudanças, os cancelamentos e as exclusões de
+     dados que falharam. */
   private async fixEvents(began: number): Promise<string[]> {
     const rows = await this.prisma.meeting.findMany({
       where: {
-        end: { gt: new Date(began) },
         updatedAt: { lt: new Date(began - SETTLED) },
-        OR: [{ eventPending: true }, { canceledAt: null, meetLink: null }],
+        OR: [
+          { end: { gt: new Date(began) }, eventPending: true },
+          { end: { gt: new Date(began) }, canceledAt: null, meetLink: null },
+          // Dados apagados: o evento some mesmo que o encontro seja antigo.
+          { erasedAt: { not: null }, eventPending: true },
+        ],
       },
       orderBy: { start: 'asc' },
     });
     const fixed: string[] = [];
     for (const row of rows) {
       if (Date.now() - began > EVENTS_UNTIL) break;
-      const done = row.canceledAt
-        ? await this.event.remove(row.id)
-        : (await this.event.move(toSession(row), row.meetLink)).updated;
+      const done = row.erasedAt
+        ? await this.erasure.finish(row.id)
+        : row.canceledAt
+          ? await this.event.remove(row.id)
+          : (await this.event.move(toSession(row), row.meetLink)).updated;
       if (done) fixed.push(row.id);
     }
     return fixed;

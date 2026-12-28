@@ -44,6 +44,12 @@ test('books a free session, starting from the home page', async ({ page }) => {
   await chooseLateSlot(page, 1);
   await button(page, 'Continuar').click();
 
+  // Ler sobre os dados não tira a pessoa do formulário.
+  const privacy = page.waitForEvent('popup');
+  await page.getByRole('link', { name: 'página de privacidade' }).click();
+  await expect((await privacy).getByRole('heading', { name: 'Privacidade' })).toBeVisible();
+  await (await privacy).close();
+
   await button(page, 'Confirmar mentoria').click();
   await expect(page.getByText('Escreva o seu nome.')).toBeVisible();
   await expect(page.getByLabel('Nome')).toBeFocused();

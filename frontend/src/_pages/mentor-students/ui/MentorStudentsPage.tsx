@@ -12,6 +12,7 @@ import {
 import { formatFullDate, formatMoney, plural, useNarrow } from '@/shared/lib';
 import { PageTitle } from '@/shared/ui';
 import { listStudents, type Student } from '../model/students';
+import { EraseStudent } from './EraseStudent';
 import css from './mentor-students.module.css';
 
 const STATUS_NAMES: Record<MeetingStatus, string> = {
@@ -40,7 +41,9 @@ export function MentorStudentsPage() {
   const title = (
     <>
       <PageTitle>Alunos</PageTitle>
-      <Subtitle>Prévia para validar o conteúdo da tela.</Subtitle>
+      <EraseStudent />
+      <h2>Lista de alunos</h2>
+      <Subtitle>Prévia com alunos fictícios, para validar o conteúdo da tela.</Subtitle>
     </>
   );
   if (!schedule) return title;

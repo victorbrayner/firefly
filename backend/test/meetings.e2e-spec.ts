@@ -3,6 +3,8 @@ import type { INestApplication } from '@nestjs/common';
 import {
   AgendaSchema,
   AttendanceListSchema,
+  EraseResultSchema,
+  FoundStudentSchema,
   BookRefusalSchema,
   ChangeRefusalSchema,
   MeetingSchema,
@@ -538,6 +540,109 @@ describe('Booking a session (e2e)', () => {
       await mark(id, 'noshow').expect(409);
       await mark(randomUUID(), 'attended').expect(404);
       await mark(id, 'late').expect(400);
+    });
+  });
+
+  describe('erasing a student', () => {
+    const ask = (action: string, email = 'ana@example.com') =>
+      request(app.getHttpServer()).post(`/students/${action}`).set(asMentor).send({ email });
+    const find = async (email?: string) =>
+      FoundStudentSchema.parse((await ask('search', email).expect(200)).body).student;
+    const erase = async (email?: string) =>
+      EraseResultSchema.parse((await ask('erase', email).expect(200)).body);
+    const answers = { stage: 'Júnior', firstTime: true, source: 'YouTube', motivation: 'Segredo' };
+    /* Uma mentoria passada com tudo preenchido. */
+    const done = async (days: number, attendance: 'attended' | 'noshow' | null) => {
+      const { id } = await past(days, attendance);
+      return prisma.meeting.update({ where: { id }, data: { answers, meetLink } });
+    };
+
+    it('needs the mentor and a real e-mail', async () => {
+      for (const action of ['search', 'erase']) {
+        const http = request(app.getHttpServer());
+        await http.post(`/students/${action}`).send({ email: 'ana@example.com' }).expect(401);
+        await ask(action, 'ana').expect(400);
+      }
+      expect(await find()).toBeNull();
+      await ask('erase').expect(404);
+    });
+
+    it('keeps only the numbers and removes the events, however old', async () => {
+      const rows = [await done(40, 'noshow'), await done(20, 'noshow'), await done(2, null)];
+      const other = await prisma.meeting.create({
+        data: {
+          ...(await done(60, 'attended')),
+          id: randomUUID(),
+          start: new Date(0),
+          end: new Date(1),
+          email: 'bia@example.com',
+          answers,
+        },
+      });
+      expect(await find(' ANA@example.com')).toEqual({ name: 'Ana', meetings: 4, upcoming: null });
+      expect(await erase()).toEqual({ emailed: null, eventsRemoved: true });
+
+      expect(await find()).toBeNull();
+      expect(send).not.toHaveBeenCalled();
+      expect(remove.mock.calls.flat()).toEqual(expect.arrayContaining(rows.map(({ id }) => id)));
+      const left = await prisma.meeting.findMany({ where: { id: { not: other.id } } });
+      expect(left).toHaveLength(4);
+      const text = JSON.stringify(left);
+      for (const trace of [
+        'Ana',
+        'ana@',
+        'Segredo',
+        'Júnior',
+        meetLink,
+        ...rows.map(({ id }) => id),
+      ])
+        expect(text).not.toContain(trace);
+      for (const row of left) expect(row.answers).toEqual({ source: 'YouTube' });
+      expect(left.filter(({ attendance }) => attendance === 'noshow')).toHaveLength(2);
+      // Outra pessoa não é tocada.
+      expect(await prisma.meeting.findUnique({ where: { id: other.id } })).toEqual(other);
+      // As faltas sem nome não viram uma pessoa em pausa nem uma presença para marcar.
+      const { body } = await request(app.getHttpServer())
+        .get('/attendance')
+        .set(asMentor)
+        .expect(200);
+      expect(body).toEqual({ meetings: [], paused: [] });
+    });
+
+    it('cancels the upcoming meeting, telling the student first', async () => {
+      const body = session();
+      await post(body).expect(201);
+      send.mockClear();
+      expect(await find()).toEqual({ name: 'Ana Souza', meetings: 1, upcoming: at('09:00') });
+      expect(await erase()).toEqual({ emailed: true, eventsRemoved: true });
+      expect(send).toHaveBeenCalledTimes(1);
+      expect(send.mock.calls[0][0]).toMatchObject({ to: 'ana@example.com' });
+      await get(body.id).expect(404);
+      // O horário volta para a agenda, e a pessoa pode agendar de novo.
+      await post(session()).expect(201);
+    });
+
+    it('erases even with Google and e-mail down, and removes the events later', async () => {
+      const old = await done(20, 'attended');
+      const body = session({ start: at('09:30') });
+      await post(body).expect(201);
+      remove.mockRejectedValue(new CalendarUnavailable('failed'));
+      send.mockRejectedValue(new Error('Resend: 500'));
+      expect(await erase()).toEqual({ emailed: false, eventsRemoved: false });
+      expect(await find()).toBeNull();
+      await get(body.id).expect(404);
+      await get(old.id).expect(404);
+
+      send.mockReset();
+      remove.mockReset().mockResolvedValue(undefined);
+      await prisma.$executeRaw`UPDATE meetings SET updated_at = now() - interval '3 minutes'`;
+      await request(app.getHttpServer()).post('/tasks/run').expect(204);
+      expect(remove.mock.calls.flat().sort()).toEqual([old.id, body.id].sort());
+      const left = await prisma.meeting.findMany();
+      expect(left.map(({ eventPending }) => eventPending)).toEqual([false, false]);
+      expect(left.map(({ id }) => id)).not.toContain(old.id);
+      expect(create).toHaveBeenCalledTimes(1);
+      expect(send).not.toHaveBeenCalled();
     });
   });
 

@@ -9,6 +9,9 @@ export {
 } from './src/auth';
 export type { LoginFinish, LoginResult, LoginStart, MentorSession } from './src/auth';
 
+export { EraseResultSchema, FindStudentSchema, FoundStudentSchema } from './src/students';
+export type { EraseResult, FindStudent, FoundStudent } from './src/students';
+
 export { BackupStatusSchema } from './src/backups';
 export type { BackupStatus } from './src/backups';
 

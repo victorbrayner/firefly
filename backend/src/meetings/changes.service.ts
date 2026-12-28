@@ -87,7 +87,7 @@ export class ChangesService {
   }
 
   async load(id: string): Promise<MeetingRow> {
-    const row = await this.prisma.meeting.findUnique({ where: { id } });
+    const row = await this.prisma.meeting.findFirst({ where: { id, erasedAt: null } });
     if (!row) throw new NotFoundException();
     return row;
   }

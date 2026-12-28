@@ -159,7 +159,11 @@ sem justificar em ADR.
   Aluno: confirmação, mudança, cancelamento e lembretes de 24 horas e 1 hora antes.
   Mentor: novo encontro, mudança e cancelamento.
 - Dados pessoais do aluno são apagados 12 meses após o último encontro, ou a
-  pedido. Sobram só números para relatórios.
+  pedido. Sobram só números para relatórios: data, presença e como a pessoa chegou.
+- A pedido, o mentor apaga pelo e-mail, em Alunos (`backend/src/meetings/erasure.service.ts`).
+  Um encontro marcado é cancelado antes, com aviso ao aluno. O id do encontro é trocado, porque
+  está no link do aluno, e os eventos saem do Google; se ele falhar, a tarefa de 30 minutos
+  termina. Quem teve os dados apagados recomeça do zero: sem intervalo nem faltas.
 - Só maiores de 18 anos são atendidos. O uso dos dados está em `/privacidade`; se ele
   mudar, a página muda na mesma entrega.
 - Hospedagem no Netlify, com banco no Neon e e-mails pelo Resend (ADR 0014).

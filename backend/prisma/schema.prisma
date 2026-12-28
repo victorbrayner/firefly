@@ -97,6 +97,9 @@ model Meeting {
   attendanceAt   DateTime?   @map("attendance_at") @db.Timestamptz(3)
   // Falta que deixou de contar para a pausa, porque o mentor liberou o aluno.
   forgivenAt     DateTime?   @map("forgiven_at") @db.Timestamptz(3)
+  // Quando os dados pessoais foram apagados: nome e e-mail ficam vazios, e das respostas só
+  // sobra a origem.
+  erasedAt       DateTime?   @map("erased_at") @db.Timestamptz(3)
   createdAt      DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt      DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
 
