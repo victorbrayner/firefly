@@ -5,6 +5,7 @@ const light = {
   bg: '#ffedb8',
   surface: '#fffaeb',
   raised: '#ffdc85',
+  free: '#ffdc85', // dia com horário livre
   line: '#e6c870',
   control: '#84692a',
   fg: '#211900',
@@ -29,20 +30,21 @@ export type Color = keyof typeof light;
 type Palette = Record<Color, string>;
 
 const dark: Palette = {
-  bg: '#0f0f10',
-  surface: '#17171a',
-  raised: '#202024',
-  line: '#303036',
-  control: '#7a7a7e',
-  fg: '#ededed',
-  soft: '#b9b9bf',
+  bg: '#14100a',
+  surface: '#1f190f',
+  raised: '#30271a',
+  free: '#4b3a14',
+  line: '#3f3523',
+  control: '#928567',
+  fg: '#f4ecda',
+  soft: '#c9bea2',
   mark: '#ffbe3c',
   'accent-ink': '#ffbe3c',
   halo: 'rgb(255 190 60 / 0.18)',
-  wing: 'rgb(237 237 237 / 0.55)',
-  leaf: '#2f2817',
-  dusk: '#1a1a1d',
-  ground: '#242428',
+  wing: 'rgb(244 236 218 / 0.55)',
+  leaf: '#3a2e12',
+  dusk: '#1d170c',
+  ground: '#272011',
   light: '#ffbe3c',
   'on-light': '#17130a',
   action: '#ffbe3c',
@@ -56,6 +58,7 @@ const night: Partial<Palette> = {
   bg: '#1f1805',
   surface: '#2e250d',
   raised: '#3b3013',
+  free: '#3b3013',
   line: '#4d4120',
   control: '#9a8b5c',
   fg: '#fff6dc',
@@ -71,25 +74,28 @@ const night: Partial<Palette> = {
 };
 
 const nightOnDark: Partial<Palette> = {
-  bg: '#1a1a1d',
-  surface: '#242428',
-  raised: '#2e2e33',
-  line: '#3a3a41',
-  control: '#85858b',
-  fg: '#ededed',
-  soft: '#b9b9bf',
+  bg: '#1d170c',
+  surface: '#2b2314',
+  raised: '#392f1c',
+  free: '#392f1c',
+  line: '#4a3e27',
+  control: '#9a8c6b',
+  fg: '#f4ecda',
+  soft: '#c9bea2',
 };
 
 const sun: Partial<Palette> = {
   bg: '#ffc53d',
   surface: '#fff8e3',
   raised: '#ffe19a',
+  free: '#ffe19a',
   line: '#dd9f17',
   control: '#76510a',
   fg: '#211900',
   soft: '#4a3800',
   mark: '#8a3b00',
   'accent-ink': '#6b3600',
+  leaf: '#eda91c',
   action: '#211900',
   'on-action': '#ffe9ae',
   'action-hover': '#453606',
@@ -123,11 +129,11 @@ export const colorNames = Object.keys(light) as Color[];
 
 /* Área do mentor no escuro: telas densas, então as camadas ficam mais distantes entre si. */
 const denseDark: Partial<Palette> = {
-  surface: '#2c2c32',
+  surface: '#2f2718',
   raised: '#5a4613',
-  line: '#5c5c66',
-  control: '#a3a3ab',
-  soft: '#cacad0',
+  line: '#62553a',
+  control: '#b0a383',
+  soft: '#d6cbaf',
 };
 
 /* Destaque: escuro no tema claro e aceso no escuro. */
@@ -135,6 +141,7 @@ const spotlightOnDark: Partial<Palette> = {
   bg: '#ffc53d',
   surface: '#fff8e3',
   raised: '#ffe19a',
+  free: '#ffe19a',
   line: '#a87307',
   control: '#76510a',
   fg: '#211900',

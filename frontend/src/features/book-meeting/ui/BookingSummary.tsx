@@ -8,16 +8,15 @@ type Props = { kind: Kind; start: number; minutes: number; price: number; childr
 
 export function BookingSummary({ kind, start, minutes, price, children }: Props) {
   return (
-    <Panel as="aside" tone="night" className={css.summary}>
+    <Panel as="aside" tone="night">
       <h2>{KIND_NAMES[kind]}</h2>
       <p className={css.when}>
-        {formatDay(start)}
-        <br />
         <strong>
           {formatTime(start)} às {formatTime(start + minutes * calendar.MINUTE)}
         </strong>
+        {formatDay(start)}
       </p>
-      <p className={css.price}>{formatPrice(price)}</p>
+      {price > 0 && <p className={css.price}>{formatPrice(price)}</p>}
       {children}
     </Panel>
   );

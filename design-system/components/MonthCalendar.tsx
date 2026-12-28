@@ -5,6 +5,7 @@ import { cascade } from '../motion';
 import { useGlide } from '../motion/useGlide';
 import { cx } from '../lib';
 import { IconButton } from './Button';
+import { Chevron } from './Chevron';
 import css from './MonthCalendar.module.css';
 import { Panel } from './Panel';
 
@@ -47,11 +48,11 @@ export function MonthCalendar(props: Props) {
     <Panel aria-label="Calendário">
       <div className={css.calHead}>
         <IconButton aria-label="Mês anterior" disabled={!onPrevious} onClick={onPrevious}>
-          ‹
+          <Chevron to="left" />
         </IconButton>
         <h2>{title}</h2>
         <IconButton aria-label="Próximo mês" disabled={!onNext} onClick={onNext}>
-          ›
+          <Chevron to="right" />
         </IconButton>
       </div>
       <div className={css.calGrid} ref={grid}>

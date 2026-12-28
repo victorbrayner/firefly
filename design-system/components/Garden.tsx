@@ -1,5 +1,6 @@
 'use client';
 
+import { useId } from 'react';
 import css from './Garden.module.css';
 
 type Layer = 'far' | 'near' | 'ground';
@@ -37,7 +38,8 @@ function blades(layer: Layer, height: number): string {
 }
 
 export function Grass({ layer, height }: { layer: Layer; height: number }) {
-  const id = `grass-${layer}-${height}`;
+  // Próprio de cada grama: um desenho repetido teria as cores do primeiro da página.
+  const id = useId();
   return (
     <svg
       className={`${css.grass} ${css[layer]}`}
@@ -85,4 +87,31 @@ export const Fireflies = () => (
       />
     ))}
   </div>
+);
+
+/* Grama na base de um bloco, que precisa de `position: relative` e `isolation: isolate`. */
+export const GrassBed = () => (
+  <div className={css.bed} aria-hidden="true">
+    <Grass layer="far" height={132} />
+    <Grass layer="near" height={84} />
+    <div className={css.bedLights} data-tone="night">
+      <i />
+      <i />
+      <i />
+    </div>
+  </div>
+);
+
+/* Folhas altas, com um vaga-lume na ponta da maior. */
+export const TallGrass = () => (
+  <svg
+    className={css.tall}
+    data-ui="tallGrass"
+    viewBox="0 0 336 350"
+    preserveAspectRatio="xMinYMax meet"
+    aria-hidden="true"
+  >
+    <path d="M20 350Q26 200 74 96Q46 220 42 350ZM66 350Q80 170 168 40Q104 200 92 350ZM128 350Q134 240 118 150Q158 240 152 350ZM176 350Q200 230 268 158Q214 250 200 350ZM230 350Q236 280 226 226Q256 280 252 350ZM274 350Q288 270 326 236Q298 290 294 350Z" />
+    <circle cx="168" cy="38" r="6" />
+  </svg>
 );

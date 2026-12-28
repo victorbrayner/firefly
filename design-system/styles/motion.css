@@ -88,6 +88,7 @@
     --bg var(--flip),
     --surface var(--flip),
     --raised var(--flip),
+    --free var(--flip),
     --line var(--flip),
     --control var(--flip),
     --fg var(--flip),
@@ -111,6 +112,7 @@
 [data-fading] .flip:is([data-ground]) {
   transition:
     --raised var(--flip),
+    --free var(--flip),
     --line var(--flip),
     --control var(--flip),
     --fg var(--flip),

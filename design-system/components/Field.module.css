@@ -51,6 +51,11 @@
   background: var(--surface);
 }
 
+/* sem resposta: as opções ficam vermelhas até a pessoa escolher uma */
+.field[aria-invalid] .choices:not(:has(:checked)) span {
+  border-color: var(--bad);
+}
+
 .choice input:checked + span {
   background: var(--fg);
   border-color: var(--fg);
@@ -61,4 +66,20 @@
 .choice input:focus-visible + span {
   outline: 3px solid var(--fg);
   outline-offset: 3px;
+}
+
+.select {
+  position: relative;
+}
+
+.select select {
+  appearance: none;
+  padding-right: calc(var(--s4) * 2 + 20px); /* espaço do ícone */
+}
+
+.select svg {
+  position: absolute;
+  top: calc(50% - 10px);
+  right: var(--s4);
+  pointer-events: none;
 }

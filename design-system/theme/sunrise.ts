@@ -1,18 +1,18 @@
 /* Trocar o tema é um amanhecer (ou anoitecer) no fundo da página: o céu passa atrás do texto, dos
    cartões e do jardim, que mudam de cor aos poucos na frente dele. Nada é redesenhado.
    Os estilos do movimento estão em styles/motion.css. */
-import { colorNames } from '../tokens';
+import { colorNames, tokens } from '../tokens';
 
 /* Do dia (perto do horizonte) para a noite (no alto): cor e posição no degradê. */
 const SKY: [color: string, at: number][] = [
-  ['#ffedb8', 0],
+  [tokens.color.light.bg, 0],
   ['#ffdc85', 0.14],
   ['#ffbe3c', 0.3],
   ['#f3912b', 0.44],
   ['#d9541e', 0.57],
   ['#8f2f1c', 0.71],
   ['#451c1a', 0.85],
-  ['#0f0f10', 1],
+  [tokens.color.dark.bg, 1],
 ];
 const TOTAL_MS = 1500;
 const CURVE = [0.45, 0.05, 0.55, 0.95] as const;

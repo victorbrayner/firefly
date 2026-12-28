@@ -2,11 +2,13 @@ export { ArtPanel, Note, Panel } from './components/Panel';
 export { Badge } from './components/Badge';
 export { BarTable } from './components/BarTable';
 export { Button, IconButton, TextButton } from './components/Button';
+export { Chevron } from './components/Chevron';
 export { Columns } from './components/Columns';
 export { CheckMark } from './components/CheckMark';
 export { Countdown } from './components/Countdown';
 export { DayBar } from './components/DayBar';
 export { Dialog } from './components/Dialog';
+export { Disclosure } from './components/Disclosure';
 export { Facts, type Fact } from './components/Facts';
 export {
   FieldError,
@@ -18,7 +20,7 @@ export {
 } from './components/Field';
 export { Figures } from './components/Figures';
 export { FinalStop, Pulse } from './components/Lights';
-export { Fireflies, Grass } from './components/Garden';
+export { Fireflies, Grass, GrassBed, TallGrass } from './components/Garden';
 export { MonthCalendar, type CalendarDay, type DayMark } from './components/MonthCalendar';
 export { SampleQr } from './components/SampleQr';
 export { Segmented } from './components/Segmented';

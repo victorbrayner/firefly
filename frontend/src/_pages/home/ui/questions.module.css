@@ -1,0 +1,29 @@
+.questions {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: var(--s6);
+  margin-top: var(--section);
+}
+
+.questions h2 {
+  font-size: clamp(28px, 3.4vw, 38px);
+}
+
+.grass {
+  position: absolute;
+  bottom: calc((var(--section) + var(--s7) * 2) * -1); /* o começo do rodapé */
+  left: 0;
+  z-index: -1;
+  width: 30%;
+}
+@media (max-width: 860px) {
+  .questions {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--head);
+  }
+
+  .grass {
+    display: none;
+  }
+}

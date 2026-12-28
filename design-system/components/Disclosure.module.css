@@ -1,0 +1,52 @@
+.disclosure {
+  border-top: 1px solid var(--line);
+}
+
+.disclosure:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.disclosure summary {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: var(--s4) 0;
+  font-weight: 500;
+  list-style: none;
+}
+
+.disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure summary::before {
+  content: '';
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--control);
+  border-radius: 50%;
+  transition:
+    background 0.2s,
+    border-color 0.2s;
+}
+
+.disclosure[open] summary::before {
+  background: var(--light);
+  border-color: var(--light);
+  outline: 6px solid var(--halo);
+}
+
+.disclosure summary svg {
+  margin-left: auto;
+  transition: rotate 0.2s var(--ease);
+}
+
+.disclosure[open] summary svg {
+  rotate: 180deg;
+}
+
+.disclosure p {
+  padding: 0 var(--s6) var(--s5) var(--s6); /* alinhada à pergunta */
+  color: var(--soft);
+}

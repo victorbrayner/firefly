@@ -1,4 +1,5 @@
 import { useId, type ComponentPropsWithoutRef, type ReactNode, type Ref } from 'react';
+import { Chevron } from './Chevron';
 import css from './Field.module.css';
 
 type Common = { label: ReactNode; error?: string };
@@ -67,12 +68,15 @@ export function SelectField({
   const key = id ?? auto;
   return (
     <Wrapper id={key} label={label} error={error}>
-      <select id={key} {...describe(error, key)} {...rest}>
-        <option value="">{placeholder}</option>
-        {options.map((option) => (
-          <option key={option}>{option}</option>
-        ))}
-      </select>
+      <div className={css.select}>
+        <select id={key} {...describe(error, key)} {...rest}>
+          <option value="">{placeholder}</option>
+          {options.map((option) => (
+            <option key={option}>{option}</option>
+          ))}
+        </select>
+        <Chevron to="down" />
+      </div>
     </Wrapper>
   );
 }

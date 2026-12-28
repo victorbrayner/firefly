@@ -1,0 +1,192 @@
+.journey[data-tone='night'] {
+  --bg: var(--ground);
+}
+
+.journey {
+  padding: var(--s7) 0 var(--section);
+}
+
+.journey > h2 {
+  margin-bottom: var(--head);
+  font-size: clamp(28px, 3.4vw, 38px);
+  text-align: center;
+}
+
+.journey ul {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--s4);
+  text-align: center;
+}
+
+.journey li p {
+  max-width: 12.5em;
+  margin-inline: auto;
+  font: 600 21px/1.3 var(--display);
+  text-wrap: balance;
+}
+
+.journey li [data-ui='art'] {
+  max-width: 168px;
+  margin-bottom: var(--s4);
+}
+
+.journey li:hover [data-ui='artTrail'] {
+  animation: fly-along 0.9s linear infinite;
+}
+
+.roads path,
+.thread path {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.5 9;
+}
+
+.roads {
+  display: block;
+  width: 100%;
+  margin-top: var(--s4);
+  overflow: visible;
+}
+
+.fly {
+  fill: var(--light);
+  stroke: var(--halo);
+  stroke-width: 12;
+  paint-order: stroke;
+  offset-path: path(
+    'M134 6C134 130 330 104 520 112C640 117 720 118 800 132C890 148 950 160 950 206'
+  );
+  offset-rotate: 0deg;
+  offset-distance: 100%; /* sem animação, já chegou */
+  animation: arrive 7s cubic-bezier(0.45, 0, 0.4, 1) infinite;
+}
+
+.thread {
+  display: none;
+}
+
+.meet {
+  display: grid;
+  grid-template-columns: 1fr 30.36%; /* o meio da foto fica no fim do rastro */
+  gap: var(--s7);
+  align-items: center;
+}
+
+.meet img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--r-lg);
+}
+
+.meet h2 {
+  margin-bottom: var(--s4);
+  font-size: clamp(32px, 4.4vw, 48px);
+}
+
+.meet p {
+  max-width: 54ch;
+  color: var(--soft);
+  font-size: 19px;
+}
+
+.meet dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s3) var(--s6);
+  margin-top: var(--s5);
+}
+
+.meet dd {
+  color: var(--accent-ink);
+  font: 700 26px/1.2 var(--display);
+  text-align: left;
+}
+@media (max-width: 860px) {
+  .journey > h2 {
+    text-align: left;
+  }
+
+  .roads {
+    display: none;
+  }
+
+  .journey ul {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    text-align: left;
+  }
+
+  .journey li {
+    display: grid;
+    grid-template-columns: 112px 1fr;
+    column-gap: var(--s4);
+    align-items: center;
+  }
+
+  .journey li [data-ui='art'] {
+    width: 112px;
+    margin: 0;
+  }
+
+  .journey li p {
+    max-width: none;
+    margin: 0;
+    font-size: 19px;
+    text-wrap: pretty;
+  }
+
+  .thread {
+    display: block;
+    width: 112px;
+    height: 52px;
+    overflow: visible;
+  }
+
+  li:last-child .thread {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 64px;
+  }
+
+  .meet {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s5);
+  }
+
+  .meet img {
+    order: -1;
+    max-width: 400px;
+  }
+}
+@keyframes arrive {
+  0% {
+    offset-distance: 0%;
+    opacity: 0;
+  }
+
+  8% {
+    opacity: 1;
+  }
+
+  80%,
+  92% {
+    offset-distance: 100%;
+    opacity: 1;
+  }
+
+  100% {
+    offset-distance: 100%;
+    opacity: 0;
+  }
+}
+@keyframes fly-along {
+  to {
+    stroke-dashoffset: -17;
+  }
+}

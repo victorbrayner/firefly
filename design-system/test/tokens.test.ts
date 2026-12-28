@@ -51,6 +51,8 @@ describe.each(Object.entries(palettes))('contrast in %s', (_, palette) => {
     ['on-action', 'action', 4.5],
     ['on-action', 'action-hover', 4.5],
     ['control', 'bg', 3],
+    ['fg', 'free', 4.5],
+    ['mark', 'free', 3],
   ])('%s on %s is at least %s', (ink, ground, minimum) => {
     expect(contrast(palette[ink], palette[ground])).toBeGreaterThanOrEqual(minimum);
   });

@@ -1,0 +1,137 @@
+.how {
+  margin-top: calc(var(--s7) * 1.5);
+}
+
+.how h2 {
+  font-size: clamp(28px, 3.4vw, 38px);
+}
+
+.flight {
+  position: relative;
+  padding-top: 18px;
+}
+
+.trail {
+  position: absolute;
+  top: 18px;
+  left: 0;
+  width: 100%;
+  height: 200px;
+  overflow: visible;
+}
+
+.trail path {
+  fill: none;
+  stroke: var(--mark);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0.5 9;
+}
+
+.firefly {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 52px;
+  rotate: 12deg;
+}
+
+.firefly svg {
+  display: block;
+}
+
+.firefly circle {
+  fill: var(--light);
+}
+
+.firefly ellipse {
+  fill: var(--wing);
+}
+
+.how ol {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 31.43%); /* cada número fica em uma curva do voo */
+  column-gap: 2.857%;
+}
+
+.how li:nth-child(1) {
+  margin-top: 126px;
+}
+
+.how li:nth-child(2) {
+  margin-top: 72px;
+}
+
+.how li:nth-child(3) {
+  margin-top: 18px;
+}
+
+.how b {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: var(--s4);
+  border-radius: 50%;
+  outline: 8px solid var(--bg); /* o rastro não encosta no número */
+  background: var(--action);
+  color: var(--on-action);
+  font: 700 24px/1 var(--display);
+}
+
+/* na troca de tema, o fundo é o céu */
+[data-fading] .how b {
+  outline-color: transparent;
+}
+
+.how h3 {
+  margin-bottom: var(--s2);
+  font-size: 24px;
+}
+
+.how p {
+  max-width: 30ch;
+  color: var(--soft);
+}
+@media (max-width: 860px) {
+  .flight {
+    padding-top: var(--head);
+  }
+
+  .trail,
+  .firefly {
+    display: none;
+  }
+
+  .how ol {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .how li:nth-child(n) {
+    position: relative;
+    margin: 0;
+    padding: 0 0 var(--s6) calc(48px + var(--s4));
+  }
+
+  .how li:last-child {
+    padding-bottom: 0;
+  }
+
+  .how b {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    outline-width: 6px;
+  }
+
+  .how li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 24px;
+    bottom: -24px;
+    left: 22px;
+    border-left: 4px dotted var(--mark);
+  }
+}

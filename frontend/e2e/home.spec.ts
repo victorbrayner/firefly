@@ -23,6 +23,9 @@ test.describe('without animations', () => {
       'href',
       /^mailto:/
     );
+    // Quem não tem programa de e-mail no aparelho copia o endereço.
+    const lesson = page.getByRole('article').filter({ hasText: 'Aula particular' });
+    await expect(lesson.getByRole('link', { name: /@/ })).toBeVisible();
     await expect(page.locator('body')).not.toContainText(/premium|pix|R\$/i);
     for (const path of ['/agendar/aula', '/agendar/pix'])
       expect((await page.goto(path))?.status(), path).toBe(404);
