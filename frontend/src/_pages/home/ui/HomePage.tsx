@@ -42,7 +42,8 @@ const QUESTIONS = [
   },
   {
     question: 'Posso cancelar ou mudar o horário?',
-    answer: 'Pode, até 24 horas antes, pelo link que vai no e-mail de confirmação.',
+    answer:
+      'Pode, até 24 horas antes, pelo link que vai no e-mail de confirmação. O horário só pode mudar uma vez.',
   },
   {
     question: 'Também tem encontro presencial?',

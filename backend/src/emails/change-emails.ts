@@ -4,6 +4,7 @@ import {
   pageOf,
   roomOf,
   short,
+  unforeseen,
   when,
   type BookedSession,
 } from './booked-emails';
@@ -47,7 +48,7 @@ export function movedStudentEmail(session: BookedSession, { siteUrl }: Site): Em
         ],
       },
       { p: ['Se você tinha salvo o encontro na sua agenda, abra o arquivo anexo para atualizar.'] },
-      { p: ['Imprevisto? ', { text: 'Mude ou cancele', href: page }, ' até 24 horas antes.'] },
+      unforeseen(session, page),
       { p: ['Até lá,\nVictor'] },
     ]),
     attachment: calendarAttachment(session, page),

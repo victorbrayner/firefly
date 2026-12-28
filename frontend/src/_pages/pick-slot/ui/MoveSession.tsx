@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { MAX_MOVES, type Openings } from 'contracts';
+import type { Openings } from 'contracts';
 import { Button, Note, SelectionBar } from 'design-system';
 import { LeaveGuard, type Choice } from '@/features/book-meeting';
 import { CONTACT_EMAIL, routes } from '@/shared/config';
@@ -40,6 +40,7 @@ export function MoveSession({ id, openings, today }: Props) {
           return router.replace(routes.meetingDone(id));
         case 'tooLate':
         case 'canceled':
+        case 'alreadyMoved':
           // A página do encontro mostra a situação dele.
           setMoved(true);
           return router.replace(routes.meeting(id));
@@ -64,7 +65,7 @@ export function MoveSession({ id, openings, today }: Props) {
       {slot && (
         <SelectionBar
           title={`${formatDay(slot.start)}, ${formatTime(slot.start)}`}
-          detail="Sem custo para mudar"
+          detail="Só dá para mudar uma vez"
           action={
             <Button variant="primary" aria-disabled={sending} onClick={move}>
               {sending ? 'Mudando…' : 'Confirmar novo horário'}
@@ -96,14 +97,6 @@ function explain(problem: MoveProblem) {
         <>
           <strong>Esse dia é cedo demais.</strong> Entre uma mentoria grátis e outra são 15 dias.
           Escolha a partir de {formatDate(calendar.fromDateInput(problem.from))}.
-        </>
-      );
-    case 'tooManyMoves':
-      return (
-        <>
-          <strong>Este encontro já mudou de horário {MAX_MOVES} vezes.</strong> Ele continua como
-          estava. Se precisar mudar de novo,{' '}
-          <a href={`mailto:${CONTACT_EMAIL}`}>escreva para mim</a>.
         </>
       );
     case 'tooManyAttempts':

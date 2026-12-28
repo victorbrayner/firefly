@@ -44,7 +44,7 @@ export async function SessionConfirmedPage({ id }: { id: string }) {
             <SessionFacts meeting={meeting} />
             <Row>
               <Button as={Link} href={routes.meeting(id)}>
-                Mudar ou cancelar
+                {moved ? 'Ver ou cancelar' : 'Mudar ou cancelar'}
               </Button>
             </Row>
           </>

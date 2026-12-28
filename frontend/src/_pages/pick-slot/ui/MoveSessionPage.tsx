@@ -16,15 +16,16 @@ export async function MoveSessionPage({ id }: { id: string }) {
         <MeetingFailed href={routes.meetingMove(id)} />
       </StudentShell>
     );
-  // Fora do prazo ou cancelado: a página do encontro explica.
-  if (stageOf(meeting) !== 'open') redirect(routes.meeting(id));
+  // Fora do prazo, cancelado ou já mudado: a página do encontro explica.
+  if (stageOf(meeting) !== 'open' || meeting.moved) redirect(routes.meeting(id));
   const start = Date.parse(meeting.start);
   return (
     <StudentShell back={routes.meeting(id)} help>
       <PageTitle>Escolha o novo horário</PageTitle>
       <Subtitle>
         Hoje está marcado para {formatDay(start).toLowerCase()}, às {formatTime(start)}, e continua
-        assim até você confirmar o novo. Horário de Brasília.
+        assim até você confirmar o novo. Escolha com calma: só dá para mudar uma vez. Horário de
+        Brasília.
       </Subtitle>
       {!openings ? (
         <OpeningsFailed href={routes.meetingMove(id)} />

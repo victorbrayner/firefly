@@ -67,3 +67,11 @@ it('apologizes when the mentor cancels, and invites the student back', () => {
   expect(text).toContain('https://firefly.test/agendar/mentoria');
   expect(text).not.toContain('como você pediu');
 });
+
+it('offers only what can still be done: the time changes once', () => {
+  const text = (revision: number) =>
+    movedStudentEmail({ ...session, revision }, { siteUrl: 'https://firefly.test' }).text;
+  expect(text(0)).toContain('Mude ou cancele');
+  expect(text(1)).not.toContain('Mude ou');
+  expect(text(1)).toContain('não dá para mudar de novo');
+});

@@ -1,8 +1,9 @@
 import type { PrismaService } from '../prisma/prisma.service';
 
 const DAY = 86_400_000;
-// Cancelamentos do mesmo e-mail em 24 horas. Errar o horário e refazer cabe com folga.
-const MAX_CANCELED = 3;
+// Cancelamentos do mesmo e-mail em 24 horas. Como só há uma mentoria marcada por vez, quem chega
+// aqui também não tem mais o que cancelar.
+const MAX_CANCELED = 2;
 
 /* Agendar e cancelar em ciclo gastaria os e-mails do dia e encheria a caixa de outra pessoa.
    `dayLimit` vale para o site todo e conta cada agendamento e cada cancelamento, que mandam dois

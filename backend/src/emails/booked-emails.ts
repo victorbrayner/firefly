@@ -48,11 +48,26 @@ export const roomOf = ({ meetLink }: BookedSession): string | Link =>
 
 export const pageOf = ({ id }: BookedSession, siteUrl: string) => `${siteUrl}/encontro/${id}`;
 
+/* O horário só muda uma vez: a mensagem diz o que ainda dá para fazer. */
+export const unforeseen = ({ revision }: BookedSession, page: string) => ({
+  p: revision
+    ? [
+        'Imprevisto? ',
+        { text: 'Cancele', href: page },
+        ' até 24 horas antes. O horário já mudou uma vez e não dá para mudar de novo.',
+      ]
+    : [
+        'Imprevisto? ',
+        { text: 'Mude ou cancele', href: page },
+        ' até 24 horas antes. O horário só pode mudar uma vez.',
+      ],
+});
+
 export const calendarAttachment = (session: BookedSession, page: string) => {
   const { id, start, end, revision, title, meetLink } = session;
   const description = [
     meetLink ? `Sala: ${meetLink}` : 'O link da sala chega por e-mail.',
-    `Mudar ou cancelar: ${page}`,
+    `${revision ? 'Cancelar' : 'Mudar ou cancelar'}: ${page}`,
   ].join('\n');
   const location = meetLink ?? 'Google Meet';
   const changedAt = new Date();
@@ -86,9 +101,7 @@ export function studentEmail(session: BookedSession, siteUrl: string): Email {
           { label: 'Onde', value: roomOf(session) },
         ],
       },
-      {
-        p: ['Imprevisto? ', { text: 'Mude ou cancele', href: page }, ' até 24 horas antes.'],
-      },
+      unforeseen(session, page),
       { p: ['Até lá,\nVictor'] },
       {
         note: 'Você recebeu esta mensagem porque alguém agendou uma mentoria com este e-mail. Se não foi você, responda avisando.',

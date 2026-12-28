@@ -1,11 +1,5 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
-import {
-  CHANGE_LIMIT_HOURS,
-  MAX_MOVES,
-  SESSION_MINUTES,
-  type ChangeRefusal,
-  type Meeting,
-} from 'contracts';
+import { CHANGE_LIMIT_HOURS, SESSION_MINUTES, type ChangeRefusal, type Meeting } from 'contracts';
 import { ENV, type Env } from '../config/env';
 import {
   canceledMentorEmail,
@@ -42,7 +36,8 @@ export class ChangesService {
     // Pedido repetido: já está neste horário.
     if (+before.start === +start) return toMeeting(before);
     this.checkDeadline(before);
-    if (before.revision >= MAX_MOVES) throw refused({ reason: 'tooManyMoves' });
+    // Uma mudança por encontro.
+    if (before.revision > 0) throw refused({ reason: 'alreadyMoved' });
     if (!(await this.attempts.allow(ip))) throw refused({ reason: 'tooManyAttempts' });
     const { starts } = await this.openings.list();
     if (!starts.includes(start.toISOString())) throw refused({ reason: 'taken' });

@@ -212,7 +212,7 @@ describe('Booking a session (e2e)', () => {
       await post(body).expect(201);
       await request(app.getHttpServer()).delete(`/meetings/${body.id}`).expect(200);
     };
-    for (let i = 0; i < 3; i++) await cycle();
+    for (let i = 0; i < 2; i++) await cycle();
     send.mockClear();
     expect(await reasonFor(session(), 429)).toEqual({ reason: 'dayLimit' });
     expect(send).not.toHaveBeenCalled();
@@ -351,11 +351,11 @@ describe('Booking a session (e2e)', () => {
       expect(send).toHaveBeenCalledTimes(2);
     });
 
-    it('allows three moves, and then asks to talk to the mentor', async () => {
+    it('allows a single move', async () => {
       const id = await booked();
-      for (const clock of ['09:30', '09:00', '09:30']) await patch(id, at(clock)).expect(200);
+      await patch(id, at('09:30')).expect(200);
       const refused = await patch(id, at('09:00')).expect(409);
-      expect(refusalOf(refused)).toEqual({ reason: 'tooManyMoves' });
+      expect(refusalOf(refused)).toEqual({ reason: 'alreadyMoved' });
       expect((await get(id).expect(200)).body.start).toBe(at('09:30'));
     });
 

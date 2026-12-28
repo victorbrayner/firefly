@@ -87,8 +87,14 @@ test('books a free session, starting from the home page', async ({ page }) => {
   await page.goto(`http://localhost:9000/emails?to=${encodeURIComponent(email)}`);
   await expect(page.getByText('O horário do nosso encontro mudou.')).toBeVisible();
 
+  // Não dá para mudar de novo, nem pelo endereço.
+  await page.getByRole('link', { name: 'Cancele' }).click();
+  await expect(page.getByText('não dá para mudar de novo')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Mudar horário' })).toHaveCount(0);
+  await page.goto(`${page.url()}/horario`);
+  await expect(page.getByRole('heading', { name: 'Seu encontro' })).toBeVisible();
+
   // Cancela: manter é a opção em destaque.
-  await page.getByRole('link', { name: 'Mude ou cancele' }).click();
   await button(page, 'Cancelar encontro').click();
   await expect(page.getByRole('dialog').getByText('Manter encontro')).toBeFocused();
   await page.keyboard.press('Escape');

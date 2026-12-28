@@ -14,9 +14,6 @@ export const MAX_NO_SHOWS = 2;
 // O aluno muda ou cancela sozinho até este prazo.
 export const CHANGE_LIMIT_HOURS = 24;
 
-// Cada mudança avisa os dois lados por e-mail: depois disto, só falando com o mentor.
-export const MAX_MOVES = 3;
-
 export const NAME_MAX = 120;
 export const MOTIVATION_MAX = 1000;
 
@@ -57,6 +54,7 @@ export const MeetingSchema = z.object({
   meetLink: z.url({ protocol: /^https$/ }).nullable(),
   // Se o último aviso (confirmação, mudança ou cancelamento) saiu para o aluno.
   emailed: z.boolean(),
+  // Só dá para mudar o horário uma vez.
   moved: z.boolean(),
   canceled: z.boolean(),
 });
@@ -82,7 +80,7 @@ export const ChangeRefusalSchema = z.discriminatedUnion('reason', [
   z.object({ reason: z.literal('tooSoon'), from: z.iso.date() }),
   z.object({ reason: z.literal('tooLate') }),
   z.object({ reason: z.literal('canceled') }),
-  z.object({ reason: z.literal('tooManyMoves') }),
+  z.object({ reason: z.literal('alreadyMoved') }),
   z.object({ reason: z.literal('tooManyAttempts') }),
 ]);
 

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import type { Meeting } from 'contracts';
-import { Button, Note, Panel, Row } from 'design-system';
+import { Button, Note, Panel, Row, Subtitle } from 'design-system';
 import { findMeeting, MeetingFailed, SessionFacts, stageOf } from '@/entities/student-meeting';
 import { CONTACT_EMAIL, routes } from '@/shared/config';
 import { formatDay, formatTime } from '@/shared/lib';
@@ -41,7 +41,7 @@ const Again = ({ children }: { children: ReactNode }) => (
 );
 
 function nextStep(meeting: Meeting) {
-  const { id, emailed } = meeting;
+  const { id, emailed, moved } = meeting;
   const start = Date.parse(meeting.start);
   switch (stageOf(meeting)) {
     case 'canceled':
@@ -65,12 +65,26 @@ function nextStep(meeting: Meeting) {
       );
     case 'open':
       return (
-        <Row>
-          <Button as={Link} variant="primary" href={routes.meetingMove(id)}>
-            Mudar horário
-          </Button>
-          <CancelSession id={id} when={`${formatDay(start)}, às ${formatTime(start)}`} />
-        </Row>
+        <>
+          <Subtitle>
+            {moved ? (
+              <>
+                O horário já mudou uma vez e não dá para mudar de novo. Se não puder vir, cancele ou{' '}
+                <a href={`mailto:${CONTACT_EMAIL}`}>escreva para mim</a>.
+              </>
+            ) : (
+              'Você pode mudar o horário uma vez, até 24 horas antes.'
+            )}
+          </Subtitle>
+          <Row>
+            {!moved && (
+              <Button as={Link} variant="primary" href={routes.meetingMove(id)}>
+                Mudar horário
+              </Button>
+            )}
+            <CancelSession id={id} when={`${formatDay(start)}, às ${formatTime(start)}`} />
+          </Row>
+        </>
       );
   }
 }

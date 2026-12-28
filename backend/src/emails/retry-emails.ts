@@ -4,6 +4,7 @@ import {
   pageOf,
   roomOf,
   short,
+  unforeseen,
   when,
   type BookedSession,
 } from './booked-emails';
@@ -29,7 +30,7 @@ export function linkStudentEmail(session: BookedSession, siteUrl: string): Email
         ],
       },
       { p: ['O arquivo anexo põe o encontro, já com o link, na sua agenda.'] },
-      { p: ['Imprevisto? ', { text: 'Mude ou cancele', href: page }, ' até 24 horas antes.'] },
+      unforeseen(session, page),
       { p: ['Até lá,\nVictor'] },
       {
         note: 'Você recebeu esta mensagem porque alguém agendou uma mentoria com este e-mail. Se não foi você, responda avisando.',
