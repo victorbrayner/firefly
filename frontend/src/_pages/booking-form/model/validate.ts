@@ -1,6 +1,6 @@
 import { MOTIVATION_MAX, NAME_MAX, StudentEmailSchema, StudentNameSchema } from 'contracts';
 import type { Service } from '@/entities/schedule';
-import type { BookingForm } from './draft';
+import type { BookingForm } from '@/features/book-meeting';
 
 export type FormErrors = Partial<Record<keyof BookingForm, string>>;
 

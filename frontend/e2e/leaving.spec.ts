@@ -112,3 +112,24 @@ test('closing the tab in the middle makes the browser ask', async ({ page }) => 
   await dialog.dismiss();
   await expect(page.getByLabel('Nome')).toHaveValue('Maria Teste');
 });
+
+test('reloading keeps the time and the answers', async ({ page }) => {
+  await openForm(page);
+  const summary = page.getByRole('complementary');
+  const before = await summary.innerText();
+  page.on('dialog', (dialog) => void dialog.accept());
+  await page.reload();
+  await expect(page.getByLabel('Nome')).toHaveValue('Maria Teste');
+  expect(await summary.innerText()).toBe(before);
+
+  // No calendário, volta ao dia do horário escolhido, que não é o primeiro.
+  await page.getByRole('link', { name: 'Trocar horário' }).click();
+  const day = button(page, /, \d+ horários?$/).last();
+  await day.click();
+  await button(page, /^\d\d:\d\d/)
+    .first()
+    .click();
+  await page.reload();
+  await expect(day).toHaveAttribute('aria-pressed', 'true');
+  await expect(button(page, /^\d\d:\d\d/).first()).toHaveAttribute('aria-pressed', 'true');
+});

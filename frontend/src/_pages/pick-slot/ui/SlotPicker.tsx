@@ -39,11 +39,13 @@ export function SlotPicker(props: Props) {
   const { now, lastMonth, slots, mine, minutes, prices, chosen, onChoose, legend } = props;
   const { filter = '', hours = 0 } = props;
   const days = placesByDay(slots, mine);
-  const [wanted, setWanted] = useState(chosen && calendar.startOfDay(chosen.start));
+  const [wanted, setWanted] = useState<number | null>(null);
   const [viewed, setViewed] = useState<number | null>(null);
 
-  // O dia pedido pode ter saído da lista (troca de filtro ou de duração).
-  const day = wanted !== null && days.has(wanted) ? wanted : firstDay(days);
+  // O dia pedido pode ter saído da lista (troca de filtro ou de duração). Sem ele, vale o do
+  // horário escolhido, que ao recarregar só chega depois da primeira pintura.
+  const chosenDay = chosen && calendar.startOfDay(chosen.start);
+  const day = [wanted, chosenDay].find((d) => d !== null && days.has(d)) ?? firstDay(days);
   const month = viewed ?? (day === null ? 0 : monthOf(day, now));
 
   const root = useRef<HTMLDivElement>(null);

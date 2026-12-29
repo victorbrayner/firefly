@@ -112,7 +112,9 @@ export function PrivacyPage() {
 
         <Section title="No seu navegador">
           <p>
-            O site guarda no seu navegador apenas a escolha entre tema claro e escuro. Não há
+            O site guarda no seu navegador a escolha entre tema claro e escuro e, enquanto você
+            agenda, o horário escolhido e o que você escreveu no formulário, para nada se perder se
+            a página recarregar. Isso some quando você marca o encontro ou fecha a aba. Não há
             cookies de propaganda nem ferramentas que acompanham a sua navegação.
           </p>
         </Section>

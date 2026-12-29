@@ -53,11 +53,37 @@ const empty: Draft = {
   done: false,
 };
 
+/* Uma cópia fica na aba, para recarregar a página não apagar nada; some quando a aba fecha ou o
+   encontro é marcado. A reserva do Pix e a recusa não entram: dependem do momento. */
+const STORAGE_KEY = 'firefly.draft.v1';
+
+function load(): Draft {
+  if (typeof window === 'undefined') return empty;
+  try {
+    return { ...empty, ...JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? '{}') };
+  } catch {
+    return empty;
+  }
+}
+function save({ service, hours, slot, sessionId, freeFrom, form, done }: Draft) {
+  try {
+    if (done || (!slot && !Object.keys(form).length)) sessionStorage.removeItem(STORAGE_KEY);
+    else
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ service, hours, slot, sessionId, freeFrom, form })
+      );
+  } catch {
+    // Navegador sem armazenamento: o agendamento segue só na memória.
+  }
+}
+
 /* O que a pessoa escolheu e escreveu, entre as telas do agendamento. */
-let draft = empty;
+let draft = load();
 const listeners = new Set<() => void>();
 const set = (change: Partial<Draft>) => {
   draft = { ...draft, ...change };
+  save(draft);
   listeners.forEach((listener) => listener());
 };
 const subscribe = (listener: () => void) => {

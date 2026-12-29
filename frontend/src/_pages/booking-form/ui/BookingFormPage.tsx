@@ -15,7 +15,7 @@ import {
   TextButton,
   TextField,
 } from 'design-system';
-import { priceOf, useSchedule } from '@/entities/schedule';
+import { priceOf, useSchedule, type ScheduleState } from '@/entities/schedule';
 import {
   bookingActions,
   BookingSteps,
@@ -24,20 +24,24 @@ import {
   minutesOf,
   SummaryLayout,
   useDraft,
-  validateForm,
   type BookingForm,
-  type FormErrors,
 } from '@/features/book-meeting';
 import { CONTACT_EMAIL, routes } from '@/shared/config';
 import { useRedirect } from '@/shared/lib';
 import { PageTitle, StudentShell } from '@/shared/ui';
 import { bookSessionAction, type BookProblem } from '../api/book-session-action';
 import { sessionOf } from '../model/session';
+import { validateForm, type FormErrors } from '../model/validate';
 import css from './booking-form.module.css';
 
+/* Ao recarregar, o rascunho e a agenda só existem depois da primeira pintura. */
 export function BookingFormPage() {
-  const router = useRouter();
   const schedule = useSchedule();
+  return schedule ? <Form schedule={schedule} /> : <StudentShell>{null}</StudentShell>;
+}
+
+function Form({ schedule }: { schedule: ScheduleState }) {
+  const router = useRouter();
   const draft = useDraft();
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<FormErrors>({});
@@ -49,7 +53,7 @@ export function BookingFormPage() {
   useEffect(() => bookingActions.releaseHold(), []);
 
   const { service, slot, form } = draft;
-  if (!schedule || !ready || !slot) return <StudentShell>{null}</StudentShell>;
+  if (!ready || !slot) return <StudentShell>{null}</StudentShell>;
 
   const bookSession = () => {
     const session = sessionOf(bookingActions.sessionId(), slot.start, form);
@@ -88,18 +92,23 @@ export function BookingFormPage() {
     if (service === 'mentoria') return bookSession();
     if (bookingActions.submit()?.next === 'pix') router.push(routes.pix);
   };
+  /* Um erro mostrado acompanha a correção e some quando o campo fica certo. */
+  const write = (name: keyof BookingForm, value: string) => {
+    bookingActions.write(name, value);
+    if (errors[name])
+      setErrors({ ...errors, [name]: validateForm(service, { ...form, [name]: value })[name] });
+  };
   const field = (name: keyof BookingForm) => ({
     name,
     error: errors[name],
     value: form[name] ?? '',
-    onChange: (event: { target: { value: string } }) =>
-      bookingActions.write(name, event.target.value),
+    onChange: (event: { target: { value: string } }) => write(name, event.target.value),
   });
   const radio = (name: keyof BookingForm) => ({
     name,
     error: errors[name],
     value: form[name],
-    onChange: (value: string) => bookingActions.write(name, value),
+    onChange: (value: string) => write(name, value),
   });
   const minutes = minutesOf(draft);
 
