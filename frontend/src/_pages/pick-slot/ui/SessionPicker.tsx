@@ -51,17 +51,19 @@ export function SessionPicker({ openings, today }: Props) {
       ) : (
         <ClosedSchedule />
       )}
-      {slot && (
-        <SelectionBar
-          title={`${formatDay(slot.start)}, ${formatTime(slot.start)}`}
-          detail="Mentoria grátis"
-          action={
-            <Button variant="primary" onClick={() => router.push(routes.form)}>
-              Continuar
-            </Button>
+      <SelectionBar
+        choice={
+          slot && {
+            title: `${formatDay(slot.start)}, ${formatTime(slot.start)}`,
+            detail: 'Mentoria grátis',
           }
-        />
-      )}
+        }
+        action={
+          <Button variant="primary" onClick={() => router.push(routes.form)}>
+            Continuar
+          </Button>
+        }
+      />
       <LeaveGuard
         reason={slot && 'booking'}
         start={slot?.start ?? 0}

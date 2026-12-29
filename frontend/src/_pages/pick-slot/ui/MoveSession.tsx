@@ -62,17 +62,19 @@ export function MoveSession({ id, openings, today }: Props) {
         onChoose={choose}
         legend={[]}
       />
-      {slot && (
-        <SelectionBar
-          title={`${formatDay(slot.start)}, ${formatTime(slot.start)}`}
-          detail="Só dá para mudar uma vez"
-          action={
-            <Button variant="primary" aria-disabled={sending} onClick={move}>
-              {sending ? 'Mudando…' : 'Confirmar novo horário'}
-            </Button>
+      <SelectionBar
+        choice={
+          slot && {
+            title: `${formatDay(slot.start)}, ${formatTime(slot.start)}`,
+            detail: 'Só dá para mudar uma vez',
           }
-        />
-      )}
+        }
+        action={
+          <Button variant="primary" aria-disabled={sending} onClick={move}>
+            {sending ? 'Mudando…' : 'Confirmar novo horário'}
+          </Button>
+        }
+      />
       <LeaveGuard
         reason={slot && !moved ? 'move' : null}
         start={slot?.start ?? 0}

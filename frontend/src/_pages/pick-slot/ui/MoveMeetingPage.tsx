@@ -55,17 +55,19 @@ export function MoveMeetingPage({ id }: { id: number }) {
       ) : (
         <NoSlots />
       )}
-      {slot && (
-        <SelectionBar
-          title={`${formatDay(slot.start)}, ${formatTime(slot.start)}`}
-          detail="Sem custo para mudar"
-          action={
-            <Button variant="primary" onClick={move}>
-              Confirmar novo horário
-            </Button>
+      <SelectionBar
+        choice={
+          slot && {
+            title: `${formatDay(slot.start)}, ${formatTime(slot.start)}`,
+            detail: 'Sem custo para mudar',
           }
-        />
-      )}
+        }
+        action={
+          <Button variant="primary" onClick={move}>
+            Confirmar novo horário
+          </Button>
+        }
+      />
       <LeaveGuard
         reason={slot && 'move'}
         start={slot?.start ?? 0}

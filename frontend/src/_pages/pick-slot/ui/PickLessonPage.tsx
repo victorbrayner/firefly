@@ -76,17 +76,19 @@ export function PickLessonPage() {
       ) : (
         <NoSlots other="mentoria" />
       )}
-      {slot && (
-        <SelectionBar
-          title={`${formatDay(slot.start)}, ${formatTime(slot.start)}`}
-          detail={`${formatDuration(minutes)}, ${formatMoney(priceOf(prices, slot.kind, minutes))}`}
-          action={
-            <Button variant="primary" onClick={() => router.push(routes.form)}>
-              Continuar
-            </Button>
+      <SelectionBar
+        choice={
+          slot && {
+            title: `${formatDay(slot.start)}, ${formatTime(slot.start)}`,
+            detail: `${formatDuration(minutes)}, ${formatMoney(priceOf(prices, slot.kind, minutes))}`,
           }
-        />
-      )}
+        }
+        action={
+          <Button variant="primary" onClick={() => router.push(routes.form)}>
+            Continuar
+          </Button>
+        }
+      />
       <LeaveGuard
         reason={slot && 'booking'}
         start={slot?.start ?? 0}
